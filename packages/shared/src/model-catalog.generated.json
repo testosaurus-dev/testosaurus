@@ -1,0 +1,2552 @@
+[
+  {
+    "id": "alibaba/qwen-3-14b",
+    "label": "Qwen3-14B",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.1104,
+    "outMicrosPerTok": 0.2208,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen-3-235b",
+    "label": "Qwen3 235B A22B",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.2024,
+    "outMicrosPerTok": 0.8096,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen-3-30b",
+    "label": "Qwen3-30B-A3B",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.1104,
+    "outMicrosPerTok": 0.46,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen-3-32b",
+    "label": "Qwen 3 32B",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.1472,
+    "outMicrosPerTok": 0.5888,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen-3.6-max-preview",
+    "label": "Qwen 3.6 Max Preview",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.1960000000000002,
+    "outMicrosPerTok": 7.176,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-235b-a22b-thinking",
+    "label": "Qwen3 VL 235B A22B Thinking",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 3.68,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-coder",
+    "label": "Qwen3 Coder 480B A35B Instruct",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.3800000000000001,
+    "outMicrosPerTok": 6.9,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-coder-30b-a3b",
+    "label": "Qwen 3 Coder 30B A3B Instruct",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.552,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-coder-next",
+    "label": "Qwen3 Coder Next",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-coder-plus",
+    "label": "Qwen3 Coder Plus",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.92,
+    "outMicrosPerTok": 4.6000000000000005,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-max",
+    "label": "Qwen3 Max",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.104,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-max-preview",
+    "label": "Qwen3 Max Preview",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.104,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-max-thinking",
+    "label": "Qwen 3 Max Thinking",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.104,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-next-80b-a3b-instruct",
+    "label": "Qwen3 Next 80B A3B Instruct",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-next-80b-a3b-thinking",
+    "label": "Qwen3 Next 80B A3B Thinking",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-vl-235b-a22b-instruct",
+    "label": "Qwen3 VL 235B A22B Instruct",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 1.472,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-vl-instruct",
+    "label": "Qwen3 VL 235B A22B Instruct",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 1.472,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3-vl-thinking",
+    "label": "Qwen3 VL 235B A22B Thinking",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 3.68,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.5-flash",
+    "label": "Qwen 3.5 Flash",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.368,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.5-plus",
+    "label": "Qwen 3.5 Plus",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 2.208,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.6-27b",
+    "label": "Qwen 3.6 27B",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 3.312,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.6-plus",
+    "label": "Qwen 3.6 Plus",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 2.7600000000000002,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.7-flash",
+    "label": "Qwen 3.7 Flash",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.0276,
+    "outMicrosPerTok": 0.11960000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.7-max",
+    "label": "Qwen 3.7 Max",
+    "owner": "alibaba",
+    "inMicrosPerTok": 2.3000000000000003,
+    "outMicrosPerTok": 6.9,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.7-plus",
+    "label": "Qwen 3.7 Plus",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 1.472,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.8-2.4t-a95b",
+    "label": "Qwen3.8 2.4T A95B",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.8-27b",
+    "label": "Qwen3.8 27B",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 2.7600000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.8-flash",
+    "label": "Qwen 3.8 Flash",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.4324,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.8-max",
+    "label": "Qwen 3.8 Max",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.8-max-0902",
+    "label": "Qwen3.8 Max 0902",
+    "owner": "alibaba",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.8-max-prime",
+    "label": "Qwen 3.8 Max Prime",
+    "owner": "alibaba",
+    "inMicrosPerTok": 3.68,
+    "outMicrosPerTok": 11.040000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "alibaba/qwen3.8-omni-flash",
+    "label": "Qwen 3.8 Omni Flash",
+    "owner": "alibaba",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.4324,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "amazon/nova-2-lite",
+    "label": "Nova 2 Lite",
+    "owner": "amazon",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "amazon/nova-lite",
+    "label": "Nova Lite",
+    "owner": "amazon",
+    "inMicrosPerTok": 0.0552,
+    "outMicrosPerTok": 0.2208,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "amazon/nova-micro",
+    "label": "Nova Micro",
+    "owner": "amazon",
+    "inMicrosPerTok": 0.032200000000000006,
+    "outMicrosPerTok": 0.12880000000000003,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "amazon/nova-pro",
+    "label": "Nova Pro",
+    "owner": "amazon",
+    "inMicrosPerTok": 0.736,
+    "outMicrosPerTok": 2.944,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-3-haiku",
+    "label": "Claude 3 Haiku",
+    "owner": "anthropic",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 1.1500000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-fable-5",
+    "label": "Claude Fable 5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 9.200000000000001,
+    "outMicrosPerTok": 46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-fable-5.1",
+    "label": "Claude Fable 5.1",
+    "owner": "anthropic",
+    "inMicrosPerTok": 9.200000000000001,
+    "outMicrosPerTok": 46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-haiku-4.5",
+    "label": "Claude Haiku 4.5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 0.92,
+    "outMicrosPerTok": 4.6000000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-haiku-5.5",
+    "label": "Claude Haiku 5.5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-4",
+    "label": "Claude Opus 4",
+    "owner": "anthropic",
+    "inMicrosPerTok": 13.8,
+    "outMicrosPerTok": 69,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-4.5",
+    "label": "Claude Opus 4.5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 23,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-4.6",
+    "label": "Claude Opus 4.6",
+    "owner": "anthropic",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 23,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-4.7",
+    "label": "Claude Opus 4.7",
+    "owner": "anthropic",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 23,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-4.8",
+    "label": "Claude Opus 4.8",
+    "owner": "anthropic",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 23,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-4.8-fast",
+    "label": "Claude Opus 4.8 (Fast)",
+    "owner": "anthropic",
+    "inMicrosPerTok": 9.200000000000001,
+    "outMicrosPerTok": 46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-5",
+    "label": "Claude Opus 5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 23,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-5-fast",
+    "label": "Claude Opus 5 (Fast)",
+    "owner": "anthropic",
+    "inMicrosPerTok": 9.200000000000001,
+    "outMicrosPerTok": 46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-5.5",
+    "label": "Claude Opus 5.5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 3.68,
+    "outMicrosPerTok": 18.400000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-opus-5.5-fast",
+    "label": "Claude Opus 5.5 (Fast)",
+    "owner": "anthropic",
+    "inMicrosPerTok": 7.36,
+    "outMicrosPerTok": 36.800000000000004,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-sonnet-4",
+    "label": "Claude Sonnet 4",
+    "owner": "anthropic",
+    "inMicrosPerTok": 2.7600000000000002,
+    "outMicrosPerTok": 13.8,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-sonnet-4.5",
+    "label": "Claude Sonnet 4.5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 2.7600000000000002,
+    "outMicrosPerTok": 13.8,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-sonnet-4.6",
+    "label": "Claude Sonnet 4.6",
+    "owner": "anthropic",
+    "inMicrosPerTok": 2.7600000000000002,
+    "outMicrosPerTok": 13.8,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "anthropic/claude-sonnet-5.5",
+    "label": "Claude Sonnet 5.5",
+    "owner": "anthropic",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "arcee-ai/trinity-large-thinking",
+    "label": "Trinity Large Thinking",
+    "owner": "arcee-ai",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 0.736,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "bytedance/seed-1.6",
+    "label": "Seed 1.6",
+    "owner": "bytedance",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 1.84,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "bytedance/seed-1.8",
+    "label": "Bytedance Seed 1.8",
+    "owner": "bytedance",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 1.84,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "bytedance/seed-2.1-turbo",
+    "label": "Seed 2.1 Turbo",
+    "owner": "bytedance",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "callstack/apex",
+    "label": "Apex",
+    "owner": "callstack",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 2.7600000000000002,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "cohere/command-a",
+    "label": "Command A",
+    "owner": "cohere",
+    "inMicrosPerTok": 2.3000000000000003,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-r1",
+    "label": "DeepSeek-R1",
+    "owner": "deepseek",
+    "inMicrosPerTok": 1.2420000000000002,
+    "outMicrosPerTok": 4.968000000000001,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v3.1",
+    "label": "DeepSeek V3.1",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 0.874,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v3.2",
+    "label": "DeepSeek V3.2",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.5704,
+    "outMicrosPerTok": 1.7020000000000002,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v3.2-thinking",
+    "label": "DeepSeek V3.2 Thinking",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.5704,
+    "outMicrosPerTok": 1.7020000000000002,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v4-flash",
+    "label": "DeepSeek V4 Flash",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.11960000000000001,
+    "outMicrosPerTok": 0.23920000000000002,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v4-flash-0731",
+    "label": "DeepSeek V4 Flash 0731",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.06992000000000001,
+    "outMicrosPerTok": 0.14076,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v4-flash-vision-exp",
+    "label": "DeepSeek V4 Flash Vision Exp",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.198352,
+    "outMicrosPerTok": 0.595056,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v4-pro",
+    "label": "DeepSeek V4 Pro",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.6072000000000001,
+    "outMicrosPerTok": 1.8216000000000003,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v4-pro-0813",
+    "label": "DeepSeek V4 Pro 0813",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.6072000000000001,
+    "outMicrosPerTok": 1.8216000000000003,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "label": "DeepSeek V4.1 Flash",
+    "owner": "deepseek",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 1.104,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "fireworks/ember-1",
+    "label": "Ember-1",
+    "owner": "fireworks",
+    "inMicrosPerTok": 2.7600000000000002,
+    "outMicrosPerTok": 13.8,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "google/gemini-2.5-flash",
+    "label": "Gemini 2.5 Flash",
+    "owner": "google",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-2.5-flash-lite",
+    "label": "Gemini 2.5 Flash Lite",
+    "owner": "google",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.368,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-2.5-pro",
+    "label": "Gemini 2.5 Pro",
+    "owner": "google",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3-flash",
+    "label": "Gemini 3 Flash",
+    "owner": "google",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 2.7600000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3.1-flash-lite",
+    "label": "Gemini 3.1 Flash Lite",
+    "owner": "google",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 1.3800000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3.1-pro-preview",
+    "label": "Gemini 3.1 Pro Preview",
+    "owner": "google",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 11.040000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3.5-flash",
+    "label": "Gemini 3.5 Flash",
+    "owner": "google",
+    "inMicrosPerTok": 1.3800000000000001,
+    "outMicrosPerTok": 8.280000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3.5-flash-lite",
+    "label": "Gemini 3.5 Flash Lite",
+    "owner": "google",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3.6-flash",
+    "label": "Gemini 3.6 Flash",
+    "owner": "google",
+    "inMicrosPerTok": 0.6900000000000001,
+    "outMicrosPerTok": 3.45,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3.7-flash",
+    "label": "Gemini 3.7 Flash",
+    "owner": "google",
+    "inMicrosPerTok": 0.6900000000000001,
+    "outMicrosPerTok": 3.45,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemini-3.8-flash",
+    "label": "Gemini 3.8 Flash",
+    "owner": "google",
+    "inMicrosPerTok": 0.6900000000000001,
+    "outMicrosPerTok": 3.45,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemma-4-26b-a4b-it",
+    "label": "Google Gemma 4 26B A4B",
+    "owner": "google",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.552,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "google/gemma-4-31b-it",
+    "label": "Gemma 4 31B IT",
+    "owner": "google",
+    "inMicrosPerTok": 0.12880000000000003,
+    "outMicrosPerTok": 0.368,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "inception/mercury-2",
+    "label": "Mercury 2",
+    "owner": "inception",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 0.6900000000000001,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "inception/mercury-2.5",
+    "label": "Mercury 2.5",
+    "owner": "inception",
+    "inMicrosPerTok": 0.0368,
+    "outMicrosPerTok": 0.138,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "inception/mercury-coder-small",
+    "label": "Mercury Coder Small Beta",
+    "owner": "inception",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 0.92,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "inclusionai/ling-3.0-flash",
+    "label": "Ling 3.0 Flash",
+    "owner": "inclusionai",
+    "inMicrosPerTok": 0.01932,
+    "outMicrosPerTok": 0.057960000000000005,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "inclusionai/ling-3.0-flash-fin",
+    "label": "Ling 3.0 Flash Fin",
+    "owner": "inclusionai",
+    "inMicrosPerTok": 0.069,
+    "outMicrosPerTok": 0.2024,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "inclusionai/ling-3.0-flash-sante",
+    "label": "Ling 3.0 Flash Sante",
+    "owner": "inclusionai",
+    "inMicrosPerTok": 0.069,
+    "outMicrosPerTok": 0.2024,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "inclusionai/ling-3.0-flash-vl",
+    "label": "Ling 3.0 Flash VL",
+    "owner": "inclusionai",
+    "inMicrosPerTok": 0.069,
+    "outMicrosPerTok": 0.2024,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "inference-net/schematron-v2-small",
+    "label": "Schematron V2 Small",
+    "owner": "inference-net",
+    "inMicrosPerTok": 0.046,
+    "outMicrosPerTok": 0.21159999999999998,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "inference-net/schematron-v2-turbo",
+    "label": "Schematron V2 Turbo",
+    "owner": "inference-net",
+    "inMicrosPerTok": 0.0276,
+    "outMicrosPerTok": 0.138,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "interfaze/interfaze-beta",
+    "label": "Interfaze Beta",
+    "owner": "interfaze",
+    "inMicrosPerTok": 1.3800000000000001,
+    "outMicrosPerTok": 3.22,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meituan/longcat-2.5-preview",
+    "label": "LongCat 2.5 Preview",
+    "owner": "meituan",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 1.104,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/llama-3.1-70b",
+    "label": "Llama 3.1 70B Instruct",
+    "owner": "meta",
+    "inMicrosPerTok": 0.6624,
+    "outMicrosPerTok": 0.6624,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "meta/llama-3.1-8b",
+    "label": "Llama 3.1 8B Instruct",
+    "owner": "meta",
+    "inMicrosPerTok": 0.2024,
+    "outMicrosPerTok": 0.2024,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/llama-3.3-70b",
+    "label": "Llama 3.3 70B Instruct",
+    "owner": "meta",
+    "inMicrosPerTok": 0.6624,
+    "outMicrosPerTok": 0.6624,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "meta/llama-4-maverick",
+    "label": "Llama 4 Maverick 17B Instruct",
+    "owner": "meta",
+    "inMicrosPerTok": 0.2208,
+    "outMicrosPerTok": 0.8924000000000001,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "meta/llama-4-scout",
+    "label": "Llama 4 Scout 17B Instruct",
+    "owner": "meta",
+    "inMicrosPerTok": 0.15639999999999998,
+    "outMicrosPerTok": 0.6072000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/muse-glimmer-30b",
+    "label": "Muse Glimmer 30B",
+    "owner": "meta",
+    "inMicrosPerTok": 0.322,
+    "outMicrosPerTok": 1.3800000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/muse-spark-1.1",
+    "label": "Muse Spark 1.1",
+    "owner": "meta",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 3.91,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/muse-spark-1.2",
+    "label": "Muse Spark 1.2",
+    "owner": "meta",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 3.91,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/muse-spark-1.2-contributor",
+    "label": "Muse Spark 1.2 Contributor",
+    "owner": "meta",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.184,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/muse-spark-1.3",
+    "label": "Muse Spark 1.3",
+    "owner": "meta",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 3.91,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "meta/muse-spark-1.3-contributor",
+    "label": "Muse Spark 1.3 Contributor",
+    "owner": "meta",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.184,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m2",
+    "label": "MiniMax M2",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m2.1",
+    "label": "MiniMax M2.1",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m2.1-lightning",
+    "label": "MiniMax M2.1 Lightning",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 2.208,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m2.5",
+    "label": "MiniMax M2.5",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m2.5-highspeed",
+    "label": "MiniMax M2.5 High Speed",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 2.208,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m2.7",
+    "label": "MiniMax M2.7",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m2.7-highspeed",
+    "label": "MiniMax M2.7 High Speed",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 2.208,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "minimax/minimax-m3",
+    "label": "MiniMax M3",
+    "owner": "minimax",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 1.104,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/codestral",
+    "label": "Mistral Codestral",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 0.828,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/ministral-14b",
+    "label": "Ministral 14B",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 0.184,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/ministral-3b",
+    "label": "Ministral 3B",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.092,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "mistral/ministral-8b",
+    "label": "Ministral 8B",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.138,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/mistral-large-3",
+    "label": "Mistral Large 3",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 1.3800000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/mistral-large-4",
+    "label": "Mistral Large 4",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.6255999999999999,
+    "outMicrosPerTok": 1.9227999999999998,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/mistral-medium-3.5",
+    "label": "Mistral Medium Latest",
+    "owner": "mistral",
+    "inMicrosPerTok": 1.3800000000000001,
+    "outMicrosPerTok": 6.9,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/mistral-nemo",
+    "label": "Mistral Nemo 12B",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.026680000000000002,
+    "outMicrosPerTok": 0.0276,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mistral/mistral-small",
+    "label": "Mistral Small",
+    "owner": "mistral",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.552,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "mixedbread/toast-1",
+    "label": "Toast 1",
+    "owner": "mixedbread",
+    "inMicrosPerTok": 0.276,
+    "outMicrosPerTok": 0.6624,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "moonshotai/kimi-k2",
+    "label": "Kimi K2 Instruct",
+    "owner": "moonshotai",
+    "inMicrosPerTok": 0.5244000000000001,
+    "outMicrosPerTok": 2.116,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "moonshotai/kimi-k2.5",
+    "label": "Kimi K2.5",
+    "owner": "moonshotai",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 2.7600000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "moonshotai/kimi-k2.6",
+    "label": "Kimi K2.6",
+    "owner": "moonshotai",
+    "inMicrosPerTok": 0.874,
+    "outMicrosPerTok": 3.68,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "moonshotai/kimi-k2.7-code",
+    "label": "Kimi K2.7 Code",
+    "owner": "moonshotai",
+    "inMicrosPerTok": 0.874,
+    "outMicrosPerTok": 3.68,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "moonshotai/kimi-k2.7-code-highspeed",
+    "label": "Kimi K2.7 Code High Speed",
+    "owner": "moonshotai",
+    "inMicrosPerTok": 1.748,
+    "outMicrosPerTok": 7.36,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "moonshotai/kimi-k3",
+    "label": "Kimi K3",
+    "owner": "moonshotai",
+    "inMicrosPerTok": 2.7600000000000002,
+    "outMicrosPerTok": 13.8,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "moonshotai/kimi-k3-fast",
+    "label": "Kimi K3 Fast",
+    "owner": "moonshotai",
+    "inMicrosPerTok": 4.140000000000001,
+    "outMicrosPerTok": 20.7,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "morph/morph-v3-fast",
+    "label": "Morph V3 Fast",
+    "owner": "morph",
+    "inMicrosPerTok": 0.736,
+    "outMicrosPerTok": 1.104,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "morph/morph-v3-large",
+    "label": "Morph V3 Large",
+    "owner": "morph",
+    "inMicrosPerTok": 0.828,
+    "outMicrosPerTok": 1.748,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "nvidia/nemotron-3-nano-30b-a3b",
+    "label": "Nemotron 3 Nano 30B A3B",
+    "owner": "nvidia",
+    "inMicrosPerTok": 0.046,
+    "outMicrosPerTok": 0.184,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "nvidia/nemotron-3-super-120b-a12b",
+    "label": "NVIDIA Nemotron 3 Super 120B A12B",
+    "owner": "nvidia",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.5980000000000001,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "nvidia/nemotron-3-ultra-550b-a55b",
+    "label": "Nemotron 3 Ultra",
+    "owner": "nvidia",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 2.208,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "nvidia/nemotron-3.5-lightning",
+    "label": "Nemotron 3.5 Lightning 30B",
+    "owner": "nvidia",
+    "inMicrosPerTok": 0.046,
+    "outMicrosPerTok": 0.184,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "nvidia/nemotron-nano-12b-v2-vl",
+    "label": "Nvidia Nemotron Nano 12B V2 VL",
+    "owner": "nvidia",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 0.552,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "nvidia/nemotron-nano-9b-v2",
+    "label": "Nvidia Nemotron Nano 9B V2",
+    "owner": "nvidia",
+    "inMicrosPerTok": 0.0552,
+    "outMicrosPerTok": 0.21159999999999998,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-3.5-turbo",
+    "label": "GPT-3.5 Turbo",
+    "owner": "openai",
+    "inMicrosPerTok": 0.46,
+    "outMicrosPerTok": 1.3800000000000001,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4-turbo",
+    "label": "GPT-4 Turbo",
+    "owner": "openai",
+    "inMicrosPerTok": 9.200000000000001,
+    "outMicrosPerTok": 27.6,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4.1",
+    "label": "GPT-4.1",
+    "owner": "openai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 7.36,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4.1-fast",
+    "label": "GPT-4.1 (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.22,
+    "outMicrosPerTok": 12.88,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4.1-mini",
+    "label": "GPT-4.1 mini",
+    "owner": "openai",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 1.472,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4.1-mini-fast",
+    "label": "GPT-4.1 mini (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 0.644,
+    "outMicrosPerTok": 2.576,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4.1-nano",
+    "label": "GPT-4.1 nano",
+    "owner": "openai",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.368,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4.1-nano-fast",
+    "label": "GPT-4.1 nano (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 0.736,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4o",
+    "label": "GPT-4o",
+    "owner": "openai",
+    "inMicrosPerTok": 2.3000000000000003,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4o-fast",
+    "label": "GPT-4o (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.91,
+    "outMicrosPerTok": 15.64,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4o-mini",
+    "label": "GPT-4o mini",
+    "owner": "openai",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.552,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-4o-mini-fast",
+    "label": "GPT-4o mini (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 0.92,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5",
+    "label": "GPT-5",
+    "owner": "openai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5-codex",
+    "label": "GPT-5-Codex",
+    "owner": "openai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5-fast",
+    "label": "GPT-5 (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 2.3000000000000003,
+    "outMicrosPerTok": 18.400000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5-mini",
+    "label": "GPT-5 mini",
+    "owner": "openai",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 1.84,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5-mini-fast",
+    "label": "GPT-5 mini (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 0.414,
+    "outMicrosPerTok": 3.312,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5-nano",
+    "label": "GPT-5 nano",
+    "owner": "openai",
+    "inMicrosPerTok": 0.046,
+    "outMicrosPerTok": 0.368,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5-pro",
+    "label": "GPT-5 pro",
+    "owner": "openai",
+    "inMicrosPerTok": 13.8,
+    "outMicrosPerTok": 110.4,
+    "vision": true,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.1-codex",
+    "label": "GPT-5.1-Codex",
+    "owner": "openai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.1-codex-max",
+    "label": "GPT 5.1 Codex Max",
+    "owner": "openai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.1-codex-mini",
+    "label": "GPT 5.1 Codex Mini",
+    "owner": "openai",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 1.84,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.1-thinking",
+    "label": "GPT 5.1 Thinking",
+    "owner": "openai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.1-thinking-fast",
+    "label": "GPT 5.1 Thinking (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 2.3000000000000003,
+    "outMicrosPerTok": 18.400000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.2",
+    "label": "GPT 5.2",
+    "owner": "openai",
+    "inMicrosPerTok": 1.61,
+    "outMicrosPerTok": 12.88,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.2-codex",
+    "label": "GPT 5.2 Codex",
+    "owner": "openai",
+    "inMicrosPerTok": 1.61,
+    "outMicrosPerTok": 12.88,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.2-fast",
+    "label": "GPT 5.2 (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.22,
+    "outMicrosPerTok": 25.76,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.2-pro",
+    "label": "GPT 5.2 ",
+    "owner": "openai",
+    "inMicrosPerTok": 19.32,
+    "outMicrosPerTok": 154.56,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.3-codex",
+    "label": "GPT 5.3 Codex",
+    "owner": "openai",
+    "inMicrosPerTok": 1.61,
+    "outMicrosPerTok": 12.88,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.3-codex-fast",
+    "label": "GPT 5.3 Codex (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.22,
+    "outMicrosPerTok": 25.76,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.4",
+    "label": "GPT 5.4",
+    "owner": "openai",
+    "inMicrosPerTok": 2.3000000000000003,
+    "outMicrosPerTok": 13.8,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.4-fast",
+    "label": "GPT 5.4 (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 27.6,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.4-mini",
+    "label": "GPT 5.4 Mini",
+    "owner": "openai",
+    "inMicrosPerTok": 0.6900000000000001,
+    "outMicrosPerTok": 4.140000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.4-mini-fast",
+    "label": "GPT 5.4 Mini (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 1.3800000000000001,
+    "outMicrosPerTok": 8.280000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.4-nano",
+    "label": "GPT 5.4 Nano",
+    "owner": "openai",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 1.1500000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.4-pro",
+    "label": "GPT 5.4 Pro",
+    "owner": "openai",
+    "inMicrosPerTok": 27.6,
+    "outMicrosPerTok": 165.6,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.5",
+    "label": "GPT 5.5",
+    "owner": "openai",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 27.6,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.5-fast",
+    "label": "GPT 5.5 (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 11.5,
+    "outMicrosPerTok": 69,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.5-pro",
+    "label": "GPT 5.5 Pro",
+    "owner": "openai",
+    "inMicrosPerTok": 27.6,
+    "outMicrosPerTok": 165.6,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.6-luna",
+    "label": "GPT 5.6 Luna",
+    "owner": "openai",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 1.104,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.6-luna-fast",
+    "label": "GPT 5.6 Luna (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 0.368,
+    "outMicrosPerTok": 2.208,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.6-sol",
+    "label": "GPT 5.6 Sol",
+    "owner": "openai",
+    "inMicrosPerTok": 3.68,
+    "outMicrosPerTok": 18.400000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.6-sol-fast",
+    "label": "GPT 5.6 Sol (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 7.36,
+    "outMicrosPerTok": 36.800000000000004,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.6-terra",
+    "label": "GPT 5.6 Terra",
+    "owner": "openai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 11.040000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-5.6-terra-fast",
+    "label": "GPT 5.6 Terra (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.68,
+    "outMicrosPerTok": 22.080000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6-astra",
+    "label": "GPT-6 Astra",
+    "owner": "openai",
+    "inMicrosPerTok": 9.200000000000001,
+    "outMicrosPerTok": 46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6-astra-fast",
+    "label": "GPT-6 Astra (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 18.400000000000002,
+    "outMicrosPerTok": 92,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "owner": "openai",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6-luna-fast",
+    "label": "GPT-6 Luna (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 0.92,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6-sol",
+    "label": "GPT-6 Sol",
+    "owner": "openai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6-sol-fast",
+    "label": "GPT-6 Sol (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.68,
+    "outMicrosPerTok": 18.400000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6.1-sol",
+    "label": "GPT-6.1 Sol",
+    "owner": "openai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 9.200000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-6.1-sol-fast",
+    "label": "GPT-6.1 Sol (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.68,
+    "outMicrosPerTok": 18.400000000000002,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-oss-120b",
+    "label": "GPT OSS 120B",
+    "owner": "openai",
+    "inMicrosPerTok": 0.092,
+    "outMicrosPerTok": 0.46,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-oss-20b",
+    "label": "GPT OSS 20B",
+    "owner": "openai",
+    "inMicrosPerTok": 0.0276,
+    "outMicrosPerTok": 0.12880000000000003,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-oss-safeguard-120b",
+    "label": "GPT OSS Safeguard 120B",
+    "owner": "openai",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.552,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/gpt-oss-safeguard-20b",
+    "label": "GPT OSS Safeguard 20B",
+    "owner": "openai",
+    "inMicrosPerTok": 0.06440000000000001,
+    "outMicrosPerTok": 0.184,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/o1",
+    "label": "o1",
+    "owner": "openai",
+    "inMicrosPerTok": 13.8,
+    "outMicrosPerTok": 55.2,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/o3",
+    "label": "o3",
+    "owner": "openai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 7.36,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/o3-fast",
+    "label": "o3 (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 3.22,
+    "outMicrosPerTok": 12.88,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/o3-mini",
+    "label": "o3-mini",
+    "owner": "openai",
+    "inMicrosPerTok": 1.0120000000000002,
+    "outMicrosPerTok": 4.048000000000001,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/o3-pro",
+    "label": "o3 Pro",
+    "owner": "openai",
+    "inMicrosPerTok": 18.400000000000002,
+    "outMicrosPerTok": 73.60000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/o4-mini",
+    "label": "o4-mini",
+    "owner": "openai",
+    "inMicrosPerTok": 1.0120000000000002,
+    "outMicrosPerTok": 4.048000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "openai/o4-mini-fast",
+    "label": "o4-mini (Fast)",
+    "owner": "openai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 7.36,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "perplexity/sonar",
+    "label": "Sonar",
+    "owner": "perplexity",
+    "inMicrosPerTok": 0.23,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "poolside/laguna-s-2.1",
+    "label": "Laguna S 2.1",
+    "owner": "poolside",
+    "inMicrosPerTok": 0.0828,
+    "outMicrosPerTok": 0.1656,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "sakana/fugu-max",
+    "label": "Fugu Max",
+    "owner": "sakana",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "sakana/fugu-ultra",
+    "label": "Fugu Ultra",
+    "owner": "sakana",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 27.6,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "sakana/fugu-ultra-v2",
+    "label": "Fugu Ultra v2",
+    "owner": "sakana",
+    "inMicrosPerTok": 4.6000000000000005,
+    "outMicrosPerTok": 27.6,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "sakana/namazu",
+    "label": "Sakana Namazu",
+    "owner": "sakana",
+    "inMicrosPerTok": 0.874,
+    "outMicrosPerTok": 3.68,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.1-fast-non-reasoning",
+    "label": "Grok 4.1 Fast Non-Reasoning",
+    "owner": "spacexai",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 0.46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.1-fast-reasoning",
+    "label": "Grok 4.1 Fast Reasoning",
+    "owner": "spacexai",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 0.46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.20-multi-agent",
+    "label": "Grok 4.20 Multi-Agent",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.20-multi-agent-beta",
+    "label": "Grok 4.20 Multi Agent Beta",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.20-non-reasoning",
+    "label": "Grok 4.20 Non-Reasoning",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.20-non-reasoning-beta",
+    "label": "Grok 4.20 Beta Non-Reasoning",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.20-reasoning",
+    "label": "Grok 4.20 Reasoning",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.20-reasoning-beta",
+    "label": "Grok 4.20 Beta Reasoning",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.3",
+    "label": "Grok 4.3",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.1500000000000001,
+    "outMicrosPerTok": 2.3000000000000003,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.5",
+    "label": "Grok 4.5",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.6",
+    "label": "Grok 4.6",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-4.7",
+    "label": "Grok 4.7",
+    "owner": "spacexai",
+    "inMicrosPerTok": 1.84,
+    "outMicrosPerTok": 5.5200000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "spacexai/grok-build-0.1",
+    "label": "Grok Build 0.1",
+    "owner": "spacexai",
+    "inMicrosPerTok": 0.92,
+    "outMicrosPerTok": 1.84,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "stepfun/step-3.7-flash",
+    "label": "Step 3.7 Flash",
+    "owner": "stepfun",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 1.058,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "stepfun/step-5-preview",
+    "label": "Step 5 Preview",
+    "owner": "stepfun",
+    "inMicrosPerTok": 0.92,
+    "outMicrosPerTok": 2.4840000000000004,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "tencent/hy-mt2-lite",
+    "label": "Tencent Hy-MT2-Lite",
+    "owner": "tencent",
+    "inMicrosPerTok": 0.04048,
+    "outMicrosPerTok": 0.16284,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "tencent/hy-mt2-plus",
+    "label": "Tencent Hy-MT2-Plus",
+    "owner": "tencent",
+    "inMicrosPerTok": 0.06808,
+    "outMicrosPerTok": 0.2714,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "tencent/hy-mt2-pro",
+    "label": "Tencent Hy-MT2-Pro",
+    "owner": "tencent",
+    "inMicrosPerTok": 0.06808,
+    "outMicrosPerTok": 0.2714,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "tencent/hy3",
+    "label": "Hy3",
+    "owner": "tencent",
+    "inMicrosPerTok": 0.12880000000000003,
+    "outMicrosPerTok": 0.5336,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "tencent/hy4-preview",
+    "label": "Tencent Hy4 Preview",
+    "owner": "tencent",
+    "inMicrosPerTok": 0.76728,
+    "outMicrosPerTok": 2.30092,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "thinkingmachines/inkling",
+    "label": "Inkling",
+    "owner": "thinkingmachines",
+    "inMicrosPerTok": 0.92,
+    "outMicrosPerTok": 3.726,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "thinkingmachines/inkling-small",
+    "label": "Inkling Small",
+    "owner": "thinkingmachines",
+    "inMicrosPerTok": 0.414,
+    "outMicrosPerTok": 1.104,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "xiaomi/mimo-v2.5",
+    "label": "MiMo M2.5",
+    "owner": "xiaomi",
+    "inMicrosPerTok": 0.12880000000000003,
+    "outMicrosPerTok": 0.25760000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "xiaomi/mimo-v2.5-pro",
+    "label": "MiMo V2.5 Pro",
+    "owner": "xiaomi",
+    "inMicrosPerTok": 0.4002,
+    "outMicrosPerTok": 0.8004,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "xiaomi/mimo-v2.6-flash",
+    "label": "MiMo V2.6 Flash",
+    "owner": "xiaomi",
+    "inMicrosPerTok": 0.12880000000000003,
+    "outMicrosPerTok": 0.25760000000000005,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "xiaomi/mimo-v2.6-pro",
+    "label": "MiMo V2.6 Pro",
+    "owner": "xiaomi",
+    "inMicrosPerTok": 0.4002,
+    "outMicrosPerTok": 0.8004,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "xiaomi/mimo-v2.6-pro-ultraspeed",
+    "label": "MiMo V2.6 Pro UltraSpeed",
+    "owner": "xiaomi",
+    "inMicrosPerTok": 4.002,
+    "outMicrosPerTok": 8.004,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-4.5",
+    "label": "GLM 4.5",
+    "owner": "zai",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 2.0240000000000005,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-4.5-air",
+    "label": "GLM 4.5 Air",
+    "owner": "zai",
+    "inMicrosPerTok": 0.184,
+    "outMicrosPerTok": 1.0120000000000002,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-4.5v",
+    "label": "GLM 4.5V",
+    "owner": "zai",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 1.656,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-4.6",
+    "label": "GLM 4.6",
+    "owner": "zai",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 2.0240000000000005,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-4.7",
+    "label": "GLM 4.7",
+    "owner": "zai",
+    "inMicrosPerTok": 0.552,
+    "outMicrosPerTok": 2.0240000000000005,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-4.7-flash",
+    "label": "GLM 4.7 Flash",
+    "owner": "zai",
+    "inMicrosPerTok": 0.06440000000000001,
+    "outMicrosPerTok": 0.368,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-4.7-flashx",
+    "label": "GLM 4.7 FlashX",
+    "owner": "zai",
+    "inMicrosPerTok": 0.0552,
+    "outMicrosPerTok": 0.368,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5",
+    "label": "GLM 5",
+    "owner": "zai",
+    "inMicrosPerTok": 0.92,
+    "outMicrosPerTok": 2.944,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5-turbo",
+    "label": "GLM 5 Turbo",
+    "owner": "zai",
+    "inMicrosPerTok": 1.104,
+    "outMicrosPerTok": 3.68,
+    "vision": false,
+    "structuredOutput": false,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5.1",
+    "label": "GLM 5.1",
+    "owner": "zai",
+    "inMicrosPerTok": 1.288,
+    "outMicrosPerTok": 4.048000000000001,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5.2",
+    "label": "GLM 5.2",
+    "owner": "zai",
+    "inMicrosPerTok": 0.736,
+    "outMicrosPerTok": 2.3460000000000005,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5.2-fast",
+    "label": "GLM 5.2 Fast",
+    "owner": "zai",
+    "inMicrosPerTok": 2.576,
+    "outMicrosPerTok": 8.096000000000002,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5.3",
+    "label": "GLM 5.3",
+    "owner": "zai",
+    "inMicrosPerTok": 1.288,
+    "outMicrosPerTok": 4.048000000000001,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5.3-fast",
+    "label": "GLM 5.3 Fast",
+    "owner": "zai",
+    "inMicrosPerTok": 1.9319999999999997,
+    "outMicrosPerTok": 6.072000000000001,
+    "vision": false,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5.3-flash",
+    "label": "GLM 5.3 Flash",
+    "owner": "zai",
+    "inMicrosPerTok": 0.138,
+    "outMicrosPerTok": 0.46,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5.3-flashx",
+    "label": "GLM 5.3 FlashX",
+    "owner": "zai",
+    "inMicrosPerTok": 0.34040000000000004,
+    "outMicrosPerTok": 1.1500000000000001,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  },
+  {
+    "id": "zai/glm-5v-turbo",
+    "label": "GLM 5V Turbo",
+    "owner": "zai",
+    "inMicrosPerTok": 1.104,
+    "outMicrosPerTok": 3.68,
+    "vision": true,
+    "structuredOutput": true,
+    "free": false
+  }
+]

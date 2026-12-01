@@ -1,0 +1,20 @@
+{
+  "name": "confusing-export-button",
+  "raw": "I could not find how to export my invoices. I looked in Settings and Billing for ten minutes. In the end I found a tiny icon next to the date filter on the Invoices page. Maybe make it a normal button with a label?",
+  "context": {
+    "url": "https://app.example.com/invoices",
+    "title": "Invoices - Example App",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": []
+  },
+  "expect": {
+    "category": [
+      "confusing"
+    ]
+  }
+}

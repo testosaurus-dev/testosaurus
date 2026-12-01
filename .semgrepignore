@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+packages/server/public/
+packages/marketing/dist/
+packages/marketing/public/
+res/
+docs/
+specs/
+*.min.js

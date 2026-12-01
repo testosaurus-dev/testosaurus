@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>API reference — Testosaurus</title>
+  <meta name="description" content="init options and the submit, screenshot, and replay endpoints." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/api" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="API reference — Testosaurus" />
+  <meta property="og:description" content="init options and the submit, screenshot, and replay endpoints." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/api" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="API reference — Testosaurus" />
+  <meta name="twitter:description" content="init options and the submit, screenshot, and replay endpoints." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"API reference","item":"https://testosaurus.dev/docs/api"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api" class="active" aria-current="page">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>Reference</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#init-options" data-target="init-options">init(options)</a>
+<a class="toc-level-2" href="#open" data-target="open">open()</a>
+<a class="toc-level-2" href="#report-shape" data-target="report-shape">Report shape</a>
+<a class="toc-level-2" href="#endpoints" data-target="endpoints">Endpoints</a>
+<a class="toc-level-3" href="#post-api-submit" data-target="post-api-submit">POST /api/submit</a>
+<a class="toc-level-3" href="#post-api-report-grant" data-target="post-api-report-grant">POST /api/report-grant</a>
+<a class="toc-level-3" href="#put-api-screenshot" data-target="put-api-screenshot">PUT /api/screenshot</a>
+<a class="toc-level-3" href="#put-api-replay" data-target="put-api-replay">PUT /api/replay</a>
+<a class="toc-level-2" href="#status-codes" data-target="status-codes">Status codes</a>
+<a class="toc-level-2" href="#dashboard-api" data-target="dashboard-api">Dashboard API</a>
+<a class="toc-level-3" href="#get-api-projects-id-export" data-target="get-api-projects-id-export">GET /api/projects/:id/export</a>
+<a class="toc-level-3" href="#patch-api-usage-settings-resource" data-target="patch-api-usage-settings-resource">PATCH /api/usage/settings/:resource</a>
+<a class="toc-level-3" href="#get-api-models" data-target="get-api-models">GET /api/models</a>
+<a class="toc-level-3" href="#patch-api-projects-id" data-target="patch-api-projects-id">PATCH /api/projects/:id</a></nav></details>
+      <article><h1>API reference</h1>
+<img class="testo" src="/assets/testo/testo-typing-240.png" alt="Testo typing" width="120" height="120">
+<p>Most projects never touch anything below <code>init()</code>. The rest is for the ones that script their own submissions or wire the widget into a test pipeline.</p>
+
+<h2 id="init-options">init(options)<a class="heading-link" href="#init-options" aria-label="Link to init(options)"><span aria-hidden="true">#</span></a></h2>
+<p>Call once after the script tag. Idempotent: repeated calls are no-ops while a widget is mounted, and two copies of the bundle on one page still give one widget.</p>
+<div class="code-block">
+  <div class="code-header"><span>ts</span><button class="copy-btn">Copy</button></div>
+  <pre><code>Testosaurus.init({
+  endpoint?: string,             // optional — defaults to 'https://testosaurus.dev'
+  apiKey: string,                // required — public app token; identifies the project
+  position?: 'bottom-right' | 'bottom-left',  // default: the project's widget setting
+  showWelcome?: boolean          // false never shows the first-visit welcome bubble
+});</code></pre>
+</div>
+<p>If <code>apiKey</code> is missing or empty, init logs <code>[testosaurus] init requires an apiKey; widget not mounted</code> and does not mount the widget. The queue stub accepts calls made before the bundle loads, so load order doesn't matter. Other console messages and their fixes are in <a href="/docs/troubleshooting">Troubleshooting</a>.</p>
+
+<h2 id="open">open()<a class="heading-link" href="#open" aria-label="Link to open()"><span aria-hidden="true">#</span></a></h2>
+<p><code>Testosaurus.open()</code> opens the mounted widget from your own control; call it after initialization completes. It returns <code>true</code> when a mounted widget receives the request, or <code>false</code> when none is mounted.</p>
+<p>It enters the same flow as the launcher, and does not grant capture consent, change the selected project or submit a report. See <a href="/docs/widget-customization#open-from-your-own-button">the custom-button example</a>.</p>
+
+<h2 id="report-shape">Report shape<a class="heading-link" href="#report-shape" aria-label="Link to Report shape"><span aria-hidden="true">#</span></a></h2>
+<p>A submitted report carries:</p>
+<ul>
+  <li><strong>message</strong> — the tester's text.</li>
+  <li><strong>context</strong> — <code>url</code>, <code>title</code>, <code>userAgent</code>, <code>viewport</code>, <code>language</code> and <code>console</code> (up to 20 recent warnings and errors), cleaned of secrets before it is sent, plus <code>screenshotRef</code> and <code>replayRef</code> when an attachment was uploaded. <code>screenshotStatus</code> records <code>ok</code>, <code>capture_failed</code>, <code>too_large</code> or <code>upload_failed</code> for the screenshot.</li>
+  <li><strong>screenshot</strong> — optional, only with screenshot consent, uploaded first and referenced by <code>screenshotRef</code>.</li>
+  <li><strong>replay</strong> — optional, only with replay consent, referenced by <code>replayRef</code>.</li>
+  <li><strong>distilled fields</strong> — <code>title</code>, <code>category</code>, <code>severity</code>, <code>summary</code>, <code>steps</code> (reproduction steps), <code>suggested_cause</code> (the suggested cause: a hypothesis, present only when known) and <code>provider</code> (the model that answered), added asynchronously. See <a href="/docs/reports">Reports &amp; distillation</a>.</li>
+</ul>
+
+<h2 id="endpoints">Endpoints<a class="heading-link" href="#endpoints" aria-label="Link to Endpoints"><span aria-hidden="true">#</span></a></h2>
+<h3 id="post-api-submit">POST /api/submit<a class="heading-link" href="#post-api-submit" aria-label="Link to POST /api/submit"><span aria-hidden="true">#</span></a></h3>
+<p>Stores a report and enqueues distillation. Header <code>x-api-key</code> must be a valid app token for the project, and the page's host must be one of the project's allowed addresses; otherwise the call is rejected with <code>403</code> and <code>code: "domain_mismatch"</code>. Every rejection carries an <code>error</code> message and a machine-readable <code>code</code>.</p>
+<p>A new report answers <code>201</code> with <code>{ id, ok: true }</code>. Send a unique <code>clientSubmissionId</code> (a UUID) with each report to make resends safe: a report whose <code>clientSubmissionId</code> is already stored answers <code>200</code> with the id of the first copy, and nothing is stored, counted, queued or announced a second time.</p>
+<p>Reports are rate limited. One visitor (an app token plus a client address; IPv6 addresses count per /64) may send 5 reports a minute, and one token accepts 10 reports a minute and 500 per UTC day. Past a limit the call answers <code>429</code> with <code>code: "rate_limited"</code> or <code>"daily_limit"</code>; wait and send again. A used-up monthly allowance answers <code>429</code> with <code>code: "balance_exhausted"</code>, which does not clear until the allowance resets or credit is added.</p>
+<p>Instead of a <code>turnstileToken</code>, <code>/api/submit</code> accepts a <code>grant</code> from <code>/api/report-grant</code>, together with the same <code>clientSubmissionId</code> the grant was issued for. A grant creates at most one report: sending it again with the same <code>clientSubmissionId</code> answers with the first report's id.</p>
+<h3 id="post-api-report-grant">POST /api/report-grant<a class="heading-link" href="#post-api-report-grant" aria-label="Link to POST /api/report-grant"><span aria-hidden="true">#</span></a></h3>
+<p>Verifies one Turnstile challenge and returns what a report with attachments needs, so the visitor solves one challenge per report. Same <code>x-api-key</code> and allowed-address rules as <code>/api/submit</code>. The body is JSON of at most 4096 bytes: <code>turnstileToken</code>, <code>clientSubmissionId</code> (a UUID) and <code>attachments</code>, an array of up to two of <code>"screenshot"</code> and <code>"replay"</code>.</p>
+<p>It answers <code>201</code> with <code>{ grant, tickets }</code>: one ticket for each requested kind, or no tickets when the project does not accept attachments. The grant and its tickets expire 15 minutes after they are issued. A missing or refused challenge answers <code>403</code> with <code>code: "verification_required"</code> or <code>"verification_failed"</code>; the challenge must have been solved for this project.</p>
+<h3 id="put-api-screenshot">PUT /api/screenshot<a class="heading-link" href="#put-api-screenshot" aria-label="Link to PUT /api/screenshot"><span aria-hidden="true">#</span></a></h3>
+<p>Uploads a screenshot to storage and returns <code>{ key }</code>. Pass the screenshot ticket from <code>/api/report-grant</code> as the <code>ticket</code> query parameter. The body must be a PNG image of at most 2 MB; any other format, such as JPEG or WebP, is refused with <code>400</code>. Attach the key on the submit call with the same <code>clientSubmissionId</code>; a key only attaches to the report it was ticketed for.</p>
+<h3 id="put-api-replay">PUT /api/replay<a class="heading-link" href="#put-api-replay" aria-label="Link to PUT /api/replay"><span aria-hidden="true">#</span></a></h3>
+<p>Uploads session-replay JSON (at most 10 MB) and returns <code>{ key }</code>. Pass the replay ticket as the <code>ticket</code> query parameter. The body must be a JSON array starting with <code>[</code>; anything else is refused with <code>400</code>. Same attach-on-submit rule.</p>
+<p>A ticket stores one object. An upload without a valid ticket for that kind and project answers <code>403</code> with <code>code: "ticket_invalid"</code>; a ticket that was already used answers <code>409</code> with <code>code: "ticket_used"</code>.</p>
+<p>Both upload endpoints answer <code>429</code> with <code>code: "rate_limited"</code> when a visitor or the token uploads too fast, and when a visitor has too many uploads that no report has claimed yet (30 objects or 30 MB an hour; a project on Turnstile test keys allows 300 objects or 300 MB in all). Attach uploads to a report promptly. An upload that exceeds the workspace's storage quota answers <code>413</code>.</p>
+
+<h2 id="status-codes">Status codes<a class="heading-link" href="#status-codes" aria-label="Link to Status codes"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li><strong>2xx</strong> — stored. The widget shows its success state.</li>
+  <li><strong>4xx</strong> — rejected (bad token, disallowed origin, an unusable report). The widget logs the status, the code and a hint to the console and does not queue the report; the tester's text stays in the panel so it can be sent again.</li>
+  <li><strong>5xx / timeout / offline</strong> — the report is queued locally and retried when the connection returns and on the next page load. See <a href="/docs/offline-queue">Offline queue</a>.</li>
+</ul>
+<p>An attachment that cannot be captured, is too large or fails to upload is left out and the report is still delivered; the report records the screenshot's reason in <code>screenshotStatus</code> and the dashboard shows it.</p>
+
+<h2 id="dashboard-api">Dashboard API<a class="heading-link" href="#dashboard-api" aria-label="Link to Dashboard API"><span aria-hidden="true">#</span></a></h2>
+<p>Endpoints the widget never calls. All of them need your signed-in dashboard session, not an app token.</p>
+
+<h3 id="get-api-projects-id-export">GET /api/projects/:id/export<a class="heading-link" href="#get-api-projects-id-export" aria-label="Link to GET /api/projects/:id/export"><span aria-hidden="true">#</span></a></h3>
+<p>A portable copy of one project in a single JSON download: its settings, every submission with its raw text, context and distilled fields, and a manifest of the stored media. It is not a backup: it leaves out the screenshot and replay files themselves (the manifest lists where to fetch each one while it is still stored), shared-issue groupings and their history, coding-run history, tokens and the webhook secret. Owner only; the response carries <code>content-disposition: attachment</code>, so a plain browser link triggers the download.</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "version": 1,
+  "exportedAt": "2026-09-12T09:30:00.000Z",
+  "project": {
+    "id": "…",
+    "name": "Web app",
+    "createdAt": "…",
+    "domains": ["app.example.com"],
+    "archived": false,
+    "notifications": { "notifyNew": true, "notifyHighSeverity": true, "notifyFailedDistill": true },
+    "settings": {
+      "aiSettings": null,
+      "distillEnabled": true,
+      "showBranding": true,
+      "widgetTheme": null,
+      "webhookUrl": null,
+      "turnstile": { "sitekey": "…", "source": "auto", "mode": "invisible" },
+      "githubRepo": null,
+      "fixMerges": { "detect": true, "markShipped": false },
+      "githubLabels": [],
+      "linearTeamId": null
+    }
+  },
+  "submissions": [
+    {
+      "id": "…",
+      "clientKey": "…",
+      "raw": "Checkout button does nothing on Safari",
+      "context": { "url": "https://app.example.com/checkout", "title": "Checkout", "userAgent": "Mozilla/5.0 (Macintosh) … Safari/605.1.15", "viewport": { "width": 1280, "height": 800 }, "language": "en", "console": [] },
+      "distillation": { "title": "…", "category": "bug", "severity": "high" },
+      "distillState": "done",
+      "distillError": null,
+      "status": "new",
+      "raisedRef": null,
+      "createdAt": "…"
+    }
+  ],
+  "media": [
+    {
+      "key": "…",
+      "kind": "screenshot",
+      "size": 84213,
+      "contentType": "image/png",
+      "createdAt": "…",
+      "submissionId": "…",
+      "fetchPath": "/api/screenshot/…",
+      "available": true
+    }
+  ]
+}</code></pre>
+</div>
+<p>Each <code>media</code> entry is a stored screenshot (<code>image/png</code>) or replay (<code>application/json</code>). Fetch the bytes through <code>fetchPath</code> with your dashboard session; it is <code>null</code> for uploads with no submission attached. <code>available</code> is <code>false</code> once the blob has been purged, and <code>size</code> and <code>contentType</code> come from the stored object when it still exists.</p>
+
+<h3 id="patch-api-usage-settings-resource">PATCH /api/usage/settings/:resource<a class="heading-link" href="#patch-api-usage-settings-resource" aria-label="Link to PATCH /api/usage/settings/:resource"><span aria-hidden="true">#</span></a></h3>
+<p>Sets the overage policy and alert threshold for one metered resource: <code>submissions</code>, <code>storage</code>, <code>ai</code>, or <code>seats</code>. Workspace owner only; unknown resources get a 422. Both body fields are optional:</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{ "overageAllowed": true, "alertThresholdPct": 90 }</code></pre>
+</div>
+<p><code>alertThresholdPct</code> is an integer from 10 to 100: the share of the included allowance where usage alert emails fire. <code>overageAllowed</code> lets usage continue past the included limit at the published rate, drawn from your prepaid balance; it takes effect only on a plan that supports overage (Pro or Enterprise), and otherwise usage stops at the included limit. The response is the updated usage row for the resource, the same shape the billing &amp; usage page renders. Each row also carries <code>overageBlocked</code>, true while overage is on but your credit does not cover this month's extra usage plus one more unit.</p>
+
+<h3 id="get-api-models">GET /api/models<a class="heading-link" href="#get-api-models" aria-label="Link to GET /api/models"><span aria-hidden="true">#</span></a></h3>
+<p>The model catalog behind the model picker on <strong>settings → ai analysis</strong>: the chat models Testosaurus offers through the Vercel AI Gateway, each with its input and output price per token in micro-euros and its vision and structured-output flags, plus the server default model — the one used when a project leaves its Default role unset.</p>
+
+<h3 id="patch-api-projects-id">PATCH /api/projects/:id<a class="heading-link" href="#patch-api-projects-id" aria-label="Link to PATCH /api/projects/:id"><span aria-hidden="true">#</span></a></h3>
+<p>Updates project settings. AI model control rides on the <code>aiSettings</code> object: an optional <code>default</code> model (<code>null</code> falls back to the server default), an optional <code>vision</code> model, custom <code>roles</code> — each a <code>slug</code>, a <code>label</code>, and a <code>model</code> — and <code>categories</code>, mapping the four distilled categories (bug, confusing, idea, other) to role slugs. Every model id is validated against the model catalog; an unknown id is rejected with a 400.</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "aiSettings": {
+    "default": "openai/gpt-4o-mini",
+    "vision": null,
+    "roles": [
+      { "slug": "bug-investigator", "label": "Bug investigator", "model": "anthropic/claude-sonnet-4" }
+    ],
+    "categories": { "bug": "bug-investigator" }
+  }
+}</code></pre>
+</div>
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/webhooks"><span>Previous</span><strong>Webhooks &amp; alerts <span aria-hidden="true">←</span></strong></a><a href="/docs/troubleshooting"><span>Next</span><strong>Troubleshooting <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#init-options" data-target="init-options">init(options)</a>
+<a class="toc-level-2" href="#open" data-target="open">open()</a>
+<a class="toc-level-2" href="#report-shape" data-target="report-shape">Report shape</a>
+<a class="toc-level-2" href="#endpoints" data-target="endpoints">Endpoints</a>
+<a class="toc-level-3" href="#post-api-submit" data-target="post-api-submit">POST /api/submit</a>
+<a class="toc-level-3" href="#post-api-report-grant" data-target="post-api-report-grant">POST /api/report-grant</a>
+<a class="toc-level-3" href="#put-api-screenshot" data-target="put-api-screenshot">PUT /api/screenshot</a>
+<a class="toc-level-3" href="#put-api-replay" data-target="put-api-replay">PUT /api/replay</a>
+<a class="toc-level-2" href="#status-codes" data-target="status-codes">Status codes</a>
+<a class="toc-level-2" href="#dashboard-api" data-target="dashboard-api">Dashboard API</a>
+<a class="toc-level-3" href="#get-api-projects-id-export" data-target="get-api-projects-id-export">GET /api/projects/:id/export</a>
+<a class="toc-level-3" href="#patch-api-usage-settings-resource" data-target="patch-api-usage-settings-resource">PATCH /api/usage/settings/:resource</a>
+<a class="toc-level-3" href="#get-api-models" data-target="get-api-models">GET /api/models</a>
+<a class="toc-level-3" href="#patch-api-projects-id" data-target="patch-api-projects-id">PATCH /api/projects/:id</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

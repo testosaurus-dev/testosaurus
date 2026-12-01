@@ -1,0 +1,1044 @@
+---
+const toolSteps = [
+  { id: 'list', tool: 'list_issues', label: 'Rank the issues' },
+  { id: 'issue', tool: 'get_issue', label: 'Read the evidence' },
+  { id: 'fix', tool: 'record_fix', label: 'Record the fix' }
+];
+const initialTool = 'issue';
+---
+<section id="agents" class="agent-story" aria-labelledby="agent-heading" data-workflow="complete">
+  <div class="mk-container agent-grid">
+    <div class="agent-copy">
+      <span class="mk-eyebrow">01 / THE AGENT LOOP</span>
+      <h2 id="agent-heading">From report <br>to a fix on a branch.</h2>
+      <p>Bring your own coding agent. Testosaurus hands it the ranked issue and the evidence. The fix happens in your repo, with your tests, under your review.</p>
+      <ol class="coding-steps">
+        <li><span>01</span><div><h3>Testers report.</h3><p>They tell you what broke, or just annoyed them, in your alpha or beta. Page and console come along; screenshots and replay are their choice.</p></div></li>
+        <li><span>02</span><div><h3>Testosaurus groups and ranks.</h3><p>Reports about the same problem become one issue, ranked by impact: severity first, then how many reports.</p></div></li>
+        <li><span>03</span><div><h3>Your agent fixes it.</h3><p>It runs the <code>fix_top_issue</code> prompt (Claude Code: <code>/mcp__testosaurus__fix_top_issue</code>, or <code>/testosaurus:fix</code> with the Claude Code plugin), shows you the evidence, fixes on a branch, runs your tests and records the fix back.</p></div></li>
+      </ol>
+      <a class="agent-docs" href="/docs/agents">Connect your coding agent</a>
+      <div class="agent-mascot"><img src="/assets/marketing/testo-point.webp" alt="" width="512" height="567" loading="lazy" decoding="async"><span>Your agent. <br>Your review.</span></div>
+    </div>
+    <div class="agent-examples">
+      <div class="mcp-introduction"><h3>Your agent works the tester inbox.</h3><p>Connect Claude Code, Codex or any MCP client. It reads the ranked issues with their evidence and asks before it edits.</p></div>
+      <div class="agent-terminal">
+        <div class="terminal-top"><span class="terminal-title"><span aria-hidden="true">⌘</span> Example: your agent’s session</span><span class="mcp-status"><i aria-hidden="true"></i>MCP</span></div>
+        <div class="terminal-body">
+          <div class="agent-prompt"><span aria-hidden="true">›</span><p>/mcp__testosaurus__fix_top_issue</p></div>
+          <div class="agent-tool-grid" data-tabs="agent" data-initial-tab={initialTool}>
+            <div class="tool-sequence" role="tablist" aria-label="MCP tool results" aria-orientation="vertical">
+              {toolSteps.map((step, index) => <button type="button" class="tool-step" role="tab" id={`agent-tab-${step.id}`} aria-controls={`agent-result-${step.id}`} aria-selected={step.id === initialTool ? 'true' : 'false'} tabindex={step.id === initialTool ? '0' : '-1'} data-tab={step.id} data-tool-step={index}><span class="tool-number">{String(index + 1).padStart(2, '0')}</span><span class="tool-label"><code>{step.tool}</code><span>{step.label}</span></span><span class="tool-check" aria-hidden="true">✓</span></button>)}
+            </div>
+            <div class="tool-results">
+              <div id="agent-result-list" role="tabpanel" aria-labelledby="agent-tab-list" tabindex="0" data-panel="list" class="tool-result"><div class="result-heading"><code>list_issues</code><span>result</span></div><div class="result-field"><span>Input</span><p>status: new · sort: impact · dir: desc</p></div><div class="found-report"><span class="report-category">1 · Bug · High · 3 reports</span><h3>Checkout button does nothing</h3><p>“I click Pay and nothing happens.”</p><span class="report-reference">RPT–024</span></div><div class="found-report found-report-next"><span class="report-category">2 · Confusing · Medium · 2 reports</span><h3>Promo code field gives no feedback</h3><span class="report-reference">RPT–019</span></div><p class="result-note">Ranked by impact: severity first, then how many reports. Counts are reports, not distinct people.</p></div>
+              <div id="agent-result-issue" role="tabpanel" aria-labelledby="agent-tab-issue" tabindex="0" data-panel="issue" class="tool-result"><div class="result-heading"><code>get_issue</code><span>result</span></div><div class="result-field"><span>Original feedback · 3 reports</span><p>“I click Pay and nothing happens.”</p></div><div class="result-field"><span>Captured context</span><p class="captured-context"><span>Console</span><code>TypeError: Failed to fetch</code></p></div><div class="result-field"><span class="inference-label">AI hypothesis</span><p>Check the failed checkout request.</p></div><div class="result-field"><span>Available attachments</span><div class="attachment-links"><a href="#product" data-agent-evidence="screenshot"><span aria-hidden="true">▧</span> Screenshot</a><a href="#product" data-agent-evidence="replay"><span aria-hidden="true">▷</span> Replay</a></div></div><p class="result-note">Tester text arrives fenced as untrusted data, and AI interpretation stays separate from captured facts.</p></div>
+              <div id="agent-result-fix" role="tabpanel" aria-labelledby="agent-tab-fix" tabindex="0" data-panel="fix" class="tool-result"><div class="result-heading"><code>record_fix</code><span>result</span></div><div class="result-field"><span>Summary</span><p>Show a retry message when the checkout request fails.</p></div><div class="result-detail"><span>State</span><code>proposed</code></div><div class="result-detail"><span>Tests run</span><code>npm test -- checkout · passed</code></div><p class="result-note">Your agent asked before editing, worked on a branch and ran your own tests. Nothing was pushed or merged without you.</p></div>
+            </div>
+          </div>
+          <div class="agent-ready"><span aria-hidden="true">✓</span><p id="agent-status" role="status" aria-live="polite">Evidence ready for your agent to work from.</p></div>
+          <div class="agent-workflow-controls" hidden><span class="workflow-caption">One issue. Three tools. Your review.</span><button type="button" data-workflow-toggle>Replay workflow <span aria-hidden="true">↻</span></button></div>
+        </div>
+      </div>
+      <div class="managed-run">
+        <div class="managed-heading"><h3>Run it for me</h3><span class="managed-beta">Beta</span></div>
+        <p>Rather not drive an agent yourself? A coding role in your own GitHub Actions proposes a draft PR that passed your configured tests. It never merges. It needs:</p>
+        <ul class="managed-needs">
+          <li>a Node.js 22 project</li>
+          <li>GitHub repo and workflow authorization</li>
+          <li>prepaid AI credit (the monthly included credit does not fund runs)</li>
+        </ul>
+        <p>You start each run, or opt in to automatic runs for new reports, which open a draft PR without your review.</p>
+        <article class="proposal-example" aria-labelledby="proposal-example-heading">
+          <div class="proposal-topline"><span>Example</span><span class="proposal-draft">Draft PR</span></div>
+          <div class="proposal-content">
+            <span class="proposal-source">RPT–024 → Checkout fixes</span>
+            <h4 id="proposal-example-heading">Show a retry message when checkout fails.</h4>
+            <dl class="proposal-scope">
+              <div><dt>Allowed files</dt><dd><code>src/checkout</code></dd></div>
+              <div><dt>Configured tests</dt><dd><code>npm test -- checkout</code></dd></div>
+              <div><dt>Run cap</dt><dd>€2 <span>in this example</span></dd></div>
+            </dl>
+            <div class="proposal-result"><span aria-hidden="true">✓</span><div><strong>Configured tests passed</strong><span>Draft ready for human review</span></div></div>
+            <p class="proposal-example-note">Example output, not a live run. Review the diff and test results before merging.</p>
+          </div>
+        </article>
+        <a class="managed-docs" href="/docs/mcp#coding-operations">Set up managed runs</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initAgentStory } from '../scripts/marketing-interactions';
+
+  initAgentStory();
+</script>
+
+<style>
+  .agent-story {
+    position: relative;
+    overflow: hidden;
+    padding: 116px 0 108px;
+    color: #f1f4e8;
+    background: var(--mk-forest);
+  }
+  .agent-story::before {
+    position: absolute;
+    content: "";
+    pointer-events: none;
+    width: 800px;
+    height: 800px;
+    border: 1px solid #244b3345;
+    border-radius: 50%;
+    left: -240px;
+    bottom: -470px;
+  }
+  .agent-story::after {
+    position: absolute;
+    content: "";
+    pointer-events: none;
+    width: 1000px;
+    height: 1000px;
+    border: 1px solid #244b3329;
+    border-radius: 50%;
+    left: -340px;
+    bottom: -570px;
+  }
+  .agent-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 0.82fr 1.18fr;
+    gap: 70px;
+    align-items: start;
+  }
+  .agent-copy h2 {
+    margin: 24px 0 27px;
+    font-size: clamp(44px, 4.7vw, 66px);
+    line-height: 1.04;
+    letter-spacing: -0.06em;
+    font-weight: 600;
+  }
+  .agent-copy > p {
+    max-width: 355px;
+    margin: 0;
+    color: #9fb3a0;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .coding-steps {
+    display: grid;
+    gap: 22px;
+    max-width: 370px;
+    padding: 0;
+    margin: 32px 0 0;
+    list-style: none;
+  }
+  .coding-steps li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 13px;
+  }
+  .coding-steps li > span {
+    padding-top: 4px;
+    color: #7cbb88;
+    font: 12px ui-monospace, monospace;
+  }
+  .coding-steps h3 {
+    margin: 0 0 7px;
+    font-size: 17px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+  .coding-steps p {
+    margin: 0;
+    color: #a8bda5;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .agent-examples {
+    min-width: 0;
+  }
+  .coding-steps code {
+    font: 12px/1.7 ui-monospace, monospace;
+    color: #d3e6c4;
+    overflow-wrap: anywhere;
+  }
+  .managed-run {
+    margin-top: 34px;
+    padding: 22px;
+    border: 1px solid #2f4d3b;
+    border-radius: 12px;
+    background: #0e2820;
+  }
+  .managed-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .managed-heading h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+  .managed-beta {
+    padding: 3px 7px;
+    border: 1px solid #557752;
+    border-radius: 4px;
+    color: #d7e6b6;
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .managed-run > p {
+    max-width: 520px;
+    margin: 10px 0 0;
+    color: #a8bda5;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .managed-needs {
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    margin: 10px 0 0;
+    list-style: none;
+    color: #c3d6bb;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .managed-needs li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .managed-needs li::before {
+    position: absolute;
+    content: "";
+    left: 0;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5d8a68;
+  }
+  .proposal-example {
+    overflow: hidden;
+    margin-top: 18px;
+    border: 1px dashed #4a6e55;
+    border-radius: 10px;
+    background: #123024;
+  }
+  .proposal-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px dashed #3b5d3f;
+    color: #b9d2ac;
+    font-size: 12px;
+  }
+  .proposal-draft {
+    border: 1px solid #769174;
+    border-radius: 20px;
+    padding: 3px 8px;
+    color: #e2edcb;
+    font-size: 11px;
+  }
+  .proposal-content {
+    padding: 16px;
+  }
+  .proposal-source {
+    color: #a9c79c;
+    font: 12px/1.5 ui-monospace, monospace;
+  }
+  .proposal-content h4 {
+    margin: 8px 0 0;
+    color: #f1f4dd;
+    font-size: 17px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 550;
+  }
+  .proposal-scope {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 14px 0;
+    margin: 14px 0 0;
+    border-block: 1px solid #3b5d3f;
+  }
+  .proposal-scope dt {
+    margin-bottom: 5px;
+    color: #a5c396;
+    font-size: 12px;
+  }
+  .proposal-scope dd {
+    margin: 0;
+    color: #e0eccc;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .proposal-scope code {
+    font: 12px/1.5 ui-monospace, monospace;
+  }
+  .proposal-scope dd > span {
+    display: block;
+    color: #a5c396;
+    font-size: 12px;
+  }
+  .proposal-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .proposal-result > span:first-child {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #79c985;
+    border-radius: 50%;
+    background: #315b36;
+    color: #b6efaa;
+    font-size: 13px;
+  }
+  .proposal-result > div {
+    display: grid;
+    gap: 4px;
+  }
+  .proposal-result strong {
+    color: #c6eead;
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .proposal-result > div > span {
+    color: #b3c7aa;
+    font-size: 12px;
+  }
+  .proposal-example-note {
+    margin: 12px 0 0;
+    color: #a9c19e;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .managed-docs {
+    display: inline-block;
+    margin-top: 16px;
+    color: #72e892;
+    font-size: 13px;
+    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .managed-docs:hover {
+    color: #fff;
+  }
+  .mcp-introduction {
+    margin: 0 0 20px;
+  }
+  .mcp-introduction h3 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 550;
+    letter-spacing: -0.03em;
+  }
+  .mcp-introduction p {
+    max-width: 470px;
+    margin: 0;
+    color: #a8bda5;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .agent-docs {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 31px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #467557;
+    color: #72e892;
+    font-size: 13px;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .agent-docs:hover {
+    color: #fff;
+    border-color: #80e894;
+  }
+  .agent-mascot {
+    display: flex;
+    align-items: center;
+    width: 340px;
+    max-width: 100%;
+    margin: 29px 0 -42px -22px;
+  }
+  .agent-mascot img {
+    height: auto;
+    width: 250px;
+    max-width: 74%;
+    transform: rotate(-5deg);
+  }
+  .agent-mascot > span {
+    margin: 0 0 25px -14px;
+    color: #819d7b;
+    font: 12px/1.8 ui-monospace, monospace;
+    transform: rotate(4deg);
+    white-space: nowrap;
+  }
+  .agent-terminal {
+    overflow: hidden;
+    min-width: 0;
+    margin-top: 6px;
+    border: 1px solid #315241;
+    border-radius: 15px;
+    background: #0b211b;
+    box-shadow: 0 22px 80px #00150d5c;
+  }
+  .terminal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 21px;
+    border-bottom: 1px solid #284737;
+    background: #102820;
+  }
+  .terminal-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #bbcfb9;
+  }
+  .terminal-title > span {
+    font-size: 16px;
+    color: #63856b;
+  }
+  .mcp-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font: 12px ui-monospace, monospace;
+    color: #89ab8b;
+  }
+  .mcp-status i {
+    height: 5px;
+    width: 5px;
+    border-radius: 50%;
+    background: #69d98a;
+  }
+  .terminal-body {
+    padding: 21px;
+  }
+  .agent-prompt {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 13px 15px;
+    margin-bottom: 21px;
+    border: 1px solid #2a4b39;
+    border-radius: 7px;
+    background: #132c22;
+    color: #d6e4cf;
+    font: 12px/1.7 ui-monospace, monospace;
+  }
+  .agent-prompt > span {
+    font-size: 19px;
+    line-height: 1;
+    color: #83ba8f;
+  }
+  .agent-prompt > p {
+    margin: 0;
+  }
+  .agent-tool-grid {
+    display: grid;
+    grid-template-columns: 156px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .tool-sequence {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tool-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-height: 99px;
+    padding: 15px 10px;
+    border: 1px solid #2b4936;
+    border-radius: 7px;
+    background: #10261e;
+    color: #87a283;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.18s, background 0.18s, color 0.18s;
+  }
+  .tool-step:not(:last-child)::after {
+    position: absolute;
+    content: "";
+    bottom: -17px;
+    left: 20px;
+    height: 16px;
+    border-left: 1px dashed #365941;
+  }
+  .tool-step[aria-selected=true] {
+    border-color: #6ad78c;
+    color: #e0efda;
+    background: #163424;
+  }
+  .tool-number {
+    padding-top: 2px;
+    font: 12px ui-monospace, monospace;
+    color: #9dbb93;
+  }
+  .tool-step[aria-selected=true] .tool-number {
+    color: #76da93;
+  }
+  .tool-label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tool-label code {
+    font: 12px ui-monospace, monospace;
+  }
+  .tool-label > span {
+    max-width: 85px;
+    font: 12px/1.5 inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #9dbb93;
+  }
+  .tool-check {
+    position: absolute;
+    bottom: 12px;
+    right: 10px;
+    color: #9dbb93;
+    font-size: 12px;
+  }
+  .tool-results {
+    min-width: 0;
+  }
+  .tool-result {
+    min-height: 410px;
+    padding: 16px;
+    border: 1px solid #325240;
+    border-radius: 7px;
+    background: #0d261c;
+  }
+  .tool-result[hidden],
+  [hidden] {
+    display: none !important;
+  }
+  .result-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #2b4835;
+  }
+  .result-heading code {
+    font: 12px ui-monospace, monospace;
+    color: #d8e8d0;
+  }
+  .result-heading > span {
+    font: 12px ui-monospace, monospace;
+    color: #9dbb93;
+  }
+  .result-field {
+    margin-top: 17px;
+  }
+  .result-field > span {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    color: #a3bba0;
+  }
+  .result-field > p {
+    margin: 0;
+    padding: 10px;
+    border: 1px solid #2e4d38;
+    border-radius: 4px;
+    background: #142f22;
+    color: #c5d8bb;
+    font: 12px/1.6 ui-monospace, monospace;
+    overflow-wrap: anywhere;
+  }
+  .result-field > strong {
+    display: block;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .captured-context {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .captured-context span {
+    color: #7b9c79;
+    font-size: 12px;
+  }
+  .captured-context code {
+    font: inherit;
+    color: #f0a18b;
+  }
+  .result-field > .inference-label {
+    color: #a3b86e;
+  }
+  .attachment-links {
+    display: flex;
+    gap: 7px;
+  }
+  .attachment-links a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    padding: 11px 8px;
+    border: 1px solid #34573e;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #c8dabb;
+    text-decoration: none;
+  }
+  .attachment-links a span {
+    font-size: 14px;
+    color: #a4c594;
+  }
+  .attachment-links a:hover {
+    background: #234630;
+    border-color: #558f5c;
+  }
+  .result-note {
+    margin: 13px 0 0;
+    color: #9dbb93;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .found-report {
+    margin-top: 16px;
+    padding: 16px 13px;
+    border: 1px solid #355e3e;
+    border-radius: 5px;
+    background: #173723;
+  }
+  .report-category {
+    font-size: 12px;
+    color: #92b787;
+  }
+  .found-report h3 {
+    margin: 13px 0 10px;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 550;
+  }
+  .found-report p {
+    margin: 0 0 18px;
+    color: #9db68f;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .report-reference {
+    font: 12px ui-monospace, monospace;
+    color: #9dbb93;
+  }
+  .found-report-next {
+    margin-top: 10px;
+    background: #12301f;
+  }
+  .found-report-next h3 {
+    margin-bottom: 12px;
+  }
+  .result-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 15px;
+    color: #9eba95;
+    font-size: 12px;
+  }
+  .result-detail code {
+    font-size: 12px;
+    color: #d0e0c6;
+  }
+  .agent-ready {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 19px;
+    border-top: 1px solid #294c35;
+    color: #7ae99a;
+  }
+  .agent-ready > span {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #66df8f;
+    color: #0d381f;
+    font-size: 13px;
+  }
+  .agent-ready p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .agent-workflow-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    margin-top: 22px;
+  }
+  .workflow-caption {
+    max-width: 180px;
+    color: #9dbb93;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  [data-workflow-toggle] {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 116px;
+    gap: 10px;
+    border: 1px solid #375b40;
+    border-radius: 5px;
+    padding: 10px;
+    background: #142f20;
+    color: #acd4a7;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  [data-workflow-toggle]:hover {
+    background: #21462c;
+  }
+  .agent-story[data-workflow=playing] .agent-ready > span {
+    background: #21462b;
+    color: #6ea379;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #81ea9e;
+    outline-offset: 4px;
+  }
+  @media (max-width: 1150px) {
+    .agent-grid {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 35px;
+    }
+    .agent-tool-grid {
+      grid-template-columns: 130px minmax(0, 1fr);
+      gap: 12px;
+    }
+    .tool-step {
+      padding: 13px 8px;
+      gap: 7px;
+    }
+    .tool-label code {
+      font-size: 12px;
+    }
+    .tool-result {
+      padding: 13px;
+    }
+    .terminal-body {
+      padding: 17px;
+    }
+  }
+  @media (max-width: 900px) {
+    .agent-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .agent-copy {
+      position: relative;
+      padding-right: 250px;
+    }
+    .agent-copy h2 {
+      font-size: 53px;
+    }
+    .agent-copy > p {
+      max-width: 420px;
+    }
+    .agent-mascot {
+      position: absolute;
+      right: 0;
+      bottom: -15px;
+      width: 230px;
+      margin: 0;
+    }
+    .agent-mascot img {
+      max-width: 100%;
+      width: 230px;
+    }
+    .agent-mascot > span {
+      display: none;
+    }
+    .agent-tool-grid {
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 20px;
+    }
+    .tool-label code {
+      font-size: 12px;
+    }
+    .tool-step {
+      padding: 17px 14px;
+      gap: 10px;
+    }
+    .tool-label > span {
+      max-width: none;
+    }
+    .tool-result {
+      padding: 18px;
+      min-height: 411px;
+    }
+    .result-field > p {
+      font-size: 12px;
+    }
+    .result-field > span {
+      font-size: 12px;
+    }
+    .agent-story {
+      padding: 80px 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .agent-story {
+      padding: 68px 0;
+    }
+    .agent-copy {
+      padding-right: 0;
+    }
+    .agent-copy h2 {
+      position: relative;
+      z-index: 1;
+      font-size: 46px;
+      max-width: 340px;
+    }
+    .agent-copy > p {
+      font-size: 15px;
+      max-width: 370px;
+    }
+    .agent-mascot {
+      width: 125px;
+      right: -25px;
+      top: 37px;
+      bottom: auto;
+      opacity: 0.9;
+    }
+    .agent-mascot img {
+      width: 125px;
+    }
+    .agent-copy h2 br:first-child {
+      display: none;
+    }
+    .agent-copy h2 {
+      max-width: 280px;
+    }
+    .agent-docs {
+      margin-top: 25px;
+      font-size: 12px;
+    }
+    .terminal-top {
+      padding: 13px 14px;
+    }
+    .terminal-title {
+      font-size: 12px;
+      gap: 6px;
+    }
+    .terminal-title > span {
+      display: none;
+    }
+    .mcp-status {
+      font-size: 12px;
+    }
+    .terminal-body {
+      padding: 13px;
+    }
+    .agent-prompt {
+      font-size: 12px;
+      padding: 11px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .agent-tool-grid {
+      display: block;
+    }
+    .tool-sequence {
+      flex-direction: row;
+      gap: 5px;
+      margin-bottom: 13px;
+    }
+    .tool-step {
+      flex: 1;
+      min-width: 0;
+      min-height: 77px;
+      display: block;
+      padding: 10px 8px;
+    }
+    .tool-step:not(:last-child)::after {
+      display: none;
+    }
+    .tool-number {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .tool-label code {
+      font-size: clamp(8px, 2.2vw, 10px);
+    }
+    .tool-label > span {
+      display: none;
+    }
+    .tool-check {
+      bottom: auto;
+      top: 10px;
+      right: 8px;
+      font-size: 12px;
+    }
+    .tool-result {
+      min-height: 418px;
+      padding: 16px;
+    }
+    .result-field > p {
+      font-size: 12px;
+    }
+    .attachment-links a {
+      font-size: 12px;
+      padding: 12px 10px;
+    }
+    .agent-workflow-controls {
+      align-items: flex-start;
+    }
+    .workflow-caption {
+      max-width: 130px;
+    }
+    .agent-ready p {
+      font-size: 12px;
+    }
+    .agent-ready {
+      gap: 8px;
+    }
+  }
+  .result-field > p,
+  .captured-context code,
+  .found-report p {
+    font-size: 14px;
+  }
+  .result-field > span,
+  .agent-ready p {
+    font-size: 12px;
+  }
+  .tool-result {
+    min-height: 515px;
+  }
+  .tool-label > span {
+    font-family: inherit;
+  }
+  .attachment-links a,
+  [data-workflow-toggle] {
+    min-height: 44px;
+  }
+  .agent-workflow-controls {
+    align-items: center;
+  }
+  .tool-step {
+    gap: 7px;
+  }
+  @media (max-width: 1150px) and (min-width: 901px) {
+    .agent-tool-grid {
+      grid-template-columns: 142px minmax(0, 1fr);
+    }
+    .tool-number {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .agent-mascot {
+      display: none;
+    }
+    .tool-sequence {
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tool-step {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 12px;
+      gap: 12px;
+    }
+    .tool-number {
+      display: block;
+      margin-bottom: 0;
+    }
+    .tool-label code {
+      font-size: 12px;
+    }
+    .tool-check {
+      top: 16px;
+      right: 12px;
+    }
+    .tool-result {
+      min-height: 530px;
+    }
+    .agent-workflow-controls {
+      flex-wrap: wrap;
+    }
+    .workflow-caption {
+      max-width: 100%;
+    }
+    .agent-prompt {
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 600px) {
+    .agent-copy h2 {
+      max-width: 340px;
+    }
+    .agent-copy h2 br:first-child {
+      display: block;
+    }
+    .coding-steps {
+      max-width: 100%;
+      gap: 19px;
+    }
+    .managed-run {
+      margin-top: 28px;
+      padding: 18px;
+    }
+    .proposal-topline {
+      padding: 10px 14px;
+    }
+    .proposal-content {
+      padding: 14px;
+    }
+    .proposal-scope {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+</style>

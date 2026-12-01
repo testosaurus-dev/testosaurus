@@ -1,0 +1,21 @@
+{
+  "id": "ch_syn_topup_ro",
+  "object": "charge",
+  "livemode": false,
+  "amount": 1210,
+  "amount_captured": 1210,
+  "amount_refunded": 0,
+  "currency": "eur",
+  "captured": true,
+  "paid": true,
+  "status": "succeeded",
+  "refunded": false,
+  "disputed": true,
+  "customer": "cus_syn_buyer_ro",
+  "payment_intent": "pi_syn_topup_ro",
+  "metadata": {
+    "userId": "user_syn_owner",
+    "kind": "topup",
+    "micros": "10000000"
+  }
+}

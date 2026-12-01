@@ -1,0 +1,17 @@
+---
+interface Props {
+  line: string;
+}
+
+const { line } = Astro.props;
+const url = 'https://testosaurus.dev/docs/connect.md';
+const command = 'curl -fsSL';
+const urlStart = line.indexOf(url);
+const beforeUrl = urlStart === -1 ? line : line.slice(0, urlStart);
+const afterUrl = urlStart === -1 ? '' : line.slice(urlStart + url.length);
+const urlParts = urlStart === -1 ? [] : url.split(/(?<=[^/]\/)(?!\/)/);
+const commandStart = afterUrl.indexOf(command);
+const beforeCommand = commandStart === -1 ? afterUrl : afterUrl.slice(0, commandStart);
+const afterCommand = commandStart === -1 ? '' : afterUrl.slice(commandStart + command.length);
+---
+{beforeUrl}{urlParts.map((part, index) => <Fragment>{index > 0 && <wbr />}{part}</Fragment>)}{beforeCommand}{commandStart !== -1 && <span class="mk-connect-command">{command}</span>}{afterCommand}

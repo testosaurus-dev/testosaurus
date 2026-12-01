@@ -1,0 +1,46 @@
+{
+  "id": "evt_syn_topup_large",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1792698950,
+  "type": "checkout.session.completed",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "cs_test_syn_topup_large",
+      "object": "checkout.session",
+      "livemode": false,
+      "mode": "payment",
+      "status": "complete",
+      "payment_status": "paid",
+      "currency": "eur",
+      "amount_subtotal": 1000000,
+      "amount_total": 1210000,
+      "total_details": {
+        "amount_tax": 210000,
+        "amount_discount": 0,
+        "amount_shipping": 0
+      },
+      "managed_payments": {
+        "enabled": true
+      },
+      "payment_intent": "pi_syn_topup_large",
+      "customer": "cus_syn_buyer_ro",
+      "client_reference_id": "user_syn_owner",
+      "customer_details": {
+        "address": {
+          "country": "RO"
+        },
+        "email": "test+location_RO@example.com",
+        "tax_exempt": "none",
+        "tax_ids": []
+      },
+      "discounts": [],
+      "metadata": {
+        "userId": "user_syn_owner",
+        "kind": "topup",
+        "micros": "10000000000"
+      }
+    }
+  }
+}

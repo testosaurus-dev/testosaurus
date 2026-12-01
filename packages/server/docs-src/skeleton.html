@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>{{TITLE}} — Testosaurus</title>
+  <meta name="description" content="{{DESCRIPTION}}" />
+  <link rel="canonical" href="{{CANONICAL}}" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="{{TITLE}} — Testosaurus" />
+  <meta property="og:description" content="{{DESCRIPTION}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="{{CANONICAL}}" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{TITLE}} — Testosaurus" />
+  <meta name="twitter:description" content="{{DESCRIPTION}}" />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">{{SIDEBAR_GROUPS}}</nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>{{GROUP}}</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page">{{TOC}}</nav></details>
+      <article>{{ARTICLE}}</article>
+      <nav class="page-navigation" aria-label="Page navigation">{{PAGE_NAVIGATION}}</nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav>{{TOC}}</nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

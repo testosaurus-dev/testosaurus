@@ -1,0 +1,27 @@
+@font-face {
+  font-family: "Inter";
+  src: url("/assets/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/assets/fonts/InterVariable-Italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face { font-family: "JBM Fallback Menlo";    src: local("Menlo"), local("Menlo-Regular");
+  size-adjust: 99.66%;  ascent-override: 102.35%; descent-override: 30.10%; line-gap-override: 0%; }
+@font-face { font-family: "JBM Fallback Consolas"; src: local("Consolas");
+  size-adjust: 109.13%; ascent-override: 93.47%;  descent-override: 27.49%; line-gap-override: 0%; }
+@font-face { font-family: "JBM Fallback DejaVu";   src: local("DejaVu Sans Mono"), local("DejaVuSansMono");
+  size-adjust: 99.66%;  ascent-override: 102.35%; descent-override: 30.10%; line-gap-override: 0%; }

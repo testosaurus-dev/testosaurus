@@ -1,0 +1,27 @@
+{
+  "name": "dashboard-slow-workaround",
+  "raw": "The dashboard takes about 20 seconds to load charts when I pick 'Last 12 months'. If I choose 'Last 3 months' it is fast, so I use that for now. Slow but usable.",
+  "context": {
+    "url": "https://app.example.com/dashboard?range=12m",
+    "title": "Dashboard - Example App",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": [
+      {
+        "level": "warn",
+        "text": "Slow network request: GET /api/metrics?range=12m took 19840ms",
+        "time": "2026-10-01T09:30:00.000Z"
+      }
+    ]
+  },
+  "expect": {
+    "severity": [
+      "low",
+      "medium"
+    ]
+  }
+}

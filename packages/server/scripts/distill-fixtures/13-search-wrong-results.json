@@ -1,0 +1,21 @@
+{
+  "name": "search-wrong-results",
+  "raw": "The search box on the docs page returns results from an older version of the docs. For example 'webhook retries' shows a page that was removed in March. I can still find the right page by browsing the sidebar.",
+  "context": {
+    "url": "https://app.example.com/docs/search?q=webhook+retries",
+    "title": "Search - Example Docs",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": []
+  },
+  "expect": {
+    "severity": [
+      "low",
+      "medium"
+    ]
+  }
+}

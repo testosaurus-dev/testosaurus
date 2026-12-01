@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Testosaurus Integration Playground</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-128.png">
+    <style>
+      body {
+        margin: 0;
+        background: #fafaf9;
+        color: #1c1917;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 48px 24px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #57534e;
+        line-height: 1.6;
+      }
+      #token-hint {
+        padding: 12px 16px;
+        border: 1px solid #fca5a5;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Testosaurus Integration Playground</h1>
+      <p>This page embeds the widget exactly like the quickstart guide: the queue stub, the versioned script tag, and an init call with a real app token.</p>
+      <p id="token-hint" hidden>No token provided. Open this page with ?token=pk_... to initialize the widget.</p>
+    </main>
+    <script src="/integration.js"></script>
+    <script src="/testosaurus.js?v=2f6e47bd21e8"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+name: Testosaurus fix
+run-name: Testosaurus fix ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Testosaurus coding run
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: testosaurus-fix-${{ inputs.run_id }}
+  cancel-in-progress: false
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Run Testosaurus
+        env:
+          TESTOSAURUS_URL: "https://testosaurus.dev"
+          TESTOSAURUS_RUN_ID: ${{ inputs.run_id }}
+        run: |
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 "$TESTOSAURUS_URL/coding-runner/826ef7889967.mjs" -o "$RUNNER_TEMP/testosaurus-coding-runner.mjs"
+          echo "826ef7889967bce0b72b83ade2286021910c79d3c25afd18b5657468c5fd9e81  $RUNNER_TEMP/testosaurus-coding-runner.mjs" | sha256sum -c -
+          node "$RUNNER_TEMP/testosaurus-coding-runner.mjs"

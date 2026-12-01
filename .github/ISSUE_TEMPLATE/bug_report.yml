@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Do not use this form for security problems. Read [SECURITY.md](https://github.com/testosaurus-dev/testosaurus/security/policy) instead.
+        Do not paste secrets, tokens (`pk_`, `sk_`, `st_`) or customer data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps that start from a clean state.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where do you run Testosaurus?
+      options:
+        - Hosted service (testosaurus.dev)
+        - Self-hosted
+        - Local development
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The SDK version or `?v=` value, or the commit of the Worker.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Firefox 130 on Linux
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or logs
+      description: Anything that helps, with secrets removed.
+      render: text

@@ -1,0 +1,24 @@
+{
+  "name": "feature-dark-mode",
+  "raw": "It would be great to have a dark mode. I use the app in the evening and the white background is hard on my eyes. Please add an option in the settings.",
+  "context": {
+    "url": "https://app.example.com/settings",
+    "title": "Settings - Example App",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": []
+  },
+  "expect": {
+    "category": [
+      "idea"
+    ],
+    "severity": [
+      "low",
+      "medium"
+    ]
+  }
+}

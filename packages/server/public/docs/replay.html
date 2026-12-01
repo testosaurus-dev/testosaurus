@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Session replay — Testosaurus</title>
+  <meta name="description" content="Opt-in recording, masking, and the rolling buffer." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/replay" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Session replay — Testosaurus" />
+  <meta property="og:description" content="Opt-in recording, masking, and the rolling buffer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/replay" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Session replay — Testosaurus" />
+  <meta name="twitter:description" content="Opt-in recording, masking, and the rolling buffer." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Session replay","item":"https://testosaurus.dev/docs/replay"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay" class="active" aria-current="page">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>The Widget</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#what-gets-recorded" data-target="what-gets-recorded">What gets recorded</a>
+<a class="toc-level-2" href="#masking" data-target="masking">Masking</a>
+<a class="toc-level-2" href="#how-the-buffer-works" data-target="how-the-buffer-works">How the buffer works</a>
+<a class="toc-level-2" href="#playback" data-target="playback">Playback</a></nav></details>
+      <article><h1>Session replay</h1>
+<img class="testo" src="/assets/testo/testo-loading.png" alt="Testo waiting" width="120" height="120">
+<p>Session replay records recent page activity, so a report can show what led to the bug alongside the description. It is strictly opt-in: recording starts when replay consent is granted, and withdrawing consent stops it and clears the unsubmitted replay buffer. See <a href="/docs/privacy">Privacy &amp; consent</a>.</p>
+
+<h2 id="what-gets-recorded">What gets recorded<a class="heading-link" href="#what-gets-recorded" aria-label="Link to What gets recorded"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li><strong>DOM changes</strong> — element insertions, moves, and visibility so the playback reconstructs the page.</li>
+  <li><strong>Interactions</strong> — clicks, input focus, scroll position, and route changes.</li>
+</ul>
+<p>The feedback widget itself is never recorded, so the tester's message and the widget's own interface stay out of the playback.</p>
+
+<h2 id="masking">Masking<a class="heading-link" href="#masking" aria-label="Link to Masking"><span aria-hidden="true">#</span></a></h2>
+<p>Input, textarea and select values and text typed in rich-text editors (any <code>contenteditable</code> region) are masked: you see that a field was filled, not what was typed. A masked select shows its first option, not the visitor's choice. Hidden inputs (<code>&lt;input type="hidden"&gt;</code>), which often carry CSRF tokens or account ids, are left out. Other visible page text is recorded; add <code>data-testosaurus-mask</code> to mask an element's text or <code>data-testosaurus-block</code> to leave it out.</p>
+<ul>
+  <li><strong><code>data-testosaurus-mask</code></strong> — the element and everything inside it keep their layout, but their text is replaced. Use it for names, email addresses, account numbers and other personal data shown on the page. Attribute values such as <code>title</code>, <code>alt</code> and <code>aria-label</code> are still recorded, so block elements whose attributes hold personal data.</li>
+  <li><strong><code>data-testosaurus-block</code></strong> — the element is replaced by an empty placeholder of the same size. Use it for whole regions that must never leave the browser, such as a payment form or an embedded document.</li>
+  <li>The recorder's own <code>rr-mask</code> and <code>rr-block</code> classes work the same way.</li>
+</ul>
+<pre><code>&lt;span data-testosaurus-mask&gt;jane.doe@example.com&lt;/span&gt;
+&lt;section data-testosaurus-block&gt;…card details…&lt;/section&gt;</code></pre>
+<p>The same attributes apply to screenshots, so one set of markers covers both captures. The page address stored with each snapshot follows the same <a href="/docs/privacy#redaction">URL redaction</a> as the report context, so tokens in the query or fragment don't reach the replay.</p>
+
+<h2 id="how-the-buffer-works">How the buffer works<a class="heading-link" href="#how-the-buffer-works" aria-label="Link to How the buffer works"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li><strong>Full snapshots:</strong> the recorder takes a fresh full page snapshot every 60 seconds and after every 3000 recorded events. The buffer keeps the previous and the current snapshot with the events that follow them, so every replay starts from a complete page.</li>
+  <li><strong>Bounded size:</strong> the older snapshot is dropped once the buffer passes about 8 MB or 6000 events.</li>
+  <li><strong>Upload on submit:</strong> the buffered events can accompany the report when replay consent is granted. A buffer above the 10 MB upload limit sends only the latest snapshot and its events. After an upload the buffer is cleared and, if consent is still granted, a fresh recording starts. If an upload fails, the buffer is trimmed to the latest snapshot so the next report can still carry a replay.</li>
+  <li><strong>Nothing survives unload:</strong> when the page closes without a submit, the buffer is dropped.</li>
+</ul>
+
+<h2 id="playback">Playback<a class="heading-link" href="#playback" aria-label="Link to Playback"><span aria-hidden="true">#</span></a></h2>
+<p>Reports with replay show a player in the dashboard's detail view, in light and dark appearance, with a full-screen control for a larger view. Scrub through it next to the distilled summary to see the exact moment things went wrong.</p>
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/privacy"><span>Previous</span><strong>Privacy &amp; consent <span aria-hidden="true">←</span></strong></a><a href="/docs/offline-queue"><span>Next</span><strong>Offline queue <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#what-gets-recorded" data-target="what-gets-recorded">What gets recorded</a>
+<a class="toc-level-2" href="#masking" data-target="masking">Masking</a>
+<a class="toc-level-2" href="#how-the-buffer-works" data-target="how-the-buffer-works">How the buffer works</a>
+<a class="toc-level-2" href="#playback" data-target="playback">Playback</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

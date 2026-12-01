@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Changelog — Testosaurus</title>
+  <meta name="description" content="Release notes for the SDK and dashboard." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/changelog" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Changelog — Testosaurus" />
+  <meta property="og:description" content="Release notes for the SDK and dashboard." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/changelog" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Changelog — Testosaurus" />
+  <meta name="twitter:description" content="Release notes for the SDK and dashboard." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Changelog","item":"https://testosaurus.dev/docs/changelog"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog" class="active" aria-current="page">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>Resources</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#unreleased" data-target="unreleased">Unreleased</a>
+<a class="toc-level-2" href="#2026-10-17" data-target="2026-10-17">2026-10-17</a>
+<a class="toc-level-2" href="#2026-10-12" data-target="2026-10-12">2026-10-12</a>
+<a class="toc-level-2" href="#2026-10-11" data-target="2026-10-11">2026-10-11</a>
+<a class="toc-level-2" href="#2026-10-10" data-target="2026-10-10">2026-10-10</a>
+<a class="toc-level-2" href="#2026-09-12-v0-6-0" data-target="2026-09-12-v0-6-0">2026-09-12 · v0.6.0</a>
+<a class="toc-level-2" href="#2026-09-06-v0-5-0" data-target="2026-09-06-v0-5-0">2026-09-06 · v0.5.0</a>
+<a class="toc-level-2" href="#2026-09-05-v0-4-0" data-target="2026-09-05-v0-4-0">2026-09-05 · v0.4.0</a>
+<a class="toc-level-2" href="#2026-09-02-v0-3-1" data-target="2026-09-02-v0-3-1">2026-09-02 · v0.3.1</a>
+<a class="toc-level-2" href="#2026-09-02-v0-3-0" data-target="2026-09-02-v0-3-0">2026-09-02 · v0.3.0</a>
+<a class="toc-level-2" href="#2026-08-07-v0-2-0" data-target="2026-08-07-v0-2-0">2026-08-07 · v0.2.0</a>
+<a class="toc-level-2" href="#2026-08-07-v0-1-0" data-target="2026-08-07-v0-1-0">2026-08-07 · v0.1.0</a>
+<a class="toc-level-2" href="#2026-08-06" data-target="2026-08-06">2026-08-06</a></nav></details>
+      <article><h1>Changelog</h1>
+<h2 id="unreleased">Unreleased<a class="heading-link" href="#unreleased" aria-label="Link to Unreleased"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Purchases now go through Stripe Checkout, with Link (Stripe's checkout service) as merchant of record in the countries where Stripe Managed Payments covers the tax; elsewhere Stripe invoices in our name. Pro costs €29 a month with VAT included. You add credit yourself from €10 to €10,000, VAT is added at checkout where it applies, and you get the full amount as credit. Receipts and tax invoices come by email, from Link where it is the merchant of record and otherwise from Stripe in our name, and the card, invoices and cancellation are in the Stripe customer portal. Automatic top-ups and monthly credit are gone, and so are the billing details form and the invoice list in the console. Testosaurus no longer issues its own TESTO-series invoices. A refunded or disputed payment takes back the credit it bought. The terms and the privacy policy are updated for this, effective 2026-12-01.</li>
+  <li>A teammate who confirms their email from a team invitation now lands on the join screen. At the Free app limit, setup offers to connect your agent to the app you already have. The integrations page says when a GitHub organization owner may need to approve Testosaurus, shows when GitHub refuses merge checks for an app's repository, and offers reconnect Linear when Linear's authorization has expired, keeping the default team and each app's team.</li>
+  <li>AI analysis now meters every answer a model returns, including an answer that cannot be used and the one automatic retry after it. A call that fails without an answer, such as a timeout or a provider error, is not charged; those failures have their own limit of €0.50 per workspace per UTC day, after which analysis waits until 00:00 UTC. An analysis starts only when your credit covers its largest possible cost.</li>
+  <li>Pro now follows your subscription in Stripe. A completed checkout grants Pro only for an active subscription to the Pro price, and a daily check with Stripe returns a workspace to Free when its subscription ends or stays unpaid after Stripe's retries.</li>
+  <li>Extra usage over a paid plan continues only while your prepaid balance covers the month's extra usage so far plus one more unit; then it pauses until you add credit.</li>
+  <li>Screenshots and replays now upload with a short-lived ticket that the widget gets after the bot check, and the bot check is tied to your app. Widget scripts served before this release can no longer send screenshots and replays, though they still send text reports, and scripts old enough to predate the per-app bot check cannot send reports at all, so install the current snippet from settings → installation.</li>
+  <li>Lighter widget: the script-tag SDK's first download drops from about 243 KB to 119 KB gzipped. The screenshot and replay libraries load from next to <code>testosaurus.js</code> only when a screenshot is taken or replay starts; if they cannot load, the report still sends without them.</li>
+  <li>The bot check asks once more when its frame reloads or gives no answer in twenty seconds, instead of failing the report straight away.</li>
+  <li>Session replay records dropdowns (<code>&lt;select&gt;</code>) as blocked boxes instead of showing their first option.</li>
+  <li>A more honest widget: reports carry a per-report id so a resend is never counted twice, requests time out instead of hanging, consent works when the browser blocks storage, the launcher stays reachable in dialogs, and a missing apiKey now logs a warning. The quickstart gains a Content Security Policy section.</li>
+  <li>Safer reports: secrets in page addresses, console output and text are redacted before a report leaves the browser, typed text is masked in screenshots and replays, and data-testosaurus-mask and data-testosaurus-block mark anything else. Hidden characters in report text are shown as visible markers.</li>
+</ul>
+
+<h2 id="2026-10-17">2026-10-17<a class="heading-link" href="#2026-10-17" aria-label="Link to 2026-10-17"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Privacy Policy updated, effective 2026-10-17: when you connect a coding agent, the approximate city and country of the request, the approval and the pickup are kept for at most 7 days to protect against approval phishing, deleted data can remain in encrypted backups for up to 30 days before the backups expire, and during sign-up we set a cookie for one hour so that the confirmation link signs in only the browser you signed up in. The Terms of Service are unchanged.</li>
+</ul>
+
+<h2 id="2026-10-12">2026-10-12<a class="heading-link" href="#2026-10-12" aria-label="Link to 2026-10-12"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Docs: a new <a href="/docs/agents">Connect your coding agent</a> page covers connecting Claude Code and Codex over MCP, the fix prompt, key scopes and the safety model, and the quickstart gains a fourth step plus script-tag steps for Next.js and Vite. The landing page and the pricing cards now describe the agent loop and what each plan includes.</li>
+  <li>Agent loop over MCP: <code>list_issues</code> sorts by impact (or severity, reports or recent) and shows each issue's fix state, <code>record_fix</code> writes the result of a fix back to an issue, the <code>fix_top_issue</code> and <code>triage_inbox</code> prompts run the loop, and a Triage key scope reads everything and calls <code>record_fix</code> with no other write.</li>
+  <li>One search in the dashboard: Cmd/Ctrl+K or / opens a palette that finds issues, projects, pages, settings and actions.</li>
+</ul>
+
+<h2 id="2026-10-11">2026-10-11<a class="heading-link" href="#2026-10-11" aria-label="Link to 2026-10-11"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Reports skipped for lack of credit are analyzed again right after a top-up, and on the next daily run once the workspace has credit.</li>
+  <li>A report you resolve or dismiss before it is grouped stays closed instead of joining an open issue, and bulk resolve works when grouping lands in between.</li>
+  <li>Members see whether AI analysis is on for a project; a partly failed bulk action says why.</li>
+</ul>
+
+<h2 id="2026-10-10">2026-10-10<a class="heading-link" href="#2026-10-10" aria-label="Link to 2026-10-10"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Issues instead of piles of reports: reports about the same problem now share one issue with one analysis, a report count and merge and split controls. Every original report stays available, and an uncertain match is shown as a possible match instead of being merged.</li>
+  <li>Coding runs: give a coding role a model, a branch, the paths it may edit and your test commands, install the reviewed GitHub Actions workflow, and choose Propose fix on a distilled report. The agent works inside your GitHub Actions, every configured test must pass, and the result is a draft pull request you review, revise with feedback and merge yourself. Runs are paid from prepaid credit on every plan, commits carry [skip ci], and automatic runs are opt-in per category and capped.</li>
+  <li>Coding agents over MCP: 30 tools, each marked read-only, destructive or open-world, and a Connect-an-agent flow in Workspace settings that sets an agent up with one prompt. A key made without an intent is read-only. Visitor text comes back under untrusted_visitor_content, issue-changing tools no longer return the analysis text (read it with get_issue), coding-run tools list each test as its command, exit code and output size (get_coding_run adds the last 4,096 characters of each test's output), the configuration document carries each project's id and keeps your widget tokens unless you ask to prune them, and keys stay out of config files.</li>
+  <li>Verified email: new accounts confirm their address before they reach the dashboard, invitations survive the confirmation link, a password reset signs out other sessions, an email change is confirmed through the new address, and high-severity alerts go to verified addresses only.</li>
+  <li>Teams: teammates you invite can view and triage reports; only the workspace owner changes settings, connections, tokens and billing. Invitations come with a link you can copy, seats are counted, and a teammate can leave the workspace.</li>
+  <li>Billing you can follow: optional automatic top-ups with a monthly limit, monthly credit on the Pro invoice, and every payment listed with its fiscal invoice in Invoice history. Deleting an account now cancels billing first and asks you to confirm that unused purchased credit is forfeited. Referral links and discount invitations are paused for now.</li>
+  <li>Allowed domains take one hostname per entry; reports are checked against the page they came from, and the Installation screen says why a report was rejected.</li>
+  <li>Your data and its lifecycle: reports and uploads are purged after 90 days on Free and 365 days on Pro, uploads that no report claims after 48 hours, and deleting a report removes the tester's words from the shared analysis, which is then marked outdated. Beta access now runs to the end of the UTC month in which its 60 days end, with reminders at 14, 3 and 0 days.</li>
+  <li>Terms of Service and Privacy Policy updated, effective 2026-10-10: invite codes are optional, every metered resource and the automatic refill authorisation are covered, and the policy names Vercel AI Gateway, StartCo and ANAF e-Factura, the coding-run flow, retention, the browser storage keys and Cloudflare Web Analytics. The free-tier models left the model catalog, so the promise that your data is never used to train models is now absolute.</li>
+  <li>The documentation was rewritten to match the product: quickstart, troubleshooting with the exact console messages, API reference, dashboard guide, pricing and the MCP guide. The build now checks that every documentation link resolves.</li>
+  <li>Pick your AI: a new App settings → AI &amp; routing tab opens the chat-model catalog of the Vercel AI Gateway — assign models by role (a default workhorse, a vision model for screenshot submissions, custom “expert” roles you name), let high-value reports route themselves to the right expert automatically, and see each model’s per-token price and typical cost per report before choosing.</li>
+  <li>AI billing meters input and output tokens at catalog base-token rates plus 5%, preserving fractional rates until the final charge. Plans include monthly AI credit (Free €1, Pro €3); optional paid overage draws from a prepaid balance. A daily spend cap and per-model usage breakdown help you track spending. Skipped reports are not automatically reprocessed after a top-up.</li>
+  <li>Free now includes 1 GB of screenshot and replay storage. Pro stays €29/month with 25 GB storage. Larger requirements use agreed Enterprise allowances and support terms.</li>
+  <li>Correction: the PagerDuty, Jira and Opsgenie integrations announced in v0.4.0 never shipped, and Pro does not include them. Issue routing works with GitHub and Linear.</li>
+  <li>Correction: the project export announced in v0.6.0 contains every submission with its distilled insight and a manifest of its screenshots and replays with their fetch paths, not the media files themselves.</li>
+</ul>
+
+<h2 id="2026-09-12-v0-6-0">2026-09-12 · v0.6.0<a class="heading-link" href="#2026-09-12-v0-6-0" aria-label="Link to 2026-09-12 · v0.6.0"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Bring your team: invite teammates by email from Dashboard → Workspace settings → Team, and they accept through a signed link that checks their identity on arrival.</li>
+  <li>Bot protection got quieter: new projects get an invisible Turnstile widget, and existing projects can switch from the interactive checkbox to invisible in App settings → Installation → Advanced bot protection — the challenge now expands only while Cloudflare needs it.</li>
+  <li>Your data stays yours: one-click export per project downloads every submission with its distilled insight, screenshots, and replays.</li>
+  <li>The usage page gained an activation table per project — first submission, first distilled insight, and the time between them — so you can see time-to-value, not just volume.</li>
+  <li>Billing got easier to read: a reworked billing page, clearer usage meters, low-balance email warnings with a balance strip in the dashboard, and overage billing is now off unless you switch it on per resource. Top-ups start at €5.</li>
+  <li>Integration settings moved onto dedicated cards in Connections and App settings → Issue routing with live connection status.</li>
+  <li>Fixes: usage alerts now reach every workspace owner instead of colliding on shared keys, and the Linear token exchange and refresh use the form encoding Linear's API expects.</li>
+</ul>
+
+<h2 id="2026-09-06-v0-5-0">2026-09-06 · v0.5.0<a class="heading-link" href="#2026-09-06-v0-5-0" aria-label="Link to 2026-09-06 · v0.5.0"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Capture consent got friendlier: the widget now opens with a compact wizard step inside the panel where testers accept the screen recording, fall back to a screenshot only, or skip it entirely — then land straight on the feedback form.</li>
+  <li>You choose how consent is presented, per project, in Dashboard → App settings → Widget: the new wizard, inline opt-in checkboxes in the form, or the original separate consent cards. Included on every plan, including Free.</li>
+</ul>
+
+
+<h2 id="2026-09-05-v0-4-0">2026-09-05 · v0.4.0<a class="heading-link" href="#2026-09-05-v0-4-0" aria-label="Link to 2026-09-05 · v0.4.0"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Make the widget yours: pick an accent color, switch between the Testo launcher and a minimal chat bubble, go dark or light, and write your own panel title, input placeholder, welcome message, and button label — with up to 6 of your own tags. Edit everything in Dashboard → App settings → Widget and watch the live preview update as you type.</li>
+  <li>Position, dark or light surface, and launcher choice are included on every plan. Brand colors, custom wording, and custom tags are part of Pro's unlimited customization.</li>
+  <li>Usage-based billing: every plan includes monthly allowances for submissions, storage, distillations, and team seats, with prepaid overage instead of surprise bills. Track it all on the Usage screen.</li>
+  <li>PagerDuty, Jira, and Opsgenie integrations are now included with Pro and Enterprise.</li>
+  <li>Free plans carry a "Powered by Testosaurus" badge; Pro and Enterprise can remove it in project settings.</li>
+</ul>
+
+
+<h2 id="2026-09-02-v0-3-1">2026-09-02 · v0.3.1<a class="heading-link" href="#2026-09-02-v0-3-1" aria-label="Link to 2026-09-02 · v0.3.1"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Stripe billing is live: subscribe to Pro, top up a prepaid balance, and manage payments through the customer portal.</li>
+  <li>Submissions are metered per plan and settled into monthly periods automatically, with overage drawn from your prepaid balance.</li>
+  <li>The new Usage screen shows your plan allowances and where you stand in the current period.</li>
+</ul>
+
+<h2 id="2026-09-02-v0-3-0">2026-09-02 · v0.3.0<a class="heading-link" href="#2026-09-02-v0-3-0" aria-label="Link to 2026-09-02 · v0.3.0"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Put agents to work on your feedback: a remote MCP server, management keys (read-only or writable), a one-time Connect-an-agent bootstrap flow, and a config API.</li>
+  <li>Manage screenshots and replays from the dashboard, the REST API, or MCP: browse, delete, and bulk-clear by project.</li>
+  <li>Insights gained category, severity, and status breakdowns, plus per-project distillation settings.</li>
+  <li>The marketing site's Testo now points at the widget.</li>
+</ul>
+
+<h2 id="2026-08-07-v0-2-0">2026-08-07 · v0.2.0<a class="heading-link" href="#2026-08-07-v0-2-0" aria-label="Link to 2026-08-07 · v0.2.0"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>The documentation site launched with generated pages, a sidebar, and full-text search.</li>
+  <li>Faster development loop with watch-mode builds for the SDK and dashboard.</li>
+  <li>One-command releases with dry-run, guards, and automatic SDK version stamping.</li>
+</ul>
+
+<h2 id="2026-08-07-v0-1-0">2026-08-07 · v0.1.0<a class="heading-link" href="#2026-08-07-v0-1-0" aria-label="Link to 2026-08-07 · v0.1.0"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>Added the ESM build and typed public declaration for the SDK package.</li>
+  <li>Added automatic SDK version stamping into public pages at build time.</li>
+  <li>Added a CI guard that fails on a stale SDK bundle or un-stamped pages.</li>
+</ul>
+
+<h2 id="2026-08-06">2026-08-06<a class="heading-link" href="#2026-08-06" aria-label="Link to 2026-08-06"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li>App token is now the sole project identifier — the <code>project</code> init option was removed.</li>
+  <li>Signups disabled; the dashboard is invite-only while we prepare the managed launch.</li>
+  <li>Login throttling: sign-in is limited per IP to protect accounts.</li>
+  <li>SDK bundle served with an immutable cache header and a versioned URL.</li>
+</ul></article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/pricing"><span>Previous</span><strong>Pricing &amp; limits <span aria-hidden="true">←</span></strong></a><a href="/docs/terms"><span>Next</span><strong>Terms of Service <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#unreleased" data-target="unreleased">Unreleased</a>
+<a class="toc-level-2" href="#2026-10-17" data-target="2026-10-17">2026-10-17</a>
+<a class="toc-level-2" href="#2026-10-12" data-target="2026-10-12">2026-10-12</a>
+<a class="toc-level-2" href="#2026-10-11" data-target="2026-10-11">2026-10-11</a>
+<a class="toc-level-2" href="#2026-10-10" data-target="2026-10-10">2026-10-10</a>
+<a class="toc-level-2" href="#2026-09-12-v0-6-0" data-target="2026-09-12-v0-6-0">2026-09-12 · v0.6.0</a>
+<a class="toc-level-2" href="#2026-09-06-v0-5-0" data-target="2026-09-06-v0-5-0">2026-09-06 · v0.5.0</a>
+<a class="toc-level-2" href="#2026-09-05-v0-4-0" data-target="2026-09-05-v0-4-0">2026-09-05 · v0.4.0</a>
+<a class="toc-level-2" href="#2026-09-02-v0-3-1" data-target="2026-09-02-v0-3-1">2026-09-02 · v0.3.1</a>
+<a class="toc-level-2" href="#2026-09-02-v0-3-0" data-target="2026-09-02-v0-3-0">2026-09-02 · v0.3.0</a>
+<a class="toc-level-2" href="#2026-08-07-v0-2-0" data-target="2026-08-07-v0-2-0">2026-08-07 · v0.2.0</a>
+<a class="toc-level-2" href="#2026-08-07-v0-1-0" data-target="2026-08-07-v0-1-0">2026-08-07 · v0.1.0</a>
+<a class="toc-level-2" href="#2026-08-06" data-target="2026-08-06">2026-08-06</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

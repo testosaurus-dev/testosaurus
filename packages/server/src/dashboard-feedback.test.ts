@@ -1,0 +1,170 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { D1Database } from '@cloudflare/workers-types';
+import { createApp } from './index';
+import { createTestD1, seedUser } from './test-members';
+import { dashboardFeedbackProjectId, dashboardFeedbackWidget, refusesCaptures } from './dashboard-feedback';
+import type { Env } from './types';
+
+const BASE = 'http://localhost:8787';
+const SECRET = 'dashboard-feedback-test-secret-0123456789abcdef';
+const PROJECT = 'feedback-project';
+
+async function insertProject(db: D1Database, id: string, ownerId: string): Promise<void> {
+  await db.prepare('INSERT INTO projects (id, owner_id, name, created_at) VALUES (?, ?, ?, ?)').bind(id, ownerId, 'Feedback', new Date().toISOString()).run();
+}
+
+async function insertToken(db: D1Database, projectId: string, token: string, options: { mode?: string; revoked?: boolean; createdAt?: string } = {}): Promise<void> {
+  await db
+    .prepare('INSERT INTO app_tokens (id, project_id, token, name, mode, created_at, revoked_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), projectId, token, 'token', options.mode ?? 'passive', options.createdAt ?? new Date().toISOString(), options.revoked ? new Date().toISOString() : null)
+    .run();
+}
+
+describe('dashboardFeedbackProjectId', () => {
+  it('trims the value and treats empty or absent as off', () => {
+    expect(dashboardFeedbackProjectId({ DASHBOARD_FEEDBACK_PROJECT_ID: undefined })).toBeNull();
+    expect(dashboardFeedbackProjectId({ DASHBOARD_FEEDBACK_PROJECT_ID: '' })).toBeNull();
+    expect(dashboardFeedbackProjectId({ DASHBOARD_FEEDBACK_PROJECT_ID: '  ' })).toBeNull();
+    expect(dashboardFeedbackProjectId({ DASHBOARD_FEEDBACK_PROJECT_ID: ' p1 ' })).toBe('p1');
+  });
+});
+
+describe('dashboardFeedbackWidget', () => {
+  it('returns the oldest standard token of the owner', async () => {
+    const db = await createTestD1();
+    const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
+    await insertProject(db, PROJECT, owner);
+    await insertToken(db, PROJECT, 'pk_test-newer', { createdAt: '2026-10-02T00:00:00.000Z' });
+    await insertToken(db, PROJECT, 'pk_test-older', { createdAt: '2026-10-01T00:00:00.000Z' });
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT }, owner)).toEqual({ apiKey: 'pk_test-older' });
+  });
+
+  it('skips revoked and test-session tokens', async () => {
+    const db = await createTestD1();
+    const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
+    await insertProject(db, PROJECT, owner);
+    await insertToken(db, PROJECT, 'pk_test-revoked', { revoked: true, createdAt: '2026-10-01T00:00:00.000Z' });
+    await insertToken(db, PROJECT, 'pk_test-session', { mode: 'active', createdAt: '2026-10-01T00:00:01.000Z' });
+    const env = { DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT };
+    expect(await dashboardFeedbackWidget(env, owner)).toBeNull();
+    await insertToken(db, PROJECT, 'pk_test-live', { createdAt: '2026-10-03T00:00:00.000Z' });
+    expect(await dashboardFeedbackWidget(env, owner)).toEqual({ apiKey: 'pk_test-live' });
+  });
+
+  it('returns null for a user who does not own the project', async () => {
+    const db = await createTestD1();
+    const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
+    const other = await seedUser(db, 'other@x.test', 'password123', 'Other');
+    await insertProject(db, PROJECT, owner);
+    await insertToken(db, PROJECT, 'pk_test-owned');
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT }, other)).toBeNull();
+  });
+
+  it('returns null when the variable is unset', async () => {
+    const db = await createTestD1();
+    const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
+    await insertProject(db, PROJECT, owner);
+    await insertToken(db, PROJECT, 'pk_test-owned');
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: undefined }, owner)).toBeNull();
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: ' ' }, owner)).toBeNull();
+  });
+});
+
+describe('refusesCaptures', () => {
+  it('is true only for the configured project', () => {
+    expect(refusesCaptures({ DASHBOARD_FEEDBACK_PROJECT_ID: 'demo' }, 'demo')).toBe(true);
+    expect(refusesCaptures({ DASHBOARD_FEEDBACK_PROJECT_ID: ' demo ' }, 'demo')).toBe(true);
+    expect(refusesCaptures({ DASHBOARD_FEEDBACK_PROJECT_ID: 'demo' }, 'other')).toBe(false);
+    expect(refusesCaptures({ DASHBOARD_FEEDBACK_PROJECT_ID: undefined }, 'demo')).toBe(false);
+    expect(refusesCaptures({ DASHBOARD_FEEDBACK_PROJECT_ID: '' }, '')).toBe(false);
+  });
+});
+
+describe('GET /api/account/access feedbackWidget', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function fixture(options: { operator?: boolean; ownsProject?: boolean; flag?: string | undefined } = {}) {
+    const db = await createTestD1();
+    const userId = await seedUser(db, 'operator@x.test', 'password123', 'Operator');
+    const otherId = await seedUser(db, 'other@x.test', 'password123', 'Other');
+    await insertProject(db, PROJECT, options.ownsProject === false ? otherId : userId);
+    await insertToken(db, PROJECT, 'pk_test-route-widget');
+    const env = {
+      DB: db,
+      AUTH_SECRET: SECRET,
+      APP_BASE_URL: BASE,
+      OPERATOR_USER_IDS: options.operator === false ? otherId : userId,
+      DASHBOARD_FEEDBACK_PROJECT_ID: 'flag' in options ? options.flag : PROJECT
+    } as unknown as Env;
+    const app = createApp();
+    const signIn = await app.request('/api/auth/sign-in/email', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'operator@x.test', password: 'password123' }) }, env);
+    expect(signIn.status).toBe(200);
+    const cookie = signIn.headers.get('set-cookie')!.split(';')[0];
+    const read = async (): Promise<Record<string, unknown>> => {
+      const res = await app.request('/api/account/access', { headers: { cookie } }, env);
+      expect(res.status).toBe(200);
+      return (await res.json()) as Record<string, unknown>;
+    };
+    return { db, userId, otherId, read };
+  }
+
+  it('gives an operator who owns the configured project the standard token key', async () => {
+    const { read } = await fixture();
+    const body = await read();
+    expect(body).toHaveProperty('feedbackWidget');
+    expect(body.feedbackWidget).toEqual({ apiKey: 'pk_test-route-widget' });
+  });
+
+  it('gives null to the same user when not a platform operator', async () => {
+    const { read } = await fixture({ operator: false });
+    const body = await read();
+    expect(body).toHaveProperty('feedbackWidget');
+    expect(body.operator).toBe(false);
+    expect(body.feedbackWidget).toBeNull();
+  });
+
+  it('gives null to an operator who does not own the project', async () => {
+    const { read } = await fixture({ ownsProject: false });
+    const body = await read();
+    expect(body.operator).toBe(true);
+    expect(body).toHaveProperty('feedbackWidget');
+    expect(body.feedbackWidget).toBeNull();
+  });
+
+  it('gives null to an operator-owner who works in another workspace', async () => {
+    const { db, userId, otherId, read } = await fixture();
+    const now = new Date().toISOString();
+    await db
+      .prepare("INSERT INTO workspace_members (id, owner_id, user_id, email, role, status, invited_at, accepted_at) VALUES (?, ?, ?, 'you@example.com', 'member', 'active', ?, ?)")
+      .bind(crypto.randomUUID(), otherId, userId, now, now)
+      .run();
+    const body = await read();
+    expect(body.workspaceRole).toBe('member');
+    expect(body.operator).toBe(true);
+    expect(body).toHaveProperty('feedbackWidget');
+    expect(body.feedbackWidget).toBeNull();
+  });
+
+  it('gives null when the variable is unset', async () => {
+    const { read } = await fixture({ flag: undefined });
+    const body = await read();
+    expect(body.operator).toBe(true);
+    expect(body).toHaveProperty('feedbackWidget');
+    expect(body.feedbackWidget).toBeNull();
+  });
+
+  it('gives null and logs only the event name when the token lookup fails', async () => {
+    const { db, read } = await fixture();
+    await db.prepare('DROP TABLE app_tokens').run();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const body = await read();
+    expect(body.operator).toBe(true);
+    expect(body).toHaveProperty('feedbackWidget');
+    expect(body.feedbackWidget).toBeNull();
+    const lines = errors.mock.calls.map((call) => String(call[0]));
+    expect(lines).toContain(JSON.stringify({ event: 'dashboard_feedback.lookup_failed' }));
+    expect(lines.join('\n')).not.toContain('pk_');
+  });
+});

@@ -1,0 +1,29 @@
+{
+  "name": "delete-account-lost-data",
+  "raw": "I pressed 'Archive project' and all my projects and uploaded files from the last two years disappeared from my account. There is no trash and no undo. This was all my client work.",
+  "context": {
+    "url": "https://app.example.com/projects",
+    "title": "Projects - Example App",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": [
+      {
+        "level": "error",
+        "text": "DELETE https://app.example.com/api/projects?all=true 200",
+        "time": "2026-10-01T09:30:00.000Z"
+      }
+    ]
+  },
+  "expect": {
+    "severity": [
+      "critical"
+    ],
+    "category": [
+      "bug"
+    ]
+  }
+}

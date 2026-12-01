@@ -1,0 +1,20 @@
+{
+  "id": "evt_syn_inquiry_created",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1792699210,
+  "type": "charge.dispute.created",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "dp_syn_inquiry",
+      "object": "dispute",
+      "livemode": false,
+      "charge": "ch_syn_topup_ro",
+      "payment_intent": "pi_syn_topup_ro",
+      "amount": 1210,
+      "currency": "eur",
+      "status": "warning_needs_response"
+    }
+  }
+}

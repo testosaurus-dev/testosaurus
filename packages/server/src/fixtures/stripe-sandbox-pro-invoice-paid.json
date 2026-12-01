@@ -1,0 +1,226 @@
+{
+  "id": "evt_1UhkmdAohu96XBgtnjUOb8tT",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1796107402,
+  "data": {
+    "object": {
+      "id": "in_1UhkmaAohu96XBgtDvZ9nlMK",
+      "object": "invoice",
+      "account_country": "US",
+      "account_name": "Link",
+      "account_tax_ids": [
+        "txi_1SG3ihG4nR0LGmysS351UdeN"
+      ],
+      "amount_due": 2900,
+      "amount_overpaid": 0,
+      "amount_paid": 2900,
+      "amount_remaining": 0,
+      "amount_shipping": 0,
+      "application": null,
+      "attempt_count": 0,
+      "attempted": true,
+      "auto_advance": false,
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": true,
+        "liability": {
+          "type": "stripe"
+        },
+        "provider": "stripe",
+        "status": "complete"
+      },
+      "automatically_finalizes_at": null,
+      "billing_reason": "subscription_create",
+      "collection_method": "charge_automatically",
+      "created": 1796107400,
+      "currency": "eur",
+      "custom_fields": null,
+      "customer": "cus_VjDCqeXABKuWac",
+      "customer_account": null,
+      "customer_address": {
+        "city": null,
+        "country": "RO",
+        "line1": null,
+        "line2": null,
+        "postal_code": null,
+        "state": null
+      },
+      "customer_email": "test+location_RO@example.com",
+      "customer_name": "Test Buyer",
+      "customer_phone": null,
+      "customer_shipping": null,
+      "customer_tax_exempt": "none",
+      "customer_tax_ids": [],
+      "default_payment_method": null,
+      "default_source": null,
+      "default_tax_rates": [],
+      "description": null,
+      "discounts": [],
+      "due_date": null,
+      "effective_at": 1796107400,
+      "ending_balance": 0,
+      "footer": null,
+      "from_invoice": null,
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1UBFLMAohu96XBgt/test_YWNjdF8xVUJGTE1Bb2h1OTZYQmd0LF9WakREVjdNc0hhNjVjWEF0MjhJZEV5cGJaR1RPVDV4LDE4NjY0ODIyMw0200TFsZ4b0r?s=ap",
+      "invoice_pdf": "https://pay.stripe.com/invoice/acct_1UBFLMAohu96XBgt/test_YWNjdF8xVUJGTE1Bb2h1OTZYQmd0LF9WakREVjdNc0hhNjVjWEF0MjhJZEV5cGJaR1RPVDV4LDE4NjY0ODIyMw0200TFsZ4b0r/pdf?s=ap",
+      "issuer": {
+        "type": "stripe"
+      },
+      "last_finalization_error": null,
+      "latest_revision": null,
+      "lines": {
+        "object": "list",
+        "data": [
+          {
+            "id": "il_1UhkmaAohu96XBgtgqItrMBc",
+            "object": "line_item",
+            "amount": 2900,
+            "currency": "eur",
+            "description": "1 × Testosaurus Pro (at €29.00 / month)",
+            "discount_amounts": [],
+            "discountable": true,
+            "discounts": [],
+            "invoice": "in_1UhkmaAohu96XBgtDvZ9nlMK",
+            "livemode": false,
+            "metadata": {
+              "kind": "subscription",
+              "plan": "pro",
+              "userId": "sandbox-user"
+            },
+            "parent": {
+              "invoice_item_details": null,
+              "subscription_item_details": {
+                "invoice_item": null,
+                "proration": false,
+                "proration_details": {
+                  "credited_items": null
+                },
+                "subscription": "sub_1UhkmcAohu96XBgto3T7QC73",
+                "subscription_item": "si_VjDDK4V7kZ0uyc"
+              },
+              "type": "subscription_item_details"
+            },
+            "period": {
+              "end": 1798785800,
+              "start": 1796107400
+            },
+            "pretax_credit_amounts": [],
+            "pricing": {
+              "price_details": {
+                "price": "price_1Ug4spAohu96XBgtFQaJaLQE",
+                "product": "prod_VhTqktbGZwS954"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": "2900"
+            },
+            "quantity": 1,
+            "quantity_decimal": "1",
+            "subtotal": 2397,
+            "taxes": [
+              {
+                "amount": 503,
+                "tax_behavior": "inclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_1Uhkm4Aohu96XBgtD3oKUExD"
+                },
+                "taxability_reason": "standard_rated",
+                "taxable_amount": 2397,
+                "type": "tax_rate_details"
+              }
+            ]
+          }
+        ],
+        "has_more": false,
+        "total_count": 1,
+        "url": "/v1/invoices/in_1UhkmaAohu96XBgtDvZ9nlMK/lines"
+      },
+      "livemode": false,
+      "metadata": {},
+      "next_payment_attempt": null,
+      "number": "VUDCQT9C-0003",
+      "on_behalf_of": null,
+      "parent": {
+        "quote_details": null,
+        "subscription_details": {
+          "metadata": {
+            "kind": "subscription",
+            "plan": "pro",
+            "userId": "sandbox-user"
+          },
+          "subscription": "sub_1UhkmcAohu96XBgto3T7QC73"
+        },
+        "type": "subscription_details"
+      },
+      "payment_settings": {
+        "default_mandate": null,
+        "payment_method_options": {
+          "acss_debit": null,
+          "bancontact": null,
+          "billie": null,
+          "blik": null,
+          "card": {
+            "request_three_d_secure": "automatic"
+          },
+          "customer_balance": null,
+          "konbini": null,
+          "payto": null,
+          "pix": null,
+          "sepa_debit": null,
+          "upi": null,
+          "us_bank_account": null
+        },
+        "payment_method_types": null
+      },
+      "period_end": 1796107400,
+      "period_start": 1796107400,
+      "post_payment_credit_notes_amount": 0,
+      "pre_payment_credit_notes_amount": 0,
+      "receipt_number": null,
+      "rendering": {
+        "amount_tax_display": null,
+        "pdf": null,
+        "template": null,
+        "template_version": null
+      },
+      "shipping_cost": null,
+      "shipping_details": null,
+      "starting_balance": 0,
+      "statement_descriptor": null,
+      "status": "paid",
+      "status_transitions": {
+        "finalized_at": 1796107400,
+        "marked_uncollectible_at": null,
+        "paid_at": 1796107401,
+        "voided_at": null
+      },
+      "subtotal": 2900,
+      "subtotal_excluding_tax": 2397,
+      "test_clock": null,
+      "total": 2900,
+      "total_discount_amounts": [],
+      "total_excluding_tax": 2397,
+      "total_pretax_credit_amounts": [],
+      "total_taxes": [
+        {
+          "amount": 503,
+          "tax_behavior": "inclusive",
+          "tax_rate_details": {
+            "tax_rate": "txr_1Uhkm4Aohu96XBgtD3oKUExD"
+          },
+          "taxability_reason": "standard_rated",
+          "taxable_amount": 2397,
+          "type": "tax_rate_details"
+        }
+      ],
+      "webhooks_delivered_at": 1796107400
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": null,
+    "idempotency_key": null
+  },
+  "type": "invoice.paid"
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Inter; src: url(../server/public/assets/fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #081e17; color: #f5f5ed; font-family: Inter, Arial, sans-serif; position: relative; }
+  .grid { position: absolute; inset: 0 0 0 52%; background-image: linear-gradient(#6a927026 1px, transparent 1px), linear-gradient(90deg, #6a927026 1px, transparent 1px); background-size: 88px 88px; }
+  .brand { position: absolute; left: 80px; top: 64px; font-size: 34px; font-weight: 650; letter-spacing: -0.05em; }
+  .brand span { color: #4ade80; }
+  .text { position: absolute; left: 80px; top: 200px; width: 600px; }
+  .eyebrow { font-size: 16px; font-weight: 600; letter-spacing: 0.14em; color: #4ade80; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 82px; line-height: 1.02; letter-spacing: -0.055em; font-weight: 700; }
+  h1 span { display: block; }
+  h1 span + span { color: #4ade80; }
+  .subline { margin: 34px 0 0; font-size: 23px; white-space: nowrap; line-height: 1.4; color: #b5c7aa; }
+  .testo { position: absolute; right: 24px; bottom: 0; width: 400px; height: 400px; }
+  .card { position: absolute; right: 70px; top: 70px; width: 400px; border: 1px solid #819988; border-radius: 14px; background: linear-gradient(135deg, #10271f, #0b2019); box-shadow: 0 24px 70px #0006; padding: 22px 24px; }
+  .tags { display: flex; gap: 8px; font-size: 14px; font-weight: 600; }
+  .tags span { border: 1px solid #4a6a58; border-radius: 20px; padding: 4px 11px; color: #cfe0c9; }
+  .tags .rank { background: #4ade80; border-color: #4ade80; color: #081e17; }
+  .card h2 { margin: 16px 0 6px; font-size: 26px; letter-spacing: -0.03em; font-weight: 650; }
+  .card p { margin: 0; font-size: 17px; color: #a5b69e; }
+  .meta { margin-top: 16px; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 14px; color: #7f9a8b; }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="brand">testosaurus<span>.</span></div>
+<div class="text">
+  <h1><span>Testers report.</span><span>Your agent fixes.</span></h1>
+  <p class="subline">For web apps in alpha and beta · Free for one app, no card</p>
+</div>
+<div class="card">
+  <div class="tags"><span class="rank">1</span><span>Bug</span><span>High</span><span>3 reports</span></div>
+  <h2>Checkout button does nothing</h2>
+  <p>“I click Pay and nothing happens.”</p>
+  <div class="meta">TypeError: Failed to fetch</div>
+</div>
+<img class="testo" src="../server/public/assets/marketing/testo-typing.webp" alt="Testo at the keyboard" />
+</body>
+</html>

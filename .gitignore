@@ -1,0 +1,31 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+packages/server/.marketing-build/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+.worktrees/
+.opencode/
+.superpowers/
+.pi/
+# Art source: res/testo/poses + props are versioned and shipped by
+# copy-testo.mjs. Exploration/tooling noise stays unversioned:
+res/*.png
+res/testo/candidates/
+res/testo/probes/
+res/testo/.tasks/
+
+packages/server/tmp/
+
+__pycache__/
+*.pyc
+
+.astro/
+.commandcode/
+{0}
+packages/server/public/data-store.json
+packages/server/public/settings.json
+.impeccable/  

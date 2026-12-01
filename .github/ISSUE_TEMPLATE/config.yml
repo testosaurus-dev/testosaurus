@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/testosaurus-dev/testosaurus/security/policy
+    about: Do not open a public issue. Follow the instructions in SECURITY.md.
+  - name: Hosted service support
+    url: mailto:support@testosaurus.dev
+    about: Customers of the hosted service at testosaurus.dev can write to support@testosaurus.dev.

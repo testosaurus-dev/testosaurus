@@ -1,0 +1,251 @@
+---
+interface Props {
+  replay?: boolean;
+}
+
+const { replay = false } = Astro.props;
+---
+<div class:list={['checkout', { 'checkout-replay': replay }]} data-replay-scene={replay ? '0' : undefined}>
+  <div class="checkout-bar"><span class="checkout-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>store.example / checkout</span><span aria-hidden="true">↗</span></div>
+  <div class="checkout-body">
+    <div class="checkout-form">
+      <span class="store-brand"><span aria-hidden="true">↟</span> EVERYDAY</span>
+      <strong>One good thing. <br>On its way to you.</strong>
+      <div class="field-label">Contact</div>
+      <div class="checkout-field">••••••••••••@••••••••</div>
+      <div class="field-label">Payment details</div>
+      <div class="checkout-field">•••• &nbsp; •••• &nbsp; •••• &nbsp; •••• <span>▰</span></div>
+      <div class="checkout-field field-split"><span>MM / YY</span><span>•••</span></div>
+      <span class="checkout-pay">Pay €48.00 <span aria-hidden="true">→</span></span>
+      {replay && <span class="replay-pointer" aria-hidden="true">↖</span>}
+    </div>
+    <div class="checkout-order">
+      <div class="product-drawing" aria-hidden="true"><div class="bag"><span>e.</span></div></div>
+      <div class="order-name"><strong>The everyday tote</strong><span>€48.00</span></div>
+      <p>Forest / one size</p>
+      <div class="order-total"><span>Total</span><strong>€48.00</strong></div>
+    </div>
+  </div>
+  <div class="checkout-caption"><span class="capture-dot"></span><span>{replay ? 'Simulated replay · inputs masked' : 'Illustrative screenshot · sample checkout'}</span></div>
+</div>
+
+<style>
+  .checkout {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #d9ddd3;
+    border-radius: 12px;
+    color: #213329;
+    background: #fffefa;
+  }
+  .checkout-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 15px;
+    border-bottom: 1px solid #e2e5dd;
+    color: #718074;
+    font: 10px ui-monospace, monospace;
+    background: #f8f9f3;
+  }
+  .checkout-dots {
+    display: flex;
+    gap: 4px;
+  }
+  .checkout-dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #c1c9bd;
+  }
+  .checkout-body {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 26px;
+    padding: 28px 24px;
+  }
+  .checkout-form {
+    position: relative;
+    min-width: 0;
+  }
+  .store-brand {
+    display: block;
+    margin-bottom: 21px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+  }
+  .store-brand span {
+    font-size: 16px;
+    margin-right: 4px;
+  }
+  .checkout-form > strong {
+    display: block;
+    margin-bottom: 21px;
+    font-size: clamp(15px, 1.7vw, 22px);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+  .field-label {
+    margin: 12px 0 5px;
+    font-size: 9px;
+    font-weight: 600;
+  }
+  .checkout-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 29px;
+    padding: 7px;
+    border: 1px solid #dde2d8;
+    border-radius: 4px;
+    color: #7a887a;
+    font: 9px ui-monospace, monospace;
+  }
+  .field-split {
+    margin-top: 5px;
+  }
+  .field-split span + span {
+    padding-left: 14px;
+    border-left: 1px solid #dce1d7;
+  }
+  .checkout-pay {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 10px;
+    border-radius: 4px;
+    background: #173b2c;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .checkout-order {
+    align-self: center;
+    min-width: 0;
+  }
+  .product-drawing {
+    display: grid;
+    place-items: center;
+    height: 146px;
+    margin-bottom: 14px;
+    background: #e8eddf;
+    border-radius: 5px;
+  }
+  .bag {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 69px;
+    height: 80px;
+    margin-top: 20px;
+    border-radius: 3px 3px 8px 8px;
+    background: #244e38;
+    transform: rotate(-7deg);
+  }
+  .bag::before {
+    position: absolute;
+    content: "";
+    top: -23px;
+    left: 19px;
+    width: 26px;
+    height: 34px;
+    border: 6px solid #244e38;
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .bag span {
+    color: #ccdbb8;
+    font-family: Georgia, serif;
+    font-size: 27px;
+  }
+  .order-name {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 9px;
+  }
+  .order-name strong {
+    font-weight: 600;
+  }
+  .checkout-order p {
+    margin: 5px 0 17px;
+    color: #7a887a;
+    font-size: 9px;
+  }
+  .order-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 11px;
+    border-top: 1px solid #dce2d6;
+    font-size: 10px;
+  }
+  .checkout-caption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-top: 1px solid #e6e9e0;
+    color: #697667;
+    font-size: 9px;
+  }
+  .capture-dot {
+    height: 5px;
+    width: 5px;
+    border-radius: 50%;
+    background: #6f9c6f;
+  }
+  .replay-pointer {
+    position: absolute;
+    right: 0;
+    bottom: 32px;
+    color: #263f2e;
+    font-size: 29px;
+    line-height: 1;
+    transform: translate(20px, -36px);
+    transition: transform 0.5s ease;
+    filter: drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white);
+  }
+  .checkout-replay[data-replay-scene="1"] .replay-pointer,
+  .checkout-replay[data-replay-scene="2"] .replay-pointer {
+    transform: translate(-12px, 23px);
+  }
+  .checkout-replay[data-replay-scene="1"] .checkout-pay {
+    outline: 3px solid #9bddad;
+    outline-offset: 3px;
+  }
+  @media (max-width: 600px) {
+    .checkout-body {
+      gap: 14px;
+      padding: 18px 14px;
+    }
+    .product-drawing {
+      height: 121px;
+    }
+    .bag {
+      width: 57px;
+      height: 68px;
+    }
+    .bag::before {
+      left: 14px;
+    }
+    .checkout-form > strong {
+      font-size: 15px;
+    }
+    .checkout-field {
+      font-size: 8px;
+    }
+    .checkout-order {
+      align-self: start;
+      padding-top: 30px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .replay-pointer {
+      transition: none;
+    }
+  }
+</style>

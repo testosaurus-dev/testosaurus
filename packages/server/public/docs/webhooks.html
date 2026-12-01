@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Webhooks &amp; alerts — Testosaurus</title>
+  <meta name="description" content="Signed deliveries, payload shape, and high-severity email alerts." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/webhooks" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Webhooks &amp; alerts — Testosaurus" />
+  <meta property="og:description" content="Signed deliveries, payload shape, and high-severity email alerts." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/webhooks" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Webhooks &amp; alerts — Testosaurus" />
+  <meta name="twitter:description" content="Signed deliveries, payload shape, and high-severity email alerts." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Webhooks & alerts","item":"https://testosaurus.dev/docs/webhooks"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks" class="active" aria-current="page">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>Your Workflow</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#configure-a-webhook" data-target="configure-a-webhook">Configure a webhook</a>
+<a class="toc-level-2" href="#delivery" data-target="delivery">Delivery</a>
+<a class="toc-level-2" href="#submission-new" data-target="submission-new">submission.new</a>
+<a class="toc-level-2" href="#submission-distill-failed" data-target="submission-distill-failed">submission.distill_failed</a>
+<a class="toc-level-2" href="#webhook-test" data-target="webhook-test">webhook.test</a>
+<a class="toc-level-2" href="#verify-the-signature" data-target="verify-the-signature">Verify the signature</a>
+<a class="toc-level-2" href="#high-severity-email-alerts" data-target="high-severity-email-alerts">High-severity email alerts</a>
+<a class="toc-level-2" href="#chat-tools-and-trackers" data-target="chat-tools-and-trackers">Chat tools and trackers</a></nav></details>
+      <article><h1>Webhooks &amp; alerts</h1>
+<img class="testo" src="/assets/testo/testo-tennis.png" alt="Testo playing tennis" width="120" height="120">
+<p>Reports shouldn't live in a dashboard you forget to open. Point a project's webhook at your own endpoint, or at a small relay in front of the chat tool your team already uses, and every analyzed report pings you where the work happens.</p>
+
+<h2 id="configure-a-webhook">Configure a webhook<a class="heading-link" href="#configure-a-webhook" aria-label="Link to Configure a webhook"><span aria-hidden="true">#</span></a></h2>
+<p>The <strong>Webhook</strong> card under <strong>settings → alerts</strong> takes a <strong>webhook URL</strong>. There is no field for the signing secret: Testosaurus generates the signing secret the first time you save a webhook URL and shows it to you then, to copy into your receiver. <strong>generate a new secret</strong> replaces it, and the old one stops working immediately. A secret typed in earlier is still used as it is stored. The secret lets your receiver prove the request came from Testosaurus, and either kind is used as plain text exactly as it is stored. The <strong>Notifications</strong> card decides what is sent:</p>
+<ul>
+  <li><strong>Send a webhook for new reports</strong> gates the <code>submission.new</code> event.</li>
+  <li><strong>Send a webhook when analysis fails</strong> gates the <code>submission.distill_failed</code> event.</li>
+  <li><strong>Email me about critical and high issues</strong> gates the email alert described below.</li>
+</ul>
+<p>Both webhook switches stay off until a webhook URL is saved.</p>
+
+<h2 id="delivery">Delivery<a class="heading-link" href="#delivery" aria-label="Link to Delivery"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li><strong>Method:</strong> JSON <code>POST</code> with <code>content-type: application/json</code>.</li>
+  <li><strong>When:</strong> after the report has been analyzed, or once its analysis ends without a result: skipped (AI paused, or out of credit), no usable answer, or failed for good. The alert email and automatic coding runs go first, so a slow endpoint never delays them.</li>
+  <li><strong>At most once:</strong> each report is delivered once, with a 10 second timeout and no retries. Re-analyzing, merging or splitting issues never sends <code>submission.new</code> again. Make your receiver answer quickly with a 2xx status.</li>
+  <li><strong>Signature:</strong> every delivery carries an <code>x-testosaurus-signature</code> header, described under <em>Verify the signature</em>.</li>
+</ul>
+
+<h2 id="submission-new">submission.new<a class="heading-link" href="#submission-new" aria-label="Link to submission.new"><span aria-hidden="true">#</span></a></h2>
+<p>Sent once for every report, when its analysis ends. <code>issue_id</code> is the issue the report was grouped into, and <code>distilled</code> is that issue's shared summary, or <code>null</code> when analysis was skipped or failed. Using <strong>Re-analyze</strong> later never sends another <code>submission.new</code> for the report.</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "event": "submission.new",
+  "id": "4f0c2d9e-7a31-4b8e-9c55-1d2e3f4a5b6c",
+  "issue_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+  "distilled": {
+    "title": "Checkout button does nothing on Safari",
+    "category": "bug",
+    "severity": "high",
+    "summary": "Tapping Pay does nothing in Safari; works in Chrome.",
+    "suggested_cause": "The click handler uses an API Safari does not support.",
+    "steps": ["Open /checkout in Safari", "Tap Pay"],
+    "provider": "openai/gpt-4o-mini"
+  },
+  "ts": "2026-10-10T09:30:00.000Z"
+}</code></pre>
+</div>
+<p>When analysis was skipped or failed, the same envelope arrives with <code>distilled</code> set to <code>null</code>:</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "event": "submission.new",
+  "id": "4f0c2d9e-7a31-4b8e-9c55-1d2e3f4a5b6c",
+  "issue_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+  "distilled": null,
+  "ts": "2026-10-10T09:30:00.000Z"
+}</code></pre>
+</div>
+<p>Testosaurus writes <code>event</code>, <code>id</code>, <code>issue_id</code> and <code>ts</code>. Every field inside <code>distilled</code> is derived from what site visitors typed, so treat it as untrusted input: escape it before showing it in a page or a chat message, and never run it as a command. The fields of <code>distilled</code>:</p>
+<ul>
+  <li><code>title</code>, <code>summary</code>: short text.</li>
+  <li><code>category</code>: <code>bug</code>, <code>confusing</code>, <code>idea</code> or <code>other</code>.</li>
+  <li><code>severity</code>: <code>low</code>, <code>medium</code>, <code>high</code> or <code>critical</code>.</li>
+  <li><code>steps</code>: a list of steps to reproduce, possibly empty.</li>
+  <li><code>suggested_cause</code> and <code>provider</code> (the model that answered): present only when known.</li>
+</ul>
+
+<h2 id="submission-distill-failed">submission.distill_failed<a class="heading-link" href="#submission-distill-failed" aria-label="Link to submission.distill_failed"><span aria-hidden="true">#</span></a></h2>
+<p>Sent when the analysis of a report fails for good: after its automatic retries (three attempts over about 20 minutes), when it is abandoned in the dead-letter queue, or when the AI answer cannot be used. A <strong>Re-analyze</strong> that fails the same way sends it too. If the report has not been announced yet, it also gets a <code>submission.new</code> with <code>distilled</code> set to <code>null</code>. The event never carries error text; open the report in the dashboard and use <strong>Re-analyze</strong> to try again. A Re-analyze that cannot even be queued is shown in the dashboard only. <code>issue_id</code> is <code>null</code> when the report failed before it was grouped into an issue.</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "event": "submission.distill_failed",
+  "id": "4f0c2d9e-7a31-4b8e-9c55-1d2e3f4a5b6c",
+  "issue_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+  "ts": "2026-10-10T09:31:00.000Z"
+}</code></pre>
+</div>
+
+<h2 id="webhook-test">webhook.test<a class="heading-link" href="#webhook-test" aria-label="Link to webhook.test"><span aria-hidden="true">#</span></a></h2>
+<p>A test delivery carries no report. It is a <code>POST</code> with the same <code>content-type</code>, the same <code>x-testosaurus-signature</code> header and the same 10 second timeout as every other delivery, so your receiver can check its signature code before a real report arrives. <code>id</code> is a fresh random identifier and <code>ts</code> the time it was sent.</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "event": "webhook.test",
+  "id": "0b6f1c52-3d1e-4f55-8a9b-7c2d4e6f8a10",
+  "ts": "2026-10-10T09:32:00.000Z"
+}</code></pre>
+</div>
+<p>The workspace owner sends one with <strong>send test</strong> on the Webhook card: up to five tests per app in each fixed 10-minute window, after which the card says how many seconds to wait. A redirect is reported but not followed, and a test with no answer within the 10 second timeout counts as failed. The card shows the status and how long the answer took, or why the delivery failed.</p>
+<p>Answer it with a 2xx status like any delivery. It never contains <code>issue_id</code> or <code>distilled</code>, so code that reads those fields should check <code>event</code> first.</p>
+
+<h2 id="verify-the-signature">Verify the signature<a class="heading-link" href="#verify-the-signature" aria-label="Link to Verify the signature"><span aria-hidden="true">#</span></a></h2>
+<p>The signature is the lowercase hex HMAC-SHA256 of the exact raw request body, keyed with your project's signing secret used as plain text, exactly as it was typed or generated. There is no prefix and no timestamp. Compute it over the raw bytes before parsing the JSON, because re-serializing the body changes the bytes, and compare in constant time:</p>
+<div class="code-block">
+  <div class="code-header"><span>js</span><button class="copy-btn">Copy</button></div>
+  <pre><code>import { createHmac, timingSafeEqual } from 'node:crypto';
+
+export function isFromTestosaurus(rawBody, signature, secret) {
+  const expected = Buffer.from(createHmac('sha256', secret).update(rawBody).digest('hex'));
+  const received = Buffer.from(signature ?? '');
+  return expected.length === received.length &amp;&amp; timingSafeEqual(expected, received);
+}</code></pre>
+</div>
+
+<h2 id="high-severity-email-alerts">High-severity email alerts<a class="heading-link" href="#high-severity-email-alerts" aria-label="Link to High-severity email alerts"><span aria-hidden="true">#</span></a></h2>
+<p>For reports rated high or critical, Testosaurus emails the workspace owner's account address; team members do not receive it. It arrives once per issue: re-analyzing, merging or splitting does not repeat it, and only a re-analysis that raises the severity above the earlier one sends it again. Switch it per project with <strong>Email me about critical and high issues</strong> in the Notifications card on <strong>settings → alerts</strong>. Lower severities stay in the dashboard and the webhook.</p>
+
+<h2 id="chat-tools-and-trackers">Chat tools and trackers<a class="heading-link" href="#chat-tools-and-trackers" aria-label="Link to Chat tools and trackers"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li><strong>Slack, Discord and similar tools</strong> expect their own message format and do not accept this payload directly. Put a small relay in front: a serverless function or an automation service that verifies the signature, then posts a message built from <code>distilled.title</code> and a link to the dashboard.</li>
+  <li><strong>GitHub and Linear</strong> need no webhook. Connect them under <strong>settings → integrations</strong>; each project picks its repository or team under <strong>Send issues to</strong>, and you raise issues from the dashboard.</li>
+  <li><strong>Your own pipeline:</strong> verify the signature first, then filter, dedupe by <code>issue_id</code> and forward.</li>
+</ul>
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/mcp"><span>Previous</span><strong>Coding agents &amp; MCP <span aria-hidden="true">←</span></strong></a><a href="/docs/api"><span>Next</span><strong>API reference <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#configure-a-webhook" data-target="configure-a-webhook">Configure a webhook</a>
+<a class="toc-level-2" href="#delivery" data-target="delivery">Delivery</a>
+<a class="toc-level-2" href="#submission-new" data-target="submission-new">submission.new</a>
+<a class="toc-level-2" href="#submission-distill-failed" data-target="submission-distill-failed">submission.distill_failed</a>
+<a class="toc-level-2" href="#webhook-test" data-target="webhook-test">webhook.test</a>
+<a class="toc-level-2" href="#verify-the-signature" data-target="verify-the-signature">Verify the signature</a>
+<a class="toc-level-2" href="#high-severity-email-alerts" data-target="high-severity-email-alerts">High-severity email alerts</a>
+<a class="toc-level-2" href="#chat-tools-and-trackers" data-target="chat-tools-and-trackers">Chat tools and trackers</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

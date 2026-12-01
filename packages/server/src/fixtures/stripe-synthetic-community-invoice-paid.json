@@ -1,0 +1,66 @@
+{
+  "id": "evt_syn_community_invoice_paid",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1792701101,
+  "type": "invoice.paid",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "in_syn_community",
+      "object": "invoice",
+      "livemode": false,
+      "customer": "cus_syn_community",
+      "status": "paid",
+      "currency": "eur",
+      "total": 2030,
+      "amount_paid": 2030,
+      "amount_remaining": 0,
+      "collection_method": "charge_automatically",
+      "billing_reason": "subscription_create",
+      "customer_address": {
+        "country": "RO"
+      },
+      "parent": {
+        "type": "subscription_details",
+        "subscription_details": {
+          "subscription": "sub_syn_community",
+          "metadata": {
+            "userId": "user_syn_owner",
+            "communityDiscountAttempt": "syn-community-attempt"
+          }
+        }
+      },
+      "status_transitions": {
+        "paid_at": 1792701100
+      },
+      "lines": {
+        "object": "list",
+        "has_more": false,
+        "data": [
+          {
+            "id": "il_in_syn_community",
+            "amount": 2030,
+            "quantity": 1,
+            "currency": "eur",
+            "pricing": {
+              "type": "price_details",
+              "price_details": {
+                "price": "price_1Ug4spAohu96XBgtFQaJaLQE",
+                "product": "prod_VhTqktbGZwS954"
+              }
+            },
+            "parent": {
+              "type": "subscription_item_details",
+              "subscription_item_details": {
+                "subscription": "sub_syn_community",
+                "subscription_item": "si_in_syn_community",
+                "proration": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

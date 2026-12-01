@@ -1,0 +1,42 @@
+{
+  "name": "testosaurus-sdk",
+  "version": "0.6.0",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./dist/testosaurus.esm.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "main": "./dist/testosaurus.esm.js",
+  "files": [
+    "dist",
+    "index.d.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "prepublishOnly": "npm run build && node ../../packages/server/scripts/check-sdk-synced.mjs",
+    "test": "vitest run",
+    "test:changed": "vitest run --changed HEAD~1",
+    "typecheck": "tsc --noEmit",
+    "demo": "node demo-server.mjs",
+    "smoke": "playwright test"
+  },
+  "dependencies": {
+    "html2canvas-pro": "2.4.5",
+    "rrweb": "^2.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@testosaurus/shared": "*",
+    "esbuild": "^0.24.0",
+    "happy-dom": "^15.11.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

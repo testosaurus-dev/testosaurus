@@ -1,0 +1,120 @@
+<h1>Quickstart</h1>
+<img class="testo" src="/assets/testo/testo-typing-240.png" alt="Testo typing" width="120" height="120">
+<p>Connect your app to a project, invite your testers, and let your coding agent fix what they report.</p>
+<div class="doc-note"><strong>Before you start:</strong> <a href="/dashboard/?auth=signup">create an account</a>, confirm your email address and create a project. Got a beta invitation? Start on Free first: <a href="#beta-invitation">the invitation upgrades the same account</a>. Setup asks where your widget will run (a hostname, no port or path) and shows the install snippet with your project's public <code>pk_…</code> app token.</div>
+
+<h2>1. Add the script tag</h2>
+<p>Add the queue stub and the deferred, versioned bundle once, in the layout or head every page uses. <code>defer</code> keeps rendering unblocked, and the stub queues <code>Testosaurus.init</code> calls made before the bundle runs, so the tags work anywhere in the page. The <code>?v=</code> hash changes only with SDK updates. Next.js or Vite? See <a href="#bundler-apps">Next.js and Vite</a>.</p>
+<div class="code-block">
+  <div class="code-header"><span>html</span><button class="copy-btn">Copy</button></div>
+  <pre><code>&lt;script&gt;window.Testosaurus = window.Testosaurus || { q: [] }; window.Testosaurus.init = function (o) { this.q.push(o); };&lt;/script&gt;
+&lt;script defer src="https://testosaurus.dev/testosaurus.js?v=@SDK_VERSION@"&gt;&lt;/script&gt;</code></pre>
+</div>
+
+<h2>2. Initialize</h2>
+<p><code>apiKey</code> is your project's public app token, from the setup or any time from <strong>settings → install &amp; domains → App tokens</strong>. It identifies the project; there is no separate project name. <code>endpoint</code> is optional and defaults to <code>https://testosaurus.dev</code>.</p>
+<div class="code-block">
+  <div class="code-header"><span>js</span><button class="copy-btn">Copy</button></div>
+  <pre><code>Testosaurus.init({
+  endpoint: 'https://testosaurus.dev',
+  apiKey: 'pk_your_app_token'
+});</code></pre>
+</div>
+
+<h2 id="3-add-your-site-to-allowed-domains">3. Add your site to the allowed addresses</h2>
+<p>Open <strong>settings → install &amp; domains → Allowed addresses</strong> and <strong>add</strong> every host where you embed the widget, one hostname per entry (for example <code>app.example.com</code> and <code>www.example.com</code>). Hosts only: <code>https://</code> or <code>:3000</code> are stripped when you save. On a host not in the list, reports are rejected and the widget cannot load its settings.</p>
+<p>How hosts are matched:</p>
+<ul>
+  <li>Exact hostname only: <code>app.example.com</code> covers that host and nothing else.</li>
+  <li><code>example.com</code> does not cover <code>www.example.com</code> or any other subdomain.</li>
+  <li>Wildcards are not supported: <code>*.example.com</code> is rejected as not a valid domain.</li>
+  <li><code>localhost</code> covers every port.</li>
+  <li><code>127.0.0.1</code> is a different host from <code>localhost</code>; add it too if you use it.</li>
+  <li>Preview-deploy URLs are separate hosts: add each one you use.</li>
+  <li>A project lists up to 20 domains.</li>
+  <li>Reports sent from localhost count toward the monthly report allowance (100 reports on Free) like any other, so test with a few realistic ones.</li>
+</ul>
+
+<h2 id="connect-agent">4. Connect your coding agent</h2>
+<p>Your own coding agent (Claude Code, Codex or any MCP client) reads the top-ranked issue with its evidence, fixes it in your repository and runs your tests.</p>
+<p>Paste this into your coding agent:</p>
+<div class="code-block">
+  <div class="code-header"><span>text</span><button class="copy-btn">Copy</button></div>
+  <pre><code>Add Testosaurus to this app by following https://testosaurus.dev/docs/connect.md (read it with curl -fsSL).</code></pre>
+</div>
+<p>Your agent opens a page where you sign up or sign in, confirm your email in the same browser if asked, check the code and click Allow. It then creates your project, adds your app's domain, installs the widget (steps 1 to 3) and connects itself with a Triage key. Nothing secret is copied by hand.</p>
+<h3 id="by-hand">Prefer to do it by hand?</h3>
+<p>Install the widget with steps 1 to 3, then run the loop once:</p>
+<ol>
+  <li>Send one realistic bug report from your running app, for example <em>“I click Pay and nothing happens”</em>. It appears in your inbox.</li>
+  <li>Create a key under <strong>settings → agent access → Access keys</strong> with kind <strong>triage key</strong>.</li>
+  <li>In your repo, run <code>/testosaurus:fix</code> (Claude Code plugin) or <code>/mcp__testosaurus__fix_top_issue</code>.</li>
+  <li>The agent needs a git repository, a test command it can run and an analyzed bug or confusing issue.</li>
+</ol>
+<p><a href="/docs/agents">Connect your coding agent</a> has the install commands, key scopes and safety model.</p>
+
+<h2 id="beta-invitation">Got a beta invitation?</h2>
+<p>Start on Free. Free is not a trial and has no end date. Open the invitation link while you are signed in with the address that was invited: it upgrades the same account to Pro-level access (10 projects, 10,000 reports and €3 of included AI analysis a month), with no card and nothing charged automatically. Your project, tokens and reports stay as they are. <a href="/docs/pricing#beta-invitation">Pricing &amp; limits</a> has everything else the beta includes, how long it lasts and what happens when it ends.</p>
+
+<h2>Done</h2>
+<p>A button appears in the bottom-right corner; click it to open the feedback panel. Reports land in your dashboard under the token's project, grouped into issues with a severity, category and summary (see <a href="/docs/reports">Reports &amp; distillation</a>).</p>
+<p>Testers do not need an account. Share your app’s URL; they use the button in the corner.</p>
+<p>If the panel says <em>Feedback isn't available on this page yet.</em>, the host is missing from your allowed addresses or bot protection is still being set up. Fix it and reload; <a href="/docs/troubleshooting">Troubleshooting</a> lists the console message that names the cause.</p>
+<p>To test the loop without touching your app, open the integration playground at <code>https://testosaurus.dev/integration.html?token=pk_…</code> with your app token. It embeds the widget like this guide and sends a real report into your project.</p>
+<p>Before inviting testers, review your stop-at-limit policy, optional paid overage and usage alerts in <a href="/docs/dashboard">Dashboard &amp; data</a>. Then choose Testo, Bubble or a Feedback pill in <a href="/docs/widget-customization">Widget customization</a> (users can decline screenshot and replay and still send a message), read the <a href="/docs/api">API reference</a> or try the <a href="/docs/live-demo">live demo</a>.</p>
+
+<h2 id="bundler-apps">Next.js and Vite</h2>
+<p>Bundler apps use the same tags as steps 1 and 2, all in the browser: the queue stub, the bundle, then the <code>init</code> call. The <code>?v=</code> hash is the one from step 1.</p>
+
+<h3 id="nextjs">Next.js (app router)</h3>
+<p>Put the snippet in <code>app/layout.tsx</code> with <code>next/script</code> and <code>strategy="afterInteractive"</code>. The first <code>Script</code> holds the queue stub and the <code>init</code> call and comes before the one that loads the bundle, so the stub always exists when the bundle starts. Replace <code>pk_your_app_token</code> with your project's token.</p>
+<div class="code-block">
+  <div class="code-header"><span>tsx</span><button class="copy-btn">Copy</button></div>
+  <pre><code>import Script from 'next/script';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    &lt;html lang="en"&gt;
+      &lt;body&gt;
+        {children}
+        &lt;Script id="testosaurus-init" strategy="afterInteractive"&gt;
+          {`window.Testosaurus = window.Testosaurus || { q: [] };
+window.Testosaurus.init = function (o) { this.q.push(o); };
+Testosaurus.init({ endpoint: 'https://testosaurus.dev', apiKey: 'pk_your_app_token' });`}
+        &lt;/Script&gt;
+        &lt;Script src="https://testosaurus.dev/testosaurus.js?v=@SDK_VERSION@" strategy="afterInteractive" /&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code></pre>
+</div>
+<p>Add your production host and <code>localhost</code> to your allowed addresses (step 3). If your site sends a Content Security Policy, see <a href="#csp">Content Security Policy</a>.</p>
+
+<h3 id="vite">Vite</h3>
+<p>Put the three tags in the <code>&lt;head&gt;</code> of <code>index.html</code>. Vite does not bundle classic scripts, so these tags reach the browser unchanged.</p>
+<div class="code-block">
+  <div class="code-header"><span>html</span><button class="copy-btn">Copy</button></div>
+  <pre><code>&lt;script&gt;window.Testosaurus = window.Testosaurus || { q: [] }; window.Testosaurus.init = function (o) { this.q.push(o); };&lt;/script&gt;
+&lt;script defer src="https://testosaurus.dev/testosaurus.js?v=@SDK_VERSION@"&gt;&lt;/script&gt;
+&lt;script&gt;Testosaurus.init({ endpoint: 'https://testosaurus.dev', apiKey: 'pk_your_app_token' });&lt;/script&gt;</code></pre>
+</div>
+<p>React, Vue, Svelte, Angular and Nuxt apps work the same way: put the three tags in the root HTML template or layout, and keep the <code>init</code> call in the browser, never during server rendering.</p>
+
+<h2 id="csp">Content Security Policy</h2>
+<p>No Content Security Policy, nothing to do. If your pages send one, allow Testosaurus in these directives:</p>
+<div class="code-block">
+  <div class="code-header"><span>text</span><button class="copy-btn">Copy</button></div>
+  <pre><code>script-src https://testosaurus.dev
+connect-src https://testosaurus.dev
+frame-src https://testosaurus.dev
+style-src 'unsafe-inline'
+img-src data:</code></pre>
+</div>
+<ul>
+  <li><code>script-src</code> loads the bundle. The queue stub and the <code>init</code> call are inline, so give them a <code>nonce</code> or hash, or move them into your own script file.</li>
+  <li><code>connect-src</code> lets the widget read its settings and send reports and attachments.</li>
+  <li><code>frame-src</code> loads the bot-protection challenge from <code>https://testosaurus.dev/turnstile</code>. It runs inside that frame, so your page needs neither <code>challenges.cloudflare.com</code> nor <code>'unsafe-eval'</code>.</li>
+  <li><code>style-src 'unsafe-inline'</code> is needed because the widget keeps its styles in a <code>&lt;style&gt;</code> element in its shadow root and sets a few <code>style</code> attributes, which no nonce or hash can cover.</li>
+  <li><code>img-src data:</code> shows the launcher and result artwork, which the bundle embeds as data URIs.</li>
+</ul>
+<p>If your policy uses <code>require-trusted-types-for 'script'</code>, also allow the widget's two policies: <code>trusted-types testosaurus html2canvas-pro</code>. <code>testosaurus</code> builds the panel; <code>html2canvas-pro</code> is the screenshot library's, made when it clones the page. Without <code>html2canvas-pro</code> in the list, screenshots are skipped and the report is sent without them. If the challenge frame is blocked, the console says <code>[testosaurus] could not get a verification token; bot protection did not load; check the project sitekey and that the page allows frames from the Testosaurus endpoint (CSP frame-src).</code> and sending fails until <code>frame-src</code> allows <code>https://testosaurus.dev</code>.</p>

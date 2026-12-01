@@ -1,0 +1,955 @@
+---
+import { Image } from 'astro:assets';
+import testoPeekingBody from '../../../../res/testo/dynamic/peek/testo_peeking_body.png';
+import testoPeekingHands from '../../../../res/testo/dynamic/peek/testo_peeking_hands.png';
+
+const launcherOptions = [
+  { value: 'dino', label: 'Testo peek' },
+  { value: 'bubble', label: 'Classic bubble' },
+  { value: 'pill', label: 'Feedback pill' }
+];
+
+const surfaceOptions = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' }
+];
+
+const accentOptions = [
+  { value: '#4ade80', label: 'Green' },
+  { value: '#c4b5fd', label: 'Violet' },
+  { value: '#fbbf78', label: 'Amber' }
+];
+---
+<section id="widget" class="widget-story" aria-labelledby="widget-heading" data-widget-story>
+  <div class="mk-container">
+    <div class="widget-story-grid">
+      <div class="widget-story-copy">
+        <span class="mk-eyebrow">02 / IT STARTS IN YOUR APP</span>
+        <h2 id="widget-heading">Feedback, right <br>where it happens.</h2>
+        <p>An in-app widget where users tell you what went wrong. Browser context comes along; screenshots and replay are their choice.</p>
+        <ol class="widget-steps" aria-label="How the widget works">
+          <li data-widget-step="closed"><span>01</span><div><h3>A familiar place to speak up.</h3><p>Choose Testo’s friendly peek, a classic bubble, or a simple feedback pill.</p></div></li>
+          <li data-widget-step="consent"><span>02</span><div><h3>Let your users choose.</h3><p>Recording, screenshot only, or neither. Useful feedback starts with clear consent.</p></div></li>
+          <li data-widget-step="feedback"><span>03</span><div><h3>A few words. Useful context.</h3><p>One small message becomes a report your team can investigate.</p></div></li>
+        </ol>
+        <div class="widget-story-actions"><button type="button" class="mk-button widget-live-button" data-widget-live hidden>Try the widget <span aria-hidden="true">↗</span></button><a href="/docs/live-demo">See the live widget guide</a></div>
+        <p class="widget-live-status" role="status" data-widget-live-status></p>
+      </div>
+      <div class="widget-showcase">
+        <div class="widget-example-caption"><span><i aria-hidden="true"></i> AN EXAMPLE INSIDE YOUR APP</span><span>Interactive preview</span></div>
+        <div class="widget-preview" data-widget-preview data-launcher="dino" data-surface="dark" data-stage="static">
+          <div class="sample-browser"><span class="sample-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>store.example/checkout</span><span aria-hidden="true">↗</span></div>
+          <div class="sample-app" aria-hidden="true"><div class="sample-app-nav"><strong>acme<span>✳</span></strong><span>Good things. Everyday.</span><span>Bag (1)</span></div><div class="sample-checkout"><span class="sample-eyebrow">MAKE IT YOURS</span><h3>Almost there.</h3><div class="sample-product"><div class="sample-product-art">a<span>✳</span></div><div>Everyday tee<small>Forest / Medium</small></div><b>€48</b></div><div class="sample-checkout-line"><span>Delivery</span><span>€5</span></div><div class="sample-checkout-line sample-total"><span>Total</span><b>€53</b></div><div class="sample-pay">Pay <span>→</span></div></div></div>
+          <div class="widget-example-shell">
+            <div class="widget-start-hint" data-widget-stage="closed" hidden><span aria-hidden="true">↘</span><p>Something not quite right? <br><strong>Start with a hello.</strong></p></div>
+            <div class="example-widget" data-widget-panel>
+              <div class="example-widget-header"><span class="example-widget-mark" aria-hidden="true">✳</span><div><strong>Send feedback</strong><span>We’re listening.</span></div><button type="button" aria-label="Close example widget" data-widget-close hidden>×</button></div>
+              <div class="example-widget-consent" data-widget-stage="consent" hidden><span class="example-screen-icon" aria-hidden="true">▣</span><h3 tabindex="-1">A little context helps.</h3><p>Choose what to include with your feedback. You can send a message without either attachment.</p><button type="button" class="example-primary" data-widget-consent="recording">Accept recording</button><div class="example-consent-row"><button type="button" data-widget-consent="screenshot">Screenshot only</button><button type="button" data-widget-consent="none">No thanks</button></div><small>Recording includes a screenshot and replay.</small></div>
+              <div class="example-widget-feedback" data-widget-stage="feedback"><label for="widget-example-message">Example feedback</label><textarea id="widget-example-message" rows="3" maxlength="1000" readonly data-widget-message>I click Pay and nothing happens.</textarea><div class="example-tags" aria-label="Example tags"><span>bug</span><span>confusing</span><span>idea</span></div><p class="example-capture" data-widget-capture>Screenshot and replay are optional.</p><button type="button" class="example-primary" data-widget-send hidden>Preview report <span aria-hidden="true">↗</span></button><p class="example-field-status" role="status" data-widget-field-status></p></div>
+              <div class="example-widget-result" data-widget-stage="result" hidden><span class="example-result-check" aria-hidden="true">✓</span><h3 tabindex="-1">Your feedback has a next step.</h3><p data-widget-result-message></p><span class="example-result-note">Preview only. Nothing was sent.</span><a href="#product">Explore the example report</a></div>
+              <div class="example-branding">Powered by Testosaurus</div>
+            </div>
+            <button type="button" class="example-launcher" aria-label="Open example widget" aria-expanded="false" data-widget-launcher hidden><span class="example-dino" aria-hidden="true"><Image src={testoPeekingBody} alt="" loading="lazy" width={280} class="example-dino-body" /><Image src={testoPeekingHands} alt="" loading="lazy" width={280} class="example-dino-hands" /></span><span class="example-bubble" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z" /><path d="M8 11h8M8 14h5" /></svg><span class="example-pill-label">Feedback</span></span></button>
+          </div>
+        </div>
+        <div class="widget-demo-footer"><span>Illustrative walkthrough · no capture or submission</span><button type="button" data-widget-restart hidden>Restart walkthrough <span aria-hidden="true">↻</span></button></div>
+        <div class="widget-customization" data-widget-customization hidden>
+          <div class="widget-customization-heading"><h3>A welcome that feels like you.</h3><span>PREVIEW THE OPTIONS</span></div>
+          <div class="widget-customization-options">
+            <fieldset><legend>Launcher <span>Free</span></legend><div class="widget-radio-group">{launcherOptions.map((option, index) => <label><input type="radio" name="widget-preview-launcher" value={option.value} checked={index === 0}><span>{option.label}</span></label>)}</div></fieldset>
+            <fieldset><legend>Surface <span>Free</span></legend><div class="widget-radio-group">{surfaceOptions.map((option, index) => <label><input type="radio" name="widget-preview-surface" value={option.value} checked={index === 0}><span>{option.label}</span></label>)}</div></fieldset>
+            <fieldset class="widget-accent-options"><legend>Accent <span class="pro-badge">Pro</span></legend><div class="widget-radio-group">{accentOptions.map((option, index) => <label class="widget-swatch" style={`--swatch:${option.value}`}><input type="radio" name="widget-preview-accent" value={option.value} aria-label={option.label} checked={index === 0}><span></span></label>)}</div></fieldset>
+          </div>
+        </div>
+        <p class="widget-options-note">Launcher, surface, placement and consent style are free. Accent colors, wording, tags and unbranded widgets are Pro. <a href="/docs/widget-customization">Explore customization</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type ConsentChoice = 'recording' | 'screenshot' | 'none';
+  type WidgetStage = 'closed' | 'consent' | 'feedback' | 'result';
+
+  function initWidgetStory() {
+    const story = document.querySelector<HTMLElement>('[data-widget-story]');
+    if (!story) return;
+    const preview = story.querySelector('[data-widget-preview]') as HTMLElement;
+    const panel = story.querySelector('[data-widget-panel]') as HTMLElement;
+    const launcher = story.querySelector('[data-widget-launcher]') as HTMLButtonElement;
+    const message = story.querySelector('[data-widget-message]') as HTMLTextAreaElement;
+    const fieldStatus = story.querySelector('[data-widget-field-status]') as HTMLElement;
+    const liveStatus = story.querySelector('[data-widget-live-status]') as HTMLElement;
+    const initialMessage = message.value;
+    let stage: WidgetStage = 'closed';
+    let consent: ConsentChoice | null = null;
+
+    const setStage = (next: WidgetStage, moveFocus = true) => {
+      stage = next;
+      preview.dataset.stage = next;
+      panel.hidden = next === 'closed';
+      launcher.setAttribute('aria-expanded', String(next !== 'closed'));
+      launcher.setAttribute('aria-label', next === 'closed' ? 'Open example widget' : 'Close example widget');
+      story.querySelectorAll<HTMLElement>('[data-widget-stage]').forEach((element) => {
+        element.hidden = element.dataset.widgetStage !== next;
+      });
+      story.querySelectorAll<HTMLElement>('[data-widget-step]').forEach((step) => {
+        if (step.dataset.widgetStep === (next === 'result' ? 'feedback' : next)) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+      if (!moveFocus) return;
+      if (next === 'closed') launcher.focus({ preventScroll: true });
+      else if (next === 'feedback') message.focus({ preventScroll: true });
+      else story.querySelector<HTMLElement>(`[data-widget-stage="${next}"] h3`)?.focus({ preventScroll: true });
+    };
+
+    story.querySelectorAll<HTMLElement>('[data-widget-launcher], [data-widget-close], [data-widget-send], [data-widget-restart], [data-widget-live], [data-widget-customization]').forEach((element) => {
+      element.hidden = false;
+    });
+    message.readOnly = false;
+    setStage('closed', false);
+
+    launcher.addEventListener('click', () => setStage(stage === 'closed' ? (consent ? 'feedback' : 'consent') : 'closed'));
+    story.querySelector('[data-widget-close]')?.addEventListener('click', () => setStage('closed'));
+    panel.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setStage('closed');
+    });
+    story.querySelectorAll<HTMLElement>('[data-widget-consent]').forEach((button) => {
+      button.addEventListener('click', () => {
+        consent = button.dataset.widgetConsent as ConsentChoice;
+        (story.querySelector('[data-widget-capture]') as HTMLElement).textContent = `Screenshot ${consent === 'none' ? 'off' : 'on'} · Replay ${consent === 'recording' ? 'on' : 'off'}`;
+        setStage('feedback');
+      });
+    });
+    story.querySelector('[data-widget-send]')?.addEventListener('click', () => {
+      const text = message.value.trim();
+      if (!text) {
+        fieldStatus.textContent = 'Add a few words to preview your report.';
+        message.setAttribute('aria-invalid', 'true');
+        message.focus();
+        return;
+      }
+      fieldStatus.textContent = '';
+      message.removeAttribute('aria-invalid');
+      (story.querySelector('[data-widget-result-message]') as HTMLElement).textContent = text;
+      setStage('result');
+    });
+    story.querySelector('[data-widget-restart]')?.addEventListener('click', () => {
+      consent = null;
+      message.value = initialMessage;
+      message.removeAttribute('aria-invalid');
+      fieldStatus.textContent = '';
+      setStage('closed');
+    });
+    story.querySelectorAll<HTMLInputElement>('.widget-customization input').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (input.name === 'widget-preview-launcher') preview.dataset.launcher = input.value;
+        else if (input.name === 'widget-preview-surface') preview.dataset.surface = input.value;
+        else if (input.name === 'widget-preview-accent') preview.style.setProperty('--widget-accent', input.value);
+      });
+    });
+    story.querySelector('[data-widget-live]')?.addEventListener('click', () => {
+      if (window.Testosaurus?.open?.()) liveStatus.textContent = '';
+      else liveStatus.textContent = 'The widget is still loading. Try again in a moment, or open the live widget guide.';
+    });
+  }
+
+  initWidgetStory();
+</script>
+
+<style>
+  .widget-story {
+    padding: 110px 0 94px;
+    background: #fcfcf7;
+    color: var(--mk-ink);
+    border-bottom: 1px solid #e1e5da;
+  }
+  .widget-story-grid {
+    display: grid;
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 72px;
+    align-items: start;
+  }
+  .widget-story-copy {
+    padding-top: 28px;
+  }
+  .widget-story-copy h2 {
+    margin: 20px 0 24px;
+    font-size: clamp(38px, 4.2vw, 58px);
+    line-height: 1.06;
+    letter-spacing: -0.055em;
+    font-weight: 620;
+  }
+  .widget-story-copy > p {
+    color: #647367;
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 390px;
+  }
+  .widget-steps {
+    list-style: none;
+    padding: 0;
+    margin: 34px 0 28px;
+    display: grid;
+    gap: 24px;
+  }
+  .widget-steps li {
+    display: grid;
+    grid-template-columns: 29px 1fr;
+    gap: 14px;
+  }
+  .widget-steps li > span {
+    height: 26px;
+    width: 26px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #d9e1d5;
+    color: #637261;
+    border-radius: 50%;
+    font: 10px var(--mk-mono);
+    transition: background 0.16s ease;
+  }
+  .widget-steps li[aria-current=step] > span {
+    color: #fff;
+    background: #2b6440;
+    border-color: #2b6440;
+  }
+  .widget-steps h3 {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    padding-top: 3px;
+  }
+  .widget-steps p {
+    font-size: 13px;
+    line-height: 1.65;
+    margin-top: 7px;
+    color: #67766a;
+    max-width: 300px;
+  }
+  .widget-story-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .widget-live-button {
+    border: 0;
+    background: #173f2b;
+    color: #fff;
+    padding: 15px 19px;
+  }
+  .widget-live-button:hover {
+    background: #235639;
+  }
+  .widget-story-actions > a {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .widget-story-copy > .widget-live-status {
+    font-size: 12px;
+    margin-top: 10px;
+    min-height: 20px;
+  }
+  .widget-showcase {
+    min-width: 0;
+  }
+  .widget-example-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+    color: #647361;
+    font: 10px var(--mk-mono);
+  }
+  .widget-example-caption > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .widget-example-caption i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #5a9360;
+  }
+  .widget-preview {
+    --widget-accent: #4ade80;
+    --widget-bg: #101c17;
+    --widget-fg: #f6f7ed;
+    --widget-muted: #a8b6ad;
+    --widget-border: #36443b;
+    --widget-field: #17251d;
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+    border: 1px solid #d8ded2;
+    border-radius: 16px;
+    background: #eff0e7;
+    box-shadow: 0 24px 50px -38px #2d433850;
+  }
+  .widget-preview[data-surface=light] {
+    --widget-bg: #fff;
+    --widget-fg: #14281b;
+    --widget-muted: #657267;
+    --widget-border: #dbe1d7;
+    --widget-field: #f6f7f1;
+  }
+  .sample-browser {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    height: 41px;
+    padding: 0 16px;
+    border-bottom: 1px solid #dde2d7;
+    background: #f8f9f3;
+    font: 10px var(--mk-mono);
+    color: #6d796b;
+  }
+  .sample-dots {
+    display: flex;
+    gap: 4px;
+  }
+  .sample-dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ccd4c6;
+  }
+  .sample-app {
+    padding: 0 24px;
+  }
+  .sample-app-nav {
+    height: 58px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    border-bottom: 1px solid #dce1d5;
+    font-size: 10px;
+    color: #6e7b68;
+  }
+  .sample-app-nav strong {
+    color: #284533;
+    font-size: 21px;
+    letter-spacing: -0.075em;
+  }
+  .sample-app-nav strong span {
+    color: #718d54;
+  }
+  .sample-checkout {
+    padding-top: 30px;
+    max-width: 270px;
+  }
+  .sample-eyebrow {
+    font: 9px var(--mk-mono);
+    color: #7b8e6b;
+    letter-spacing: 0.08em;
+  }
+  .sample-checkout h3 {
+    font-size: 28px;
+    font-weight: 520;
+    letter-spacing: -0.05em;
+    margin: 8px 0 25px;
+  }
+  .sample-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+  }
+  .sample-product-art {
+    width: 48px;
+    height: 58px;
+    display: grid;
+    place-content: center;
+    background: #e0e8d3;
+    border-radius: 7px;
+    font-size: 28px;
+    color: #5c7855;
+    position: relative;
+  }
+  .sample-product-art span {
+    position: absolute;
+    right: 9px;
+    top: 9px;
+    font-size: 12px;
+  }
+  .sample-product small {
+    display: block;
+    margin-top: 5px;
+    color: #788570;
+    font-size: 9px;
+  }
+  .sample-product > b {
+    margin-left: auto;
+    font-weight: 500;
+  }
+  .sample-checkout-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-top: 20px;
+    color: #73836a;
+  }
+  .sample-total {
+    border-top: 1px solid #d4ddc9;
+    padding-top: 14px;
+    color: #405537;
+  }
+  .sample-pay {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding: 11px 12px;
+    border-radius: 5px;
+    background: #91a780;
+    color: #fff;
+    font-size: 11px;
+  }
+  .widget-example-shell {
+    position: absolute;
+    bottom: 0;
+    right: 20px;
+    width: 292px;
+    display: flex;
+    align-items: flex-end;
+    flex-direction: column;
+  }
+  .example-widget {
+    color: var(--widget-fg);
+    background: var(--widget-bg);
+    border: 1px solid var(--widget-border);
+    border-radius: 14px;
+    padding: 17px;
+    width: 100%;
+    box-shadow: 0 15px 42px #21332924;
+    margin-bottom: 10px;
+  }
+  .example-widget-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--widget-border);
+    margin-bottom: 17px;
+  }
+  .example-widget-mark {
+    color: var(--widget-accent);
+    font-size: 24px;
+  }
+  .example-widget-header strong {
+    font-size: 13px;
+    display: block;
+    letter-spacing: -0.015em;
+  }
+  .example-widget-header div > span {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--widget-muted);
+  }
+  .example-widget-header > button {
+    margin-left: auto;
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+    color: var(--widget-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+  }
+  .example-widget-consent h3,
+  .example-widget-result h3 {
+    font-size: 17px;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+    margin-bottom: 10px;
+  }
+  .example-widget-consent p,
+  .example-widget-result > p {
+    font-size: 11px;
+    color: var(--widget-muted);
+    line-height: 1.65;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+  }
+  .example-screen-icon {
+    display: block;
+    margin-bottom: 11px;
+    color: var(--widget-accent);
+    font-size: 24px;
+  }
+  .example-primary {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 13px;
+    width: 100%;
+    min-height: 41px;
+    background: var(--widget-accent);
+    color: #12251a;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 650;
+  }
+  .example-consent-row {
+    display: flex;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .example-consent-row button {
+    padding: 10px 9px;
+    min-height: 41px;
+    border: 1px solid var(--widget-border);
+    background: var(--widget-field);
+    color: var(--widget-fg);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 10px;
+    flex: 1;
+    white-space: nowrap;
+  }
+  .example-widget-consent > small {
+    display: block;
+    margin-top: 9px;
+    color: var(--widget-muted);
+    font-size: 9px;
+    line-height: 1.5;
+  }
+  .example-widget-feedback label {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 8px;
+    color: var(--widget-muted);
+  }
+  .example-widget-feedback textarea {
+    width: 100%;
+    min-height: 87px;
+    resize: vertical;
+    max-height: 135px;
+    padding: 11px;
+    color: var(--widget-fg);
+    background: var(--widget-field);
+    border: 1px solid var(--widget-border);
+    border-radius: 7px;
+    font: 12px/1.55 Inter, Arial, sans-serif;
+  }
+  .example-widget-feedback textarea:focus-visible {
+    outline: 2px solid var(--widget-accent);
+    outline-offset: 2px;
+  }
+  .example-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .example-tags span {
+    color: var(--widget-muted);
+    font-size: 9px;
+    border: 1px solid var(--widget-border);
+    padding: 5px 9px;
+    border-radius: 20px;
+  }
+  .example-tags span:first-child {
+    color: var(--widget-accent);
+    border-color: color-mix(in srgb, var(--widget-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--widget-accent) 8%, transparent);
+  }
+  .example-capture {
+    font-size: 9px;
+    margin: 12px 0;
+    color: var(--widget-muted);
+    line-height: 1.5;
+  }
+  .example-field-status {
+    color: var(--widget-muted);
+    font-size: 10px;
+    margin-top: 7px;
+  }
+  .example-branding {
+    text-align: center;
+    margin-top: 14px;
+    color: var(--widget-muted);
+    font-size: 8px;
+  }
+  .example-result-check {
+    display: grid;
+    place-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 7px 0 15px;
+    border-radius: 50%;
+    color: #14291b;
+    background: var(--widget-accent);
+  }
+  .example-result-note {
+    display: block;
+    color: var(--widget-muted);
+    font-size: 10px;
+  }
+  .example-widget-result > a {
+    display: inline-block;
+    font-size: 11px;
+    margin-top: 22px;
+    color: var(--widget-accent);
+  }
+  .example-launcher {
+    position: relative;
+    width: 106px;
+    height: 83px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .example-dino {
+    width: 106px;
+    height: 83px;
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .example-dino :global(img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 106px;
+  }
+  .example-dino :global(.example-dino-body) {
+    transform: translateY(40%);
+    transition: transform 0.22s ease;
+  }
+  .example-launcher:hover .example-dino :global(.example-dino-body),
+  .example-launcher:focus-visible .example-dino :global(.example-dino-body),
+  .example-launcher[aria-expanded=true] .example-dino :global(.example-dino-body) {
+    transform: translateY(0);
+  }
+  .example-bubble {
+    display: none;
+    width: 49px;
+    height: 49px;
+    align-items: center;
+    justify-content: center;
+    background: var(--widget-accent);
+    color: #14291b;
+    border-radius: 50%;
+    box-shadow: 0 3px 13px #173d2420;
+  }
+  [data-launcher=bubble] .example-launcher {
+    width: 49px;
+    height: 49px;
+    margin: 12px 0 18px;
+  }
+  [data-launcher=bubble] .example-dino {
+    display: none;
+  }
+  [data-launcher=bubble] .example-bubble {
+    display: flex;
+  }
+  .example-pill-label {
+    display: none;
+  }
+  [data-launcher=pill] .example-launcher {
+    width: 128px;
+    height: 44px;
+    margin: 12px 0 18px;
+  }
+  [data-launcher=pill] .example-dino {
+    display: none;
+  }
+  [data-launcher=pill] .example-bubble {
+    display: flex;
+    width: 128px;
+    height: 44px;
+    gap: 8px;
+    border-radius: 24px;
+  }
+  [data-launcher=pill] .example-pill-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .widget-start-hint {
+    padding: 25px 13px 18px;
+    text-align: right;
+    color: #355c3f;
+  }
+  .widget-start-hint > span {
+    font-size: 28px;
+    display: block;
+    margin: 0 18px 11px 0;
+  }
+  .widget-start-hint p {
+    font-size: 12px;
+    line-height: 1.75;
+  }
+  .widget-demo-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    margin: 12px 0 24px;
+    color: #6b7b67;
+    font-size: 10px;
+  }
+  .widget-demo-footer button {
+    font: inherit;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #345c3d;
+  }
+  .widget-customization {
+    padding-top: 20px;
+    border-top: 1px solid #dce2d5;
+  }
+  .widget-customization-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    margin-bottom: 17px;
+  }
+  .widget-customization-heading h3 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .widget-customization-heading > span {
+    font: 9px var(--mk-mono);
+    color: #788770;
+  }
+  .widget-customization-options {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .widget-customization fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .widget-customization legend {
+    font-size: 10px;
+    font-weight: 550;
+    margin-bottom: 9px;
+  }
+  .widget-customization legend span {
+    color: #708267;
+    font-size: 9px;
+    margin-left: 3px;
+    font-weight: 400;
+  }
+  .widget-customization legend .pro-badge {
+    color: #655171;
+    background: #ece7f2;
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+  .widget-radio-group {
+    display: flex;
+    gap: 4px;
+  }
+  .widget-radio-group label {
+    cursor: pointer;
+    position: relative;
+  }
+  .widget-radio-group input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .widget-radio-group label > span {
+    display: block;
+    padding: 10px 11px;
+    border: 1px solid #dbe1d5;
+    border-radius: 6px;
+    font-size: 10px;
+    color: #61765b;
+    min-height: 35px;
+  }
+  .widget-radio-group input:checked + span {
+    border-color: #668360;
+    background: #eaf0e1;
+    color: #284c30;
+  }
+  .widget-radio-group input:focus-visible + span {
+    outline: 2px solid #278445;
+    outline-offset: 3px;
+  }
+  .widget-radio-group .widget-swatch > span {
+    width: 35px;
+    padding: 6px;
+    border-radius: 50%;
+  }
+  .widget-swatch span::before {
+    content: "";
+    display: block;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--swatch);
+  }
+  .widget-options-note {
+    margin-top: 16px;
+    color: #6d7a67;
+    font-size: 10px;
+    line-height: 1.8;
+  }
+  .widget-options-note a {
+    font-weight: 600;
+    color: #41633b;
+    white-space: nowrap;
+  }
+  .widget-story [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 1100px) {
+    .widget-story-grid {
+      grid-template-columns: 0.83fr 1.17fr;
+      gap: 40px;
+    }
+    .sample-app-nav > span:nth-child(2) {
+      display: none;
+    }
+    .sample-checkout {
+      max-width: 200px;
+    }
+    .widget-customization-options {
+      gap: 14px;
+    }
+  }
+  @media (max-width: 800px) {
+    .widget-story {
+      padding: 74px 0 65px;
+    }
+    .widget-story-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .widget-story-copy {
+      padding-top: 0;
+    }
+    .widget-story-copy h2 {
+      font-size: clamp(38px, 6vw, 54px);
+    }
+    .widget-story-copy > p {
+      max-width: 510px;
+    }
+    .widget-steps {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin: 30px 0;
+    }
+    .widget-steps li {
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+    .widget-steps p {
+      font-size: 12px;
+    }
+    .widget-steps h3 {
+      font-size: 13px;
+    }
+    .widget-preview {
+      min-height: 510px;
+    }
+    .sample-checkout {
+      max-width: 270px;
+    }
+    .widget-example-shell {
+      right: 28px;
+      width: 310px;
+    }
+    .sample-app {
+      padding: 0 28px;
+    }
+  }
+  @media (max-width: 480px) {
+    .widget-story {
+      padding: 61px 0 55px;
+    }
+    .widget-story-copy h2 {
+      font-size: 38px;
+    }
+    .widget-story-copy > p {
+      font-size: 14px;
+    }
+    .widget-steps {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin: 25px 0;
+    }
+    .widget-steps li {
+      grid-template-columns: 26px 1fr;
+      gap: 12px;
+    }
+    .widget-steps p {
+      margin-top: 5px;
+      max-width: none;
+    }
+    .widget-steps h3 {
+      font-size: 14px;
+    }
+    .widget-preview {
+      min-height: 510px;
+    }
+    .widget-example-caption {
+      font-size: 8px;
+    }
+    .widget-example-caption > span:last-child {
+      display: none;
+    }
+    .sample-app {
+      padding: 0 17px;
+    }
+    .sample-app-nav {
+      height: 47px;
+    }
+    .sample-checkout {
+      padding-top: 19px;
+      max-width: 240px;
+    }
+    .sample-checkout h3 {
+      font-size: 24px;
+    }
+    .widget-example-shell {
+      width: calc(100% - 30px);
+      right: 15px;
+    }
+    .example-widget {
+      padding: 15px;
+    }
+    .widget-demo-footer {
+      font-size: 9px;
+    }
+    .widget-customization-heading > span {
+      display: none;
+    }
+    .widget-customization-options {
+      gap: 16px 12px;
+    }
+    .widget-story-actions > a {
+      font-size: 11px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .widget-steps li > span,
+    .example-dino :global(.example-dino-body) {
+      transition: none;
+    }
+  }
+</style>

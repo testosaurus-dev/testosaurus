@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Testosaurus Turnstile</title>
+  </head>
+  <body>
+    <div id="turnstile-slot"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var sitekey = params.get('sitekey');
+        var cdata = params.get('cdata');
+        if (!sitekey || !cdata) return;
+        function httpOrigin(value) {
+          if (!value) return null;
+          try {
+            var url = new URL(value);
+            return url.protocol === 'http:' || url.protocol === 'https:' ? url.origin : null;
+          } catch (err) {
+            return null;
+          }
+        }
+        var target = httpOrigin(params.get('parent')) || httpOrigin(document.referrer) || '*';
+        document.documentElement.dataset.booted = '1';
+        var slot = document.getElementById('turnstile-slot');
+        var widgetId = null;
+        var genRef = 0;
+        var rendered = false;
+        var engaged = false;
+        var held = null;
+        function post(data) {
+          window.parent.postMessage(data, target);
+        }
+        function syncEngagement() {
+          var frame = slot.querySelector('iframe');
+          var visible = !!(frame && frame.offsetHeight > 0);
+          if (visible === engaged) return;
+          engaged = visible;
+          post({ type: visible ? 'visible' : 'hidden' });
+        }
+        new MutationObserver(syncEngagement).observe(slot, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['style', 'class', 'width', 'height']
+        });
+        function renderWidget() {
+          if (rendered) return;
+          if (typeof window.turnstile === 'undefined') {
+            setTimeout(renderWidget, 50);
+            return;
+          }
+          rendered = true;
+          var options = {
+            sitekey: sitekey,
+            execution: 'execute',
+            appearance: 'interaction-only',
+            action: 'submit_feedback',
+            cData: cdata,
+            callback: function (token) {
+              post({ type: 'token', token: token, gen: genRef });
+            },
+            'error-callback': function () {
+              post({ type: 'error', message: 'widget failed', gen: genRef });
+            },
+            'timeout-callback': function () {
+              post({ type: 'error', message: 'challenge timed out', gen: genRef });
+            },
+            'expired-callback': function () {
+              post({ type: 'error', message: 'token expired', gen: genRef });
+            }
+          };
+          widgetId = window.turnstile.render(slot, options);
+          post({ type: 'ready' });
+          if (held) {
+            var heldGen = held.gen;
+            held = null;
+            executeChallenge(heldGen);
+          }
+        }
+        function executeChallenge(gen) {
+          genRef = gen;
+          var result;
+          try {
+            result = window.turnstile.execute(widgetId, { action: 'submit_feedback' });
+          } catch (err) {
+            post({ type: 'error', message: err && err.message ? err.message : String(err), gen: genRef });
+            return;
+          }
+          if (result && typeof result.then === 'function') {
+            result
+              .then(function (token) {
+                post({ type: 'token', token: token, gen: genRef });
+              })
+              .catch(function (err) {
+                post({ type: 'error', message: err && err.message ? err.message : String(err), gen: genRef });
+              });
+          }
+        }
+        window.addEventListener('message', function (event) {
+          if (event.source !== window.parent) return;
+          var type = event.data && event.data.type;
+          if (type === 'request-token') {
+            if (!rendered) {
+              held = { gen: event.data.gen };
+              return;
+            }
+            executeChallenge(event.data.gen);
+          } else if (type === 'reset') {
+            held = null;
+            if (!rendered) return;
+            try {
+              window.turnstile.reset(widgetId);
+            } catch (err) {}
+          }
+        });
+        renderWidget();
+      })();
+    </script>
+  </body>
+</html>

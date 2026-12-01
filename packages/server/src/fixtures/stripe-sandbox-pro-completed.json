@@ -1,0 +1,150 @@
+{
+  "id": "evt_1UhkmdAohu96XBgt0mF40kSn",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1796107403,
+  "data": {
+    "object": {
+      "id": "cs_test_a0v1yxMKeLblwOPVFVqgN3OMfVdkUa9WtMIBxNoamAXbXRU3bgrMC4bz1d",
+      "object": "checkout.session",
+      "adaptive_pricing": {
+        "enabled": true
+      },
+      "after_expiration": null,
+      "allow_promotion_codes": null,
+      "allowed_payment_method_types": null,
+      "amount_subtotal": 2900,
+      "amount_total": 2900,
+      "automatic_tax": {
+        "address_collection_precision": null,
+        "enabled": true,
+        "liability": {
+          "type": "stripe"
+        },
+        "provider": "stripe",
+        "status": "complete"
+      },
+      "billing_address_collection": null,
+      "branding_settings": {
+        "background_color": "#ffffff",
+        "border_style": "rounded",
+        "button_color": "#0074d4",
+        "display_name": "Testosaurus",
+        "font_family": "default",
+        "icon": null,
+        "logo": null
+      },
+      "cancel_url": "https://testosaurus.dev/dashboard/?billing=cancel",
+      "client_reference_id": "sandbox-user",
+      "client_secret": null,
+      "collected_information": {
+        "business_name": null,
+        "individual_name": null,
+        "shipping_details": null
+      },
+      "consent": null,
+      "consent_collection": null,
+      "created": 1796107360,
+      "currency": "eur",
+      "currency_conversion": null,
+      "custom_fields": [],
+      "custom_text": {
+        "after_submit": null,
+        "shipping_address": null,
+        "submit": null,
+        "terms_of_service_acceptance": null
+      },
+      "customer": "cus_VjDCqeXABKuWac",
+      "customer_account": null,
+      "customer_creation": null,
+      "customer_details": {
+        "address": {
+          "city": null,
+          "country": "RO",
+          "line1": null,
+          "line2": null,
+          "postal_code": null,
+          "state": null
+        },
+        "business_name": null,
+        "email": "test+location_RO@example.com",
+        "individual_name": null,
+        "name": "Test Buyer",
+        "phone": null,
+        "tax_exempt": "none",
+        "tax_ids": []
+      },
+      "customer_email": null,
+      "discounts": [],
+      "expires_at": 1796193760,
+      "integration_identifier": "testosaurus-fajhkklf",
+      "invoice": "in_1UhkmaAohu96XBgtDvZ9nlMK",
+      "invoice_creation": null,
+      "livemode": false,
+      "locale": null,
+      "managed_payments": {
+        "enabled": true
+      },
+      "marketing_attributions": null,
+      "metadata": {
+        "kind": "subscription",
+        "plan": "pro",
+        "userId": "sandbox-user"
+      },
+      "mode": "subscription",
+      "origin_context": null,
+      "payment_intent": null,
+      "payment_link": null,
+      "payment_method_collection": "always",
+      "payment_method_configuration_details": null,
+      "payment_method_options": {
+        "card": {
+          "request_three_d_secure": "automatic"
+        }
+      },
+      "payment_method_types": [
+        "card"
+      ],
+      "payment_status": "paid",
+      "permissions": null,
+      "phone_number_collection": {
+        "enabled": false
+      },
+      "recovered_from": null,
+      "saved_payment_method_options": {
+        "allow_redisplay_filters": [
+          "always"
+        ],
+        "payment_method_remove": "disabled",
+        "payment_method_save": null
+      },
+      "setup_intent": null,
+      "shipping_address_collection": null,
+      "shipping_cost": null,
+      "shipping_options": [],
+      "status": "complete",
+      "submit_type": null,
+      "subscription": "sub_1UhkmcAohu96XBgto3T7QC73",
+      "success_url": "https://testosaurus.dev/dashboard/?billing=checkout",
+      "tax_id_collection": {
+        "enabled": true,
+        "required": "never"
+      },
+      "total_details": {
+        "amount_discount": 0,
+        "amount_shipping": 0,
+        "amount_tax": 503
+      },
+      "ui_mode": "hosted_page",
+      "url": null,
+      "wallet_options": null
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": null,
+    "idempotency_key": null
+  },
+  "type": "checkout.session.completed"
+}

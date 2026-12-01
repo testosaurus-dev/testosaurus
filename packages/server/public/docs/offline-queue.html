@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Offline queue — Testosaurus</title>
+  <meta name="description" content="What happens when a report can't be delivered." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/offline-queue" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Offline queue — Testosaurus" />
+  <meta property="og:description" content="What happens when a report can't be delivered." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/offline-queue" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Offline queue — Testosaurus" />
+  <meta name="twitter:description" content="What happens when a report can't be delivered." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Offline queue","item":"https://testosaurus.dev/docs/offline-queue"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue" class="active" aria-current="page">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>The Widget</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#how-it-works" data-target="how-it-works">How it works</a>
+<a class="toc-level-2" href="#what-happens-to-a-saved-report" data-target="what-happens-to-a-saved-report">What happens to a saved report</a></nav></details>
+      <article><h1>Offline queue</h1>
+<img class="testo" src="/assets/testo/testo-error.png" alt="Testo tangled in wires" width="120" height="120">
+<p>Testers work in elevators, on trains, and behind corporate proxies. When the connection is gone or a request does not finish, the report is saved in the browser and sent later. The tester sees one calm line: <em>Saved. It will send when you're back online.</em> when offline, or <em>Saved. We'll send it again shortly.</em> when online but the request failed.</p>
+
+<h2 id="how-it-works">How it works<a class="heading-link" href="#how-it-works" aria-label="Link to How it works"><span aria-hidden="true">#</span></a></h2>
+<ul>
+  <li><strong>Offline reports skip the bot check:</strong> when the browser reports it is offline, the report is saved at once without asking Turnstile for a token. A fresh token is requested for each saved report when it is sent.</li>
+  <li><strong>Text only:</strong> the message and the browser context are saved. Screenshot and replay uploads need a connection, so an offline report has no attachments, and when screenshot capture was allowed the report records that the screenshot could not be uploaded.</li>
+  <li><strong>Storage:</strong> pending reports live in <code>localStorage['testosaurus:pending']</code>. If the browser blocks storage, nothing can be saved: the tester sees "Couldn't send this report right now. Your text is still here." and can try again.</li>
+  <li><strong>Capacity:</strong> the queue holds at most 5 reports; the oldest is dropped when a 6th arrives. Bugs from this morning outrank a screenshot from last week.</li>
+  <li><strong>Flush:</strong> the queue is sent when the browser comes back online, right after another report is delivered, and on the next page load. When the browser is online and a flush leaves reports behind, or a live send was saved after a server error, the widget tries again about 45 seconds later, at most twice. Only one flush runs at a time, and it pauses while a tester is sending a report.</li>
+  <li><strong>Timeouts:</strong> a report request that gets no answer within 30 seconds is saved for later instead of leaving the widget on "Sending…". The bot check asks once more after 20 seconds without an answer and gives up after the second try, or after two minutes once a challenge is showing to the tester. Screenshot uploads stop after 60 seconds and replay uploads after 120 seconds; the report then goes out without the attachment.</li>
+  <li><strong>Retries keep their identity:</strong> each report gets a random <code>clientSubmissionId</code> when it is created and keeps it in the queue, so the server can recognize a retry of a report it already received.</li>
+</ul>
+
+<h2 id="what-happens-to-a-saved-report">What happens to a saved report<a class="heading-link" href="#what-happens-to-a-saved-report" aria-label="Link to What happens to a saved report"><span aria-hidden="true">#</span></a></h2>
+<table>
+  <thead><tr><th>Server answer</th><th>Saved report</th><th>What the tester sees when sending live</th></tr></thead>
+  <tbody>
+    <tr><td>Browser offline</td><td>Saved without a token, sent when the connection returns</td><td>"Saved. It will send when you're back online."</td></tr>
+    <tr><td>Network error, timeout, <code>408</code>, <code>5xx</code> while online</td><td>Kept and retried</td><td>"Saved. We'll send it again shortly."</td></tr>
+    <tr><td><code>429</code> <code>rate_limited</code></td><td>Kept and retried</td><td>"Too many reports - try again in a minute."</td></tr>
+    <tr><td><code>429</code> <code>quota_exceeded</code>, <code>balance_exhausted</code>, <code>daily_limit</code></td><td>Dropped</td><td>"Thanks — the report couldn’t be delivered right now."</td></tr>
+    <tr><td><code>403</code> <code>verification_required</code> or <code>verification_failed</code></td><td>Kept for at most 3 attempts, then dropped</td><td>"We couldn't verify this browser. Please try again."</td></tr>
+    <tr><td><code>400</code>, <code>401</code>, <code>404</code>, <code>413</code>, <code>422</code>, <code>403</code> <code>domain_mismatch</code></td><td>Dropped</td><td>"Couldn't send this report right now. Your text is still here." (a bare link gets "Add a few words about what went wrong.")</td></tr>
+  </tbody>
+</table>
+<p>Testers never see a raw server message. Developers do: every rejection is logged to the browser console as <code>[testosaurus] report rejected</code> with the status, the code and a hint, and every report dropped from the queue is logged as <code>[testosaurus] queued report dropped</code>. The widget's own messages are left out of reports.</p>
+
+<div class="doc-note">A disallowed origin (<code>403</code> <code>domain_mismatch</code>) is the most common rejection. Register every host a widget lives on under <strong>settings → install &amp; domains → Allowed addresses</strong>.</div>
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/replay"><span>Previous</span><strong>Session replay <span aria-hidden="true">←</span></strong></a><a href="/docs/reports"><span>Next</span><strong>Reports &amp; distillation <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#how-it-works" data-target="how-it-works">How it works</a>
+<a class="toc-level-2" href="#what-happens-to-a-saved-report" data-target="what-happens-to-a-saved-report">What happens to a saved report</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

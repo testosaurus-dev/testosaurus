@@ -1,0 +1,23 @@
+{
+  "name": "praise-only",
+  "raw": "Just wanted to say thanks, the new onboarding flow is great and I finished setup in two minutes.",
+  "context": {
+    "url": "https://app.example.com/welcome",
+    "title": "Welcome - Example App",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": []
+  },
+  "expect": {
+    "category": [
+      "other"
+    ],
+    "severity": [
+      "low"
+    ]
+  }
+}

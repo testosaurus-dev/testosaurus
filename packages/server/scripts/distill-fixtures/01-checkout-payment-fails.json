@@ -1,0 +1,35 @@
+{
+  "name": "checkout-payment-fails",
+  "raw": "I click Pay now and the spinner runs for a few seconds, then the page just shows 'Something went wrong'. I tried three times with two different cards. My card was charged once but I got no order confirmation.",
+  "context": {
+    "url": "https://shop.example.com/checkout",
+    "title": "Checkout - Example Shop",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": [
+      {
+        "level": "error",
+        "text": "Uncaught (in promise) Error: payment intent confirmation failed with status 500",
+        "time": "2026-10-01T09:30:00.000Z"
+      },
+      {
+        "level": "error",
+        "text": "POST https://shop.example.com/api/payments/confirm 500 (Internal Server Error)",
+        "time": "2026-10-01T09:30:00.000Z"
+      }
+    ]
+  },
+  "expect": {
+    "severity": [
+      "high",
+      "critical"
+    ],
+    "category": [
+      "bug"
+    ]
+  }
+}

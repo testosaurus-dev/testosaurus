@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Troubleshooting — Testosaurus</title>
+  <meta name="description" content="Common issues and how to fix them." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/troubleshooting" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Troubleshooting — Testosaurus" />
+  <meta property="og:description" content="Common issues and how to fix them." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/troubleshooting" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Troubleshooting — Testosaurus" />
+  <meta name="twitter:description" content="Common issues and how to fix them." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Troubleshooting","item":"https://testosaurus.dev/docs/troubleshooting"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting" class="active" aria-current="page">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>Reference</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#the-widget-doesn-t-appear" data-target="the-widget-doesn-t-appear">The widget doesn't appear</a>
+<a class="toc-level-2" href="#the-panel-says-feedback-isn-t-available-on-this-page-yet" data-target="the-panel-says-feedback-isn-t-available-on-this-page-yet">The panel says "Feedback isn't available on this page yet."</a>
+<a class="toc-level-2" href="#reports-are-rejected-with-a-4xx" data-target="reports-are-rejected-with-a-4xx">Reports are rejected with a 4xx</a>
+<a class="toc-level-2" href="#bot-protection-fails" data-target="bot-protection-fails">Bot protection fails</a>
+<a class="toc-level-2" href="#reports-don-t-land-in-the-dashboard" data-target="reports-don-t-land-in-the-dashboard">Reports don't land in the dashboard</a>
+<a class="toc-level-2" href="#no-ai-insight-on-a-report" data-target="no-ai-insight-on-a-report">No AI insight on a report</a>
+<a class="toc-level-2" href="#screenshots-or-replays-never-attach" data-target="screenshots-or-replays-never-attach">Screenshots or replays never attach</a>
+<a class="toc-level-2" href="#a-dialog-closes-or-loses-focus-when-someone-uses-the-widget" data-target="a-dialog-closes-or-loses-focus-when-someone-uses-the-widget">A dialog closes or loses focus when someone uses the widget</a>
+<a class="toc-level-2" href="#trusted-types" data-target="trusted-types">Trusted Types</a>
+<a class="toc-level-2" href="#stale-bundle-after-an-sdk-update" data-target="stale-bundle-after-an-sdk-update">Stale bundle after an SDK update</a>
+<a class="toc-level-2" href="#my-coding-agent-says-needs-authentication" data-target="my-coding-agent-says-needs-authentication">My coding agent says "needs authentication"</a></nav></details>
+      <article><h1>Troubleshooting</h1>
+
+<p>The widget logs a console line starting with <code>[testosaurus]</code> for every problem it can name, so check the browser console first; the lines below are quoted exactly.</p>
+
+<h2 id="the-widget-doesn-t-appear">The widget doesn't appear<a class="heading-link" href="#the-widget-doesn-t-appear" aria-label="Link to The widget doesn't appear"><span aria-hidden="true">#</span></a></h2>
+<p><code>[testosaurus] init requires an apiKey; widget not mounted</code> means <code>apiKey</code> was missing or empty. Otherwise check that the script tag loaded: a privacy extension can block it (allow <code>testosaurus.dev</code> there), and so can a Content Security Policy (see <a href="/docs/quickstart#csp">Content Security Policy</a>).</p>
+<p><code>[testosaurus] widget was removed by the page; not re-attaching</code> means your page deleted the widget more than ten times in a second, so it stopped putting itself back. The widget lives in <code>&lt;body&gt;</code>, or in <code>&lt;html&gt;</code> when <code>&lt;body&gt;</code> has a <code>transform</code>, <code>filter</code>, <code>contain</code> or similar style that would pin a fixed launcher to the body instead of the window. React 18 apps that hydrate the whole document (<code>hydrateRoot(document</code>) can remove nodes React did not render, including the widget, and the widget sits outside <code>&lt;body&gt;</code> only when <code>&lt;body&gt;</code> has one of those styles. Move those styles to a wrapper inside <code>&lt;body&gt;</code> and call <code>Testosaurus.init</code> after hydration, for example from <code>useEffect</code>.</p>
+
+<h2 id="the-panel-says-feedback-isn-t-available-on-this-page-yet">The panel says "Feedback isn't available on this page yet."<a class="heading-link" href="#the-panel-says-feedback-isn-t-available-on-this-page-yet" aria-label="Link to The panel says "Feedback isn't available on this page yet.""><span aria-hidden="true">#</span></a></h2>
+<p>The widget mounted but cannot send reports yet, so Send stays disabled. The console names the reason:</p>
+<ul>
+  <li><code>[testosaurus] could not load the project config: add this site's host to the allowed addresses in settings → install &amp; domains.</code> — the host is not in the project's allowed addresses, or the request was blocked before reaching Testosaurus. A browser with an older cached widget may print <code>[testosaurus] could not load the project config: add this site's host under App settings, Installation, Allowed domains.</code> instead. Same fix: add the host under <strong>settings → install &amp; domains → Allowed addresses</strong>.</li>
+  <li><code>[testosaurus] could not load the project config: check the apiKey passed to init.</code> — the token is not valid for any project. Copy it again from <strong>settings → install &amp; domains → App tokens</strong>; a revoked token stops working immediately.</li>
+  <li><code>[testosaurus] could not load the project config: this browser is offline; reload the page once the connection is back.</code></li>
+  <li><code>[testosaurus] bot protection is still being set up for this project; checking again shortly.</code> and <code>[testosaurus] bot protection is not ready for this project yet; reload the page in a minute.</code> — the project has no bot-protection widget yet. Wait a minute and reload; if it persists, retry bot protection under <strong>settings → install &amp; domains → Bot protection</strong>.</li>
+</ul>
+
+<h2 id="reports-are-rejected-with-a-4xx">Reports are rejected with a 4xx<a class="heading-link" href="#reports-are-rejected-with-a-4xx" aria-label="Link to Reports are rejected with a 4xx"><span aria-hidden="true">#</span></a></h2>
+<p>Every rejection is logged as <code>[testosaurus] report rejected &lt;status&gt; &lt;code&gt;</code> with a hint. The usual suspects: <code>domain_mismatch</code>, a page host missing from the project's allowed addresses (add every host a widget lives on, <code>localhost</code> included); <code>401</code> or <code>404</code>, an <code>apiKey</code> that does not match the project; <code>verification_required</code> or <code>verification_failed</code>, see the next entry. <a href="/docs/offline-queue">Offline queue</a> lists what the widget does with each answer.</p>
+
+<h2 id="bot-protection-fails">Bot protection fails<a class="heading-link" href="#bot-protection-fails" aria-label="Link to Bot protection fails"><span aria-hidden="true">#</span></a></h2>
+<p><code>[testosaurus] could not get a verification token; &lt;reason&gt;</code> names the reason. When the page blocks the challenge frame, the whole line reads <code>[testosaurus] could not get a verification token; bot protection did not load; check the project sitekey and that the page allows frames from the Testosaurus endpoint (CSP frame-src).</code> Allow <code>frame-src https://testosaurus.dev</code> in the page's Content Security Policy and check the project's sitekey under <strong>settings → install &amp; domains → Bot protection</strong>. When the frame did load, the reason is <code>bot protection reported: …</code> plus what the challenge said. <code>timed out waiting for the challenge</code> means no answer within twenty seconds, twice (or within two minutes once a challenge is showing). <code>bot protection reported: the verification frame reloaded before it answered</code> means the frame reloaded during both attempts.</p>
+<p>With its own Turnstile widget (BYOK) instead of the platform widget, a project's challenge still runs on <code>testosaurus.dev</code>, so that widget's hostname list must include <code>testosaurus.dev</code>, not only your own site. Without it every report is refused with <code>verification_failed</code>.</p>
+
+<h2 id="reports-don-t-land-in-the-dashboard">Reports don't land in the dashboard<a class="heading-link" href="#reports-don-t-land-in-the-dashboard" aria-label="Link to Reports don't land in the dashboard"><span aria-hidden="true">#</span></a></h2>
+<p>Check that the <code>apiKey</code> is a valid app token for the project you expect (<strong>settings → install &amp; domains → App tokens</strong>). On flaky connections reports can wait in the <a href="/docs/offline-queue">offline queue</a>: the console logs <code>[testosaurus] could not reach the server; the report is saved and will send when the connection returns.</code> and the queue flushes on the next page load. <code>[testosaurus] queued report dropped</code> means a saved report was refused for good and removed from the queue.</p>
+
+<h2 id="no-ai-insight-on-a-report">No AI insight on a report<a class="heading-link" href="#no-ai-insight-on-a-report" aria-label="Link to No AI insight on a report"><span aria-hidden="true">#</span></a></h2>
+<p>Analysis is best-effort and runs asynchronously. A report stays <code>(undistilled)</code> or shows <em>Analysis skipped</em> or <em>Analysis failed</em> for one of these reasons:</p>
+<ul>
+  <li>The workspace has no included AI analysis or AI credit left this month, or not enough to cover the next analysis. Add credit or wait for the monthly reset under <strong>settings → billing &amp; usage</strong>.</li>
+  <li>The daily AI spend cap (€2.00 per workspace per UTC day) was reached. Analysis resumes after 00:00 UTC.</li>
+  <li>Calls that failed without an answer, such as timeouts or provider errors, reached their daily limit (€0.50 per workspace per UTC day). They are not charged; analysis resumes after 00:00 UTC.</li>
+  <li>AI analysis is turned off for the project.</li>
+  <li>The model provider returned no usable answer, or the analysis failed. <strong>Insights</strong> says how many reports couldn't be analyzed and links to your reports.</li>
+</ul>
+<p>The raw text, context and attachments are unaffected. A top-up queues the reports skipped for lack of credit again right away; a daily job queues those skipped by the daily cap again after the cap resets, and those skipped for lack of credit on the next daily run once the workspace has credit. You can always open a report and choose <strong>Re-analyze</strong>.</p>
+
+<h2 id="screenshots-or-replays-never-attach">Screenshots or replays never attach<a class="heading-link" href="#screenshots-or-replays-never-attach" aria-label="Link to Screenshots or replays never attach"><span aria-hidden="true">#</span></a></h2>
+<p>Both need consent: if the tester denied the prompt (or has not answered yet), nothing is captured. Choices persist in <code>localStorage</code>; clearing <code>testosaurus:screenshot-consent</code> or <code>testosaurus:replay-consent</code> shows the prompt again. When a capture or upload fails, the console says <code>[testosaurus] Screenshot capture failed; the report is sent without it.</code> or <code>Session replay upload failed; the report is sent without it.</code> and the report records the reason. See <a href="/docs/privacy">Privacy &amp; consent</a>.</p>
+
+<h2 id="a-dialog-closes-or-loses-focus-when-someone-uses-the-widget">A dialog closes or loses focus when someone uses the widget<a class="heading-link" href="#a-dialog-closes-or-loses-focus-when-someone-uses-the-widget" aria-label="Link to A dialog closes or loses focus when someone uses the widget"><span aria-hidden="true">#</span></a></h2>
+<p>The widget stops its keyboard, focus and pointer events at its own host element and moves into an open modal <code>&lt;dialog&gt;</code> to stay usable there, but dialog libraries that dismiss on an "outside" interaction can still treat it as outside. In Radix UI, ignore interactions that start inside the widget host, <code>#testosaurus-root</code>:</p>
+<div class="code-block">
+  <div class="code-header"><span>tsx</span><button class="copy-btn">Copy</button></div>
+  <pre><code>const insideWidget = (event: Event) =&gt; (event.target as Element | null)?.closest?.('#testosaurus-root');
+
+&lt;Dialog.Content
+  onInteractOutside={(event) =&gt; { if (insideWidget(event)) event.preventDefault(); }}
+  onFocusOutside={(event) =&gt; { if (insideWidget(event)) event.preventDefault(); }}
+/&gt;</code></pre>
+</div>
+
+<h2 id="trusted-types">Trusted Types<a class="heading-link" href="#trusted-types" aria-label="Link to Trusted Types"><span aria-hidden="true">#</span></a></h2>
+<p>The widget creates two Trusted Types policies: <code>testosaurus</code> builds its panel, and <code>html2canvas-pro</code> is made by its screenshot library when it clones the page. A page that sends <code>require-trusted-types-for 'script'</code> with a <code>trusted-types</code> allow-list must list both: <code>trusted-types testosaurus html2canvas-pro</code>. Without <code>html2canvas-pro</code> in the list, screenshots are skipped: the console says <code>[testosaurus] Screenshot capture failed; the report is sent without it.</code> and the report goes out without the image. Pages without Trusted Types enforcement need nothing.</p>
+
+<h2 id="stale-bundle-after-an-sdk-update">Stale bundle after an SDK update<a class="heading-link" href="#stale-bundle-after-an-sdk-update" aria-label="Link to Stale bundle after an SDK update"><span aria-hidden="true">#</span></a></h2>
+<p>Browsers cache <code>testosaurus.js</code> for a year under its exact URL, so while your script tag keeps the same <code>?v=</code> value, returning visitors keep the bundle they first downloaded. Take the current hash from <a href="https://testosaurus.dev/testosaurus.version.json">testosaurus.version.json</a> or the script tag in <strong>settings → install &amp; domains → Snippet</strong>, use it as your tag's <code>?v=</code> value and redeploy your site. For a demo or evaluation you can point the tag at <code>https://testosaurus.dev/testosaurus.latest.js</code>, which is revalidated on every load, but keep the pinned URL in production. If you installed the npm package, update <code>testosaurus-sdk</code> and rebuild your app instead.</p>
+
+<h2 id="my-coding-agent-says-needs-authentication">My coding agent says "needs authentication"<a class="heading-link" href="#my-coding-agent-says-needs-authentication" aria-label="Link to My coding agent says "needs authentication""><span aria-hidden="true">#</span></a></h2>
+<p>The MCP client could not authenticate to <code>https://testosaurus.dev/mcp</code>: either <code>TESTOSAURUS_SK</code> is not set in the shell that started the agent (restart the agent from a shell that has it), or the access key was revoked (create a new one under <strong>settings → agent access → Access keys</strong>). See <a href="/docs/mcp#connect">Coding agents &amp; MCP</a>.</p>
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/api"><span>Previous</span><strong>API reference <span aria-hidden="true">←</span></strong></a><a href="/docs/pricing"><span>Next</span><strong>Pricing &amp; limits <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#the-widget-doesn-t-appear" data-target="the-widget-doesn-t-appear">The widget doesn't appear</a>
+<a class="toc-level-2" href="#the-panel-says-feedback-isn-t-available-on-this-page-yet" data-target="the-panel-says-feedback-isn-t-available-on-this-page-yet">The panel says "Feedback isn't available on this page yet."</a>
+<a class="toc-level-2" href="#reports-are-rejected-with-a-4xx" data-target="reports-are-rejected-with-a-4xx">Reports are rejected with a 4xx</a>
+<a class="toc-level-2" href="#bot-protection-fails" data-target="bot-protection-fails">Bot protection fails</a>
+<a class="toc-level-2" href="#reports-don-t-land-in-the-dashboard" data-target="reports-don-t-land-in-the-dashboard">Reports don't land in the dashboard</a>
+<a class="toc-level-2" href="#no-ai-insight-on-a-report" data-target="no-ai-insight-on-a-report">No AI insight on a report</a>
+<a class="toc-level-2" href="#screenshots-or-replays-never-attach" data-target="screenshots-or-replays-never-attach">Screenshots or replays never attach</a>
+<a class="toc-level-2" href="#a-dialog-closes-or-loses-focus-when-someone-uses-the-widget" data-target="a-dialog-closes-or-loses-focus-when-someone-uses-the-widget">A dialog closes or loses focus when someone uses the widget</a>
+<a class="toc-level-2" href="#trusted-types" data-target="trusted-types">Trusted Types</a>
+<a class="toc-level-2" href="#stale-bundle-after-an-sdk-update" data-target="stale-bundle-after-an-sdk-update">Stale bundle after an SDK update</a>
+<a class="toc-level-2" href="#my-coding-agent-says-needs-authentication" data-target="my-coding-agent-says-needs-authentication">My coding agent says "needs authentication"</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

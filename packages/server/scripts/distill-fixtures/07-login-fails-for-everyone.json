@@ -1,0 +1,35 @@
+{
+  "name": "login-fails-for-everyone",
+  "raw": "Nobody on my team can sign in since this morning. We all get 'Invalid session' right after entering the password, even after clearing cookies. Six of us are blocked and cannot work.",
+  "context": {
+    "url": "https://app.example.com/login",
+    "title": "Sign in - Example App",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": [
+      {
+        "level": "error",
+        "text": "GET https://app.example.com/api/session 401 (Unauthorized)",
+        "time": "2026-10-01T09:30:00.000Z"
+      },
+      {
+        "level": "error",
+        "text": "Error: Invalid session token signature",
+        "time": "2026-10-01T09:30:00.000Z"
+      }
+    ]
+  },
+  "expect": {
+    "severity": [
+      "high",
+      "critical"
+    ],
+    "category": [
+      "bug"
+    ]
+  }
+}

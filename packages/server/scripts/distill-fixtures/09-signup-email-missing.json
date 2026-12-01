@@ -1,0 +1,15 @@
+{
+  "name": "signup-email-missing",
+  "raw": "I signed up twice but the confirmation email never arrived, not in spam either. I cannot finish creating my account. My address is a normal Gmail one.",
+  "context": {
+    "url": "https://app.example.com/signup/verify",
+    "title": "Verify your email - Example App",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en-US",
+    "console": []
+  }
+}

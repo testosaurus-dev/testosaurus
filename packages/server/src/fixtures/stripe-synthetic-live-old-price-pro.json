@@ -1,0 +1,26 @@
+{
+  "id": "price_1UFsLyAohu96XBgtMmpHxSJq",
+  "object": "price",
+  "active": true,
+  "currency": "eur",
+  "unit_amount": 2900,
+  "tax_behavior": "exclusive",
+  "livemode": true,
+  "type": "recurring",
+  "recurring": {
+    "interval": "month",
+    "interval_count": 1
+  },
+  "product": {
+    "id": "prod_VGPAvTRfwq0Sr5",
+    "object": "product",
+    "livemode": true,
+    "tax_code": "txcd_10103001"
+  },
+  "currency_options": {
+    "eur": {
+      "unit_amount": 2900,
+      "tax_behavior": "exclusive"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+[extend]
+useDefault = true
+
+[allowlist]
+paths = [
+  # Gitignored local tooling/runtime state — never committed, not project
+  # source (opencode session claims, fabric mesh state, wrangler cache,
+  # worktrees, superpowers state, node_modules, local env file).
+  '''(^|/)\.opencode/''',
+  '''(^|/)\.pi/''',
+  '''(^|/)\.wrangler/''',
+  '''(^|/)\.worktrees/''',
+  '''(^|/)\.superpowers/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.dev\.vars$''',
+]
+regexes = [
+  # Testosaurus public embed keys (pk_ prefix — public by design, like
+  # Stripe publishable keys; the landing demo ships one in widget.js).
+  '''pk_[a-f0-9]{40,}''',
+  # Cloudflare Turnstile documented test secret (always-passes sandbox).
+  '''1x0000000000000000000000000000000AA''',
+  # Test fixtures' fake AUTH_SECRET value (committed test code only).
+  '''test-secret-0123456789abcdefghijklmnop''',
+  # RFC 6238 published TOTP test seed (ASCII 12345678901234567890), used by
+  # the smoke operator step-up and its tests; public by design.
+  '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''',
+]

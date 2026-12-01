@@ -1,0 +1,35 @@
+<h1>Privacy &amp; consent</h1>
+<p>A useful report starts with a message. Screenshot and replay capture are optional, and declining them keeps the message-only path available.</p>
+<h2>What a message includes</h2>
+<p>Every submitted message includes browser context, even when the tester declines both captures: the page URL, title, user agent, viewport, language and up to 20 recent console warnings and errors from the page (the widget's own warnings are left out). Screenshot and replay attachments have their own consent choices. Opening the widget does not grant either permission.</p>
+<h2>Redaction</h2>
+<p>The widget cleans the browser context before it is sent or queued, and the server applies the same rules before anything is stored or passed to AI analysis and coding runs.</p>
+<ul>
+  <li><strong>URL parameters:</strong> the values of <code>token</code>, <code>access_token</code>, <code>id_token</code>, <code>refresh_token</code>, <code>code</code>, <code>state</code>, <code>key</code>, <code>api_key</code>, <code>secret</code>, <code>password</code>, <code>session</code>, <code>sid</code>, <code>auth</code>, <code>sig</code>, <code>signature</code>, <code>otp</code> and <code>email</code>, and of names ending in token, secret, signature, password, apikey, sessionid or email, become <code>redacted</code>. Names match regardless of case, underscores and dashes.</li>
+  <li><strong>URL fragments and credentials:</strong> the part after <code>#</code> is dropped unless it is a hash route without parameters, such as <code>#/settings</code>. A user name and password in the URL are removed.</li>
+  <li><strong>Secrets in text:</strong> in the URL, title and console text, JWTs, <code>Bearer</code> and <code>Basic</code> credentials, email addresses and long hex or random-looking token strings become <code>[redacted]</code>. URLs inside console messages follow the URL rules, and so does any name=value pair with a listed name, such as <code>/api/me?token=…</code> or a cookie's <code>session=…</code>, along with quoted JSON values such as <code>"password":"…"</code>. Parameters inside an encoded parameter value, such as a <code>redirect</code> address, are redacted too.</li>
+  <li><strong>Length:</strong> the URL and each console entry are shortened to 2000 characters, the title and user agent to 500.</li>
+  <li><strong>Hidden characters:</strong> invisible Unicode in messages, titles and console text (tag characters, zero-width characters, bidirectional controls and runs of variation selectors) is shown as a visible marker such as <code>[U+202E]</code>, so hidden instructions can't reach your team or AI tools unnoticed. Characters that languages and emoji need stay intact: emoji sequences, joiners between letters of scripts such as Persian, Hindi or Sinhala, and single direction marks next to right-to-left letters.</li>
+</ul>
+<p>Redaction is pattern based. It can hide a value you wanted, such as a <code>state</code> parameter, and it can't recognise every secret, so keep secrets out of console messages and page titles.</p>
+<h2>Choose a consent presentation</h2>
+<p>The project controls how the choices appear: a guided wizard, inline checkboxes or separate prompts. The wizard is the default. These are available on every plan in <a href="/docs/widget-customization#capture">Widget customization</a>.</p>
+<h2>Screenshot consent</h2>
+<p>When screenshot capture is allowed, the widget captures the visible part of the page when the report is sent. When permission is denied or still pending, no screenshot is attached. The choice is remembered in this browser, in <code>localStorage</code> under <code>testosaurus:screenshot-consent</code>, until the tester changes it in the widget.</p>
+<p>The feedback widget is left out of the screenshot. Values typed into inputs, textareas and selects, and text in editable regions (<code>contenteditable</code>), are replaced with bullets, including fields inside web components with an open shadow root. Other visible page text appears as shown, so mark personal data on the page:</p>
+<ul>
+  <li><code>data-testosaurus-mask</code> replaces an element's text with bullets.</li>
+  <li><code>data-testosaurus-block</code> leaves the element out entirely.</li>
+  <li>The <code>rr-mask</code> and <code>rr-block</code> classes work the same way.</li>
+</ul>
+<p>The same markers apply to <a href="/docs/replay#masking">session replay</a>. If a screenshot can't be captured or attached, the report is still sent without it, the browser console shows a warning, and the report records the reason.</p>
+<h2>Replay consent</h2>
+<p>Replay recording starts only after consent is granted. That choice is remembered in this browser under <code>testosaurus:replay-consent</code>. Form values and rich-text typing are masked in replay, and the widget is never recorded; read <a href="/docs/replay">Session replay</a> for masking, recording and buffer behavior.</p>
+<h2>Test sessions</h2>
+<p>Test-session tokens show a full-screen consent card when the page loads. It replaces the project's consent presentation, which applies to standard tokens only. Every report still includes the browser context described above. Accepting adds a screenshot and a replay of recent page activity (typed text is masked); declining keeps feedback available without them.</p>
+<p>The choice is remembered in this browser under <code>testosaurus:active-consent</code>. The widget keeps a <em>Screenshot and replay on · Change</em> control, so a tester can reopen the card at any time, and declining stops replay recording.</p>
+<h2>Revisit a choice</h2>
+<p>Consent is remembered in this browser, for the application where the widget runs, until the tester changes it in the widget: the capture summary below the message (<em>Screenshot on · Replay off</em>, with Change) reopens the choices, and on a test-session token the same control reopens the consent card. With the inline checkboxes style there is no summary: the checkboxes under the message are the choice. Changing a project's presentation style does not itself grant consent.</p>
+<p>If the browser blocks site storage, the widget still honors the choice for the current page and asks again on the next visit.</p>
+<h2>Access and export</h2>
+<p>Reports and media belong to the project. Authorized dashboard users and account access keys can retrieve them. Every plan includes JSON export of project data with a manifest of stored attachments. See <a href="/docs/dashboard#export">Export</a> and the <a href="/docs/privacy-policy">Privacy Policy</a>.</p>

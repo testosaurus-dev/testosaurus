@@ -1,0 +1,734 @@
+---
+import CheckoutPreview from './CheckoutPreview.astro';
+
+const evidenceTabs = [
+  { id: 'screenshot', icon: '▧', label: 'Screenshot' },
+  { id: 'replay', icon: '▷', label: 'Replay' },
+  { id: 'console', icon: '>_', label: 'Console' },
+  { id: 'summary', icon: '✳', label: 'AI summary' }
+];
+
+const reproductionSteps = ['Open the checkout page.', 'Click the Pay button.', 'Check whether a confirmation appears.'];
+---
+<section id="product" class="product-story" aria-labelledby="product-heading">
+  <div class="mk-container">
+    <div class="story-heading"><span class="mk-eyebrow">03 / GROUPED AND RANKED</span><h2 id="product-heading">A few words in. <br>An actionable report out.</h2><p>Reports about the same problem share one issue. Your chosen AI model turns the feedback and evidence into a summary, reproduction steps and a hypothesis to investigate.</p></div>
+    <div class="product-grid">
+      <div class="story-chapters">
+        <div class="chapter is-current" data-chapter="capture"><span class="chapter-number">01</span><div><h3>See what they saw.</h3><p>The message and its evidence, in one report.</p><button type="button" data-show-evidence="screenshot" class="chapter-link" hidden>See the evidence <span aria-hidden="true">↗</span></button></div></div>
+        <div class="chapter" data-chapter="understand"><span class="chapter-number">02</span><div><h3>Let AI find the signal.</h3><p>Analysis makes each issue easier to act on; ranking puts the most damaging first. Original feedback, captured facts and AI interpretation stay distinct.</p><button type="button" data-show-evidence="summary" class="chapter-link" hidden>Inspect the summary <span aria-hidden="true">↗</span></button></div></div>
+        <div class="chapter" data-chapter="act"><span class="chapter-number">03</span><div><h3>Put the report to work.</h3><p>Hand the issue to your coding agent over MCP, or create a GitHub or Linear issue with the context attached.</p><a href="#issue-handoff" class="chapter-link">Preview the handoff</a></div></div>
+        <div class="story-aside"><span aria-hidden="true">↳</span> From the user’s words <br>to your team’s next move.</div>
+      </div>
+      <div class="evidence-workspace" data-product-demo>
+        <div class="report-topline"><span><i aria-hidden="true"></i> Example report</span><span class="report-id">RPT–024</span></div>
+        <div class="report-heading"><div class="report-tags"><span>Bug</span><span>Checkout</span></div><h3>Checkout button does nothing</h3><blockquote>“I click Pay and nothing happens.”</blockquote><div class="report-context"><span>store.example/checkout</span><span>Chrome · 1440 × 900</span></div></div>
+        <div class="evidence-tabs" data-tabs="evidence">
+          <div class="report-tablist" role="tablist" aria-label="Report evidence">
+            {evidenceTabs.map((tab, index) => <button type="button" role="tab" id={`report-tab-${tab.id}`} aria-controls={`report-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? '0' : '-1'} data-tab={tab.id}><span aria-hidden="true">{tab.icon}</span>{tab.label}</button>)}
+          </div>
+          <div id="report-screenshot" class="evidence-panel" role="tabpanel" aria-labelledby="report-tab-screenshot" tabindex="0" data-panel="screenshot"><CheckoutPreview /><p class="evidence-note">The screen, alongside the words. Screenshot capture depends on consent.</p></div>
+          <div id="report-replay" class="evidence-panel" role="tabpanel" aria-labelledby="report-tab-replay" tabindex="0" data-panel="replay"><CheckoutPreview replay /><div class="replay-controls" data-replay-controls hidden><div class="replay-actions"><button type="button" class="small-action" data-replay-toggle>Play replay</button><output data-replay-time>0:00 / 0:08</output></div><input type="range" min="0" max="8" step="0.1" value="0" aria-label="Replay position" data-replay-seek><span data-replay-message>Checkout opened</span></div><p class="evidence-note">A simulated example of an opt-in replay. Inputs are masked by default.</p></div>
+          <div id="report-console" class="evidence-panel" role="tabpanel" aria-labelledby="report-tab-console" tabindex="0" data-panel="console"><div class="console-example"><div class="console-top"><span>Captured console</span><span>1 error</span></div><div class="console-line"><span aria-hidden="true">×</span><code>TypeError: Failed to fetch</code></div><dl class="context-table"><div><dt>Page</dt><dd>/checkout</dd></div><div><dt>Browser</dt><dd>Chrome</dd></div><div><dt>Viewport</dt><dd>1440 × 900</dd></div><div><dt>Language</dt><dd>en-GB</dd></div></dl><div class="console-prompt" aria-hidden="true">› <span></span></div></div><p class="evidence-note">Browser context keeps the report grounded in what happened.</p></div>
+          <div id="report-summary" class="evidence-panel" role="tabpanel" aria-labelledby="report-tab-summary" tabindex="0" data-panel="summary"><div class="summary-card"><span class="summary-label">✳ &nbsp; AI summary</span><h4>Checkout stalls after clicking Pay.</h4><p>The user reports that the Pay button produces no visible response.</p><div class="summary-steps"><span>Suggested reproduction steps</span><ol>{reproductionSteps.map((step) => <li>{step}</li>)}</ol></div><div class="hypothesis"><span>AI hypothesis</span><p>Check the failed checkout request.</p><small>An inference to investigate, based on the feedback and console error.</small></div></div><p class="evidence-note">AI interpretation stays separate from the original feedback and captured facts.</p></div>
+        </div>
+        <div class="handoff" id="issue-handoff"><div><span class="handoff-label">Your next move</span><p>Send the issue to your <a href="#agents">coding agent</a>, or to GitHub or Linear.</p></div><div class="handoff-actions" data-handoff-actions hidden><button type="button" data-issue-target="GitHub">Preview GitHub issue <span aria-hidden="true">↗</span></button><button type="button" data-issue-target="Linear">Preview Linear issue <span aria-hidden="true">↗</span></button></div><details id="issue-preview"><summary data-issue-title>What goes into the issue</summary><div class="issue-body"><span class="issue-demo-note">Illustrative issue · no issue is created</span><h4>Checkout button does nothing</h4><p>The user reports that clicking Pay produces no visible response.</p><strong class="issue-steps-label">Suggested reproduction steps</strong><ol>{reproductionSteps.map((step) => <li>{step}</li>)}</ol><a href="#product">View the example report</a></div></details><p class="handoff-status" role="status" aria-live="polite" data-issue-status></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initProductStory } from '../scripts/marketing-interactions';
+
+  initProductStory();
+</script>
+
+<style>
+  .product-story {
+    padding: 114px 0 120px;
+    background: var(--mk-paper);
+    color: var(--mk-ink);
+  }
+  .story-heading {
+    position: relative;
+    margin-bottom: 66px;
+  }
+  .story-heading h2 {
+    margin: 20px 0 0;
+    max-width: 850px;
+    font-size: clamp(42px, 5.1vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -0.065em;
+    font-weight: 620;
+  }
+  .story-heading > p {
+    max-width: 325px;
+    margin: 26px 0 0;
+    color: #68766b;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: 0.69fr 1.31fr;
+    gap: 90px;
+    align-items: start;
+  }
+  .story-chapters {
+    position: sticky;
+    top: 114px;
+    padding-top: 5px;
+  }
+  .chapter {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 18px;
+    padding: 0 0 28px;
+    margin-bottom: 29px;
+    border-bottom: 1px solid #dce1d5;
+  }
+  .chapter-number {
+    padding-top: 5px;
+    color: #576850;
+    font: 12px ui-monospace, monospace;
+  }
+  .chapter.is-current .chapter-number {
+    color: #24824c;
+  }
+  .chapter h3 {
+    margin: 0 0 11px;
+    font-size: 23px;
+    line-height: 1.2;
+    font-weight: 620;
+    letter-spacing: -0.035em;
+  }
+  .chapter p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #6a766b;
+  }
+  .chapter-link {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    border: 0;
+    padding: 0;
+    margin-top: 14px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    color: #22573a;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .chapter-link:hover {
+    color: #119346;
+  }
+  .chapter-link span {
+    transition: transform 0.16s ease;
+  }
+  .chapter-link:hover span {
+    transform: translate(2px, -2px);
+  }
+  .story-aside {
+    position: relative;
+    padding-left: 46px;
+    color: #576850;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .story-aside > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #6b9c72;
+    font-size: 25px;
+  }
+  .evidence-workspace {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #d7ddcf;
+    border-radius: 20px;
+    background: #fcfcf7;
+    box-shadow: 0 24px 70px -38px #32493645, 0 3px 5px #334c3004;
+  }
+  .report-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 26px;
+    border-bottom: 1px solid #e3e7dc;
+    font-size: 12px;
+    color: #576850;
+  }
+  .report-topline > span:first-child {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .report-topline i {
+    height: 6px;
+    width: 6px;
+    border-radius: 50%;
+    background: #58a16c;
+  }
+  .report-id {
+    font: 12px ui-monospace, monospace;
+    letter-spacing: 0.04em;
+  }
+  .report-heading {
+    padding: 25px 26px 23px;
+  }
+  .report-tags {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 13px;
+  }
+  .report-tags span {
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #edf0e7;
+    font-size: 12px;
+    color: #687362;
+  }
+  .report-tags span:first-child {
+    color: #a46643;
+    background: #f7ebdf;
+  }
+  .report-heading h3 {
+    margin: 0 0 12px;
+    font-size: clamp(20px, 2.1vw, 29px);
+    font-weight: 620;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+  .report-heading blockquote {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #627060;
+  }
+  .report-context {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 21px;
+    color: #576850;
+    font: 12px ui-monospace, monospace;
+  }
+  .report-tablist {
+    display: flex;
+    gap: 5px;
+    padding: 0 20px;
+    border-bottom: 1px solid #e2e6da;
+  }
+  .report-tablist button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 10px;
+    border: 0;
+    background: transparent;
+    color: #576850;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .report-tablist button[aria-selected=true] {
+    color: #235836;
+  }
+  .report-tablist button[aria-selected=true]::after {
+    position: absolute;
+    bottom: -1px;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    content: "";
+    background: #42a363;
+  }
+  .report-tablist button > span {
+    font-size: 14px;
+  }
+  .evidence-panel {
+    min-height: 437px;
+    padding: 20px 22px 0;
+  }
+  .evidence-panel[hidden],
+  [hidden] {
+    display: none !important;
+  }
+  .evidence-note {
+    margin: 14px 1px 18px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #576850;
+  }
+  .replay-controls {
+    padding: 12px 0 0;
+  }
+  .replay-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+    gap: 12px;
+  }
+  .small-action {
+    border: 1px solid #d8e0d1;
+    border-radius: 5px;
+    background: #eef3e6;
+    padding: 7px 10px;
+    color: #285c3a;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .replay-actions output,
+  [data-replay-message] {
+    color: #6c7b62;
+    font: 12px ui-monospace, monospace;
+  }
+  .replay-controls input {
+    display: block;
+    width: 100%;
+    margin: 0 0 6px;
+    accent-color: #2a9556;
+  }
+  .console-example {
+    min-height: 337px;
+    overflow: hidden;
+    border: 1px solid #233d2e;
+    border-radius: 10px;
+    background: #102319;
+    color: #cfddcc;
+  }
+  .console-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid #2c3e2e;
+    color: #8ca28b;
+    font: 12px ui-monospace, monospace;
+  }
+  .console-top span + span {
+    color: #eeab95;
+  }
+  .console-line {
+    display: flex;
+    align-items: baseline;
+    gap: 11px;
+    padding: 17px 16px;
+    background: #56302435;
+    color: #f4a38e;
+  }
+  .console-line > span {
+    font-size: 16px;
+  }
+  .console-line code {
+    font: 12px ui-monospace, monospace;
+    overflow-wrap: anywhere;
+  }
+  .context-table {
+    margin: 15px 17px;
+    font: 12px ui-monospace, monospace;
+  }
+  .context-table div {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #2a3c2b;
+  }
+  .context-table dt {
+    color: #6f8b70;
+  }
+  .context-table dd {
+    margin: 0;
+  }
+  .console-prompt {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 17px;
+    color: #7ca17b;
+  }
+  .console-prompt span {
+    height: 10px;
+    width: 5px;
+    background: #668562;
+  }
+  .summary-card {
+    padding: 20px;
+    border: 1px solid #dce4d2;
+    border-radius: 11px;
+    background: #f4f7ed;
+  }
+  .summary-label {
+    color: #4b8357;
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .summary-card h4 {
+    margin: 14px 0 8px;
+    font-size: 19px;
+    letter-spacing: -0.03em;
+    font-weight: 620;
+  }
+  .summary-card > p {
+    color: #576850;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+  }
+  .summary-steps {
+    margin-top: 20px;
+    color: #5d6d53;
+    font-size: 12px;
+  }
+  .summary-steps > span {
+    font-weight: 600;
+  }
+  .summary-steps ol {
+    margin: 10px 0 0;
+    padding-left: 19px;
+    line-height: 2;
+  }
+  .hypothesis {
+    margin-top: 18px;
+    border-top: 1px solid #dce5d3;
+    padding-top: 17px;
+  }
+  .hypothesis > span {
+    display: inline-block;
+    border: 1px solid #d4dfc8;
+    padding: 4px 6px;
+    border-radius: 4px;
+    color: #64864f;
+    font: 12px ui-monospace, monospace;
+  }
+  .hypothesis p {
+    margin: 9px 0 6px;
+    font-size: 13px;
+  }
+  .hypothesis small {
+    display: block;
+    color: #576850;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .handoff {
+    padding: 21px 26px 12px;
+    background: #f3f5ed;
+    border-top: 1px solid #e0e5d6;
+  }
+  .handoff-label {
+    font-size: 12px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: #576850;
+  }
+  .handoff p {
+    margin: 8px 0 14px;
+    color: #57704d;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .handoff p a {
+    color: #285c3a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .handoff-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .handoff-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border: 1px solid #cdd8c1;
+    border-radius: 6px;
+    background: #fbfcf7;
+    color: #335b2c;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s;
+  }
+  .handoff-actions button:hover {
+    background: #e4edda;
+  }
+  .handoff details {
+    margin-top: 15px;
+  }
+  .handoff details summary {
+    cursor: pointer;
+    color: #5f7656;
+    font-size: 12px;
+  }
+  .handoff details p {
+    font-size: 12px;
+  }
+  .issue-demo-note {
+    font-size: 12px;
+    color: #576850;
+  }
+  .issue-body {
+    margin-top: 16px;
+    padding: 17px;
+    border: 1px solid #d6dfcc;
+    border-radius: 7px;
+    background: #fcfdf6;
+  }
+  .issue-body h4 {
+    font-size: 17px;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 15px 0 10px;
+  }
+  .issue-steps-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #56724a;
+  }
+  .issue-body ol {
+    margin: 9px 0 14px;
+    padding-left: 19px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #617255;
+  }
+  .issue-body a {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 44px;
+    color: #326d38;
+    font-size: 12px;
+    text-decoration: none;
+  }
+  .handoff p.handoff-status {
+    min-height: 14px;
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #3b7950;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #219a50;
+    outline-offset: 4px;
+  }
+  @media (min-width: 1100px) {
+    .story-heading > p {
+      position: absolute;
+      right: 0;
+      bottom: 3px;
+    }
+  }
+  @media (max-width: 1100px) {
+    .product-grid {
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 40px;
+    }
+    .story-heading {
+      margin-bottom: 48px;
+    }
+  }
+  @media (max-width: 800px) {
+    .product-story {
+      padding: 80px 0;
+    }
+    .product-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .story-chapters {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .chapter {
+      display: block;
+      padding-bottom: 20px;
+      margin: 0;
+    }
+    .chapter-number {
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .chapter h3 {
+      font-size: 19px;
+    }
+    .chapter p,
+    .chapter-link {
+      font-size: 12px;
+    }
+    .story-aside {
+      display: none;
+    }
+    .evidence-panel {
+      min-height: 447px;
+    }
+  }
+  @media (max-width: 520px) {
+    .product-story {
+      padding: 68px 0;
+    }
+    .story-heading h2 {
+      font-size: 41px;
+    }
+    .story-heading > p {
+      font-size: 15px;
+      margin-top: 20px;
+    }
+    .story-heading {
+      margin-bottom: 30px;
+    }
+    .story-chapters {
+      grid-template-columns: 1fr;
+      gap: 17px;
+    }
+    .chapter {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 11px;
+      padding-bottom: 17px;
+    }
+    .chapter h3 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .chapter p {
+      font-size: 13px;
+    }
+    .chapter-link {
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .chapter-number {
+      padding-top: 4px;
+    }
+    .report-heading {
+      padding: 20px 17px;
+    }
+    .report-topline {
+      padding: 14px 17px;
+    }
+    .report-heading blockquote {
+      font-size: 14px;
+    }
+    .report-context {
+      font-size: 12px;
+    }
+    .report-tablist {
+      padding: 0 8px;
+      gap: 0;
+      justify-content: space-between;
+    }
+    .report-tablist button {
+      font-size: 12px;
+      padding: 10px 5px;
+      gap: 4px;
+    }
+    .report-tablist button > span {
+      font-size: 12px;
+    }
+    .evidence-panel {
+      padding: 14px 12px 0;
+      min-height: 401px;
+    }
+    .evidence-note {
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .handoff {
+      padding: 18px 17px 12px;
+    }
+    .handoff-actions {
+      gap: 7px;
+    }
+    .handoff-actions button {
+      font-size: 12px;
+      padding: 12px 10px;
+      gap: 7px;
+    }
+    .summary-card {
+      padding: 16px;
+    }
+    .desktop-break {
+      display: none;
+    }
+  }
+  .chapter-link,
+  .small-action,
+  .handoff-actions button {
+    min-height: 44px;
+  }
+  .summary-card > p,
+  .summary-steps,
+  .hypothesis p,
+  .handoff p,
+  .handoff details p {
+    font-size: 14px;
+  }
+  .console-line code {
+    font-size: 14px;
+  }
+  .evidence-note,
+  .hypothesis small,
+  .summary-label,
+  .handoff-label,
+  .issue-demo-note {
+    color: #526448;
+  }
+  .report-context {
+    line-height: 1.5;
+  }
+  .replay-controls input {
+    min-height: 28px;
+  }
+  .console-top,
+  .context-table dt {
+    color: #a8bda1;
+  }
+  @media (max-width: 520px) {
+    .report-tablist button > span {
+      display: none;
+    }
+    .report-tablist button {
+      padding-inline: 5px;
+    }
+    .chapter-link {
+      min-height: 36px;
+    }
+    .evidence-panel {
+      min-height: 455px;
+    }
+    .handoff-actions button {
+      flex: 1;
+      padding-inline: 9px;
+      font-size: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+</style>

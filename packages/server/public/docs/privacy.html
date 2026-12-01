@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Privacy &amp; consent — Testosaurus</title>
+  <meta name="description" content="Screenshot and replay consent, masking, and where data lives." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/privacy" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Privacy &amp; consent — Testosaurus" />
+  <meta property="og:description" content="Screenshot and replay consent, masking, and where data lives." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/privacy" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Privacy &amp; consent — Testosaurus" />
+  <meta name="twitter:description" content="Screenshot and replay consent, masking, and where data lives." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Privacy & consent","item":"https://testosaurus.dev/docs/privacy"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy" class="active" aria-current="page">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>The Widget</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#what-a-message-includes" data-target="what-a-message-includes">What a message includes</a>
+<a class="toc-level-2" href="#redaction" data-target="redaction">Redaction</a>
+<a class="toc-level-2" href="#choose-a-consent-presentation" data-target="choose-a-consent-presentation">Choose a consent presentation</a>
+<a class="toc-level-2" href="#screenshot-consent" data-target="screenshot-consent">Screenshot consent</a>
+<a class="toc-level-2" href="#replay-consent" data-target="replay-consent">Replay consent</a>
+<a class="toc-level-2" href="#test-sessions" data-target="test-sessions">Test sessions</a>
+<a class="toc-level-2" href="#revisit-a-choice" data-target="revisit-a-choice">Revisit a choice</a>
+<a class="toc-level-2" href="#access-and-export" data-target="access-and-export">Access and export</a></nav></details>
+      <article><h1>Privacy &amp; consent</h1>
+<p>A useful report starts with a message. Screenshot and replay capture are optional, and declining them keeps the message-only path available.</p>
+<h2 id="what-a-message-includes">What a message includes<a class="heading-link" href="#what-a-message-includes" aria-label="Link to What a message includes"><span aria-hidden="true">#</span></a></h2>
+<p>Every submitted message includes browser context, even when the tester declines both captures: the page URL, title, user agent, viewport, language and up to 20 recent console warnings and errors from the page (the widget's own warnings are left out). Screenshot and replay attachments have their own consent choices. Opening the widget does not grant either permission.</p>
+<h2 id="redaction">Redaction<a class="heading-link" href="#redaction" aria-label="Link to Redaction"><span aria-hidden="true">#</span></a></h2>
+<p>The widget cleans the browser context before it is sent or queued, and the server applies the same rules before anything is stored or passed to AI analysis and coding runs.</p>
+<ul>
+  <li><strong>URL parameters:</strong> the values of <code>token</code>, <code>access_token</code>, <code>id_token</code>, <code>refresh_token</code>, <code>code</code>, <code>state</code>, <code>key</code>, <code>api_key</code>, <code>secret</code>, <code>password</code>, <code>session</code>, <code>sid</code>, <code>auth</code>, <code>sig</code>, <code>signature</code>, <code>otp</code> and <code>email</code>, and of names ending in token, secret, signature, password, apikey, sessionid or email, become <code>redacted</code>. Names match regardless of case, underscores and dashes.</li>
+  <li><strong>URL fragments and credentials:</strong> the part after <code>#</code> is dropped unless it is a hash route without parameters, such as <code>#/settings</code>. A user name and password in the URL are removed.</li>
+  <li><strong>Secrets in text:</strong> in the URL, title and console text, JWTs, <code>Bearer</code> and <code>Basic</code> credentials, email addresses and long hex or random-looking token strings become <code>[redacted]</code>. URLs inside console messages follow the URL rules, and so does any name=value pair with a listed name, such as <code>/api/me?token=…</code> or a cookie's <code>session=…</code>, along with quoted JSON values such as <code>"password":"…"</code>. Parameters inside an encoded parameter value, such as a <code>redirect</code> address, are redacted too.</li>
+  <li><strong>Length:</strong> the URL and each console entry are shortened to 2000 characters, the title and user agent to 500.</li>
+  <li><strong>Hidden characters:</strong> invisible Unicode in messages, titles and console text (tag characters, zero-width characters, bidirectional controls and runs of variation selectors) is shown as a visible marker such as <code>[U+202E]</code>, so hidden instructions can't reach your team or AI tools unnoticed. Characters that languages and emoji need stay intact: emoji sequences, joiners between letters of scripts such as Persian, Hindi or Sinhala, and single direction marks next to right-to-left letters.</li>
+</ul>
+<p>Redaction is pattern based. It can hide a value you wanted, such as a <code>state</code> parameter, and it can't recognise every secret, so keep secrets out of console messages and page titles.</p>
+<h2 id="choose-a-consent-presentation">Choose a consent presentation<a class="heading-link" href="#choose-a-consent-presentation" aria-label="Link to Choose a consent presentation"><span aria-hidden="true">#</span></a></h2>
+<p>The project controls how the choices appear: a guided wizard, inline checkboxes or separate prompts. The wizard is the default. These are available on every plan in <a href="/docs/widget-customization#capture">Widget customization</a>.</p>
+<h2 id="screenshot-consent">Screenshot consent<a class="heading-link" href="#screenshot-consent" aria-label="Link to Screenshot consent"><span aria-hidden="true">#</span></a></h2>
+<p>When screenshot capture is allowed, the widget captures the visible part of the page when the report is sent. When permission is denied or still pending, no screenshot is attached. The choice is remembered in this browser, in <code>localStorage</code> under <code>testosaurus:screenshot-consent</code>, until the tester changes it in the widget.</p>
+<p>The feedback widget is left out of the screenshot. Values typed into inputs, textareas and selects, and text in editable regions (<code>contenteditable</code>), are replaced with bullets, including fields inside web components with an open shadow root. Other visible page text appears as shown, so mark personal data on the page:</p>
+<ul>
+  <li><code>data-testosaurus-mask</code> replaces an element's text with bullets.</li>
+  <li><code>data-testosaurus-block</code> leaves the element out entirely.</li>
+  <li>The <code>rr-mask</code> and <code>rr-block</code> classes work the same way.</li>
+</ul>
+<p>The same markers apply to <a href="/docs/replay#masking">session replay</a>. If a screenshot can't be captured or attached, the report is still sent without it, the browser console shows a warning, and the report records the reason.</p>
+<h2 id="replay-consent">Replay consent<a class="heading-link" href="#replay-consent" aria-label="Link to Replay consent"><span aria-hidden="true">#</span></a></h2>
+<p>Replay recording starts only after consent is granted. That choice is remembered in this browser under <code>testosaurus:replay-consent</code>. Form values and rich-text typing are masked in replay, and the widget is never recorded; read <a href="/docs/replay">Session replay</a> for masking, recording and buffer behavior.</p>
+<h2 id="test-sessions">Test sessions<a class="heading-link" href="#test-sessions" aria-label="Link to Test sessions"><span aria-hidden="true">#</span></a></h2>
+<p>Test-session tokens show a full-screen consent card when the page loads. It replaces the project's consent presentation, which applies to standard tokens only. Every report still includes the browser context described above. Accepting adds a screenshot and a replay of recent page activity (typed text is masked); declining keeps feedback available without them.</p>
+<p>The choice is remembered in this browser under <code>testosaurus:active-consent</code>. The widget keeps a <em>Screenshot and replay on · Change</em> control, so a tester can reopen the card at any time, and declining stops replay recording.</p>
+<h2 id="revisit-a-choice">Revisit a choice<a class="heading-link" href="#revisit-a-choice" aria-label="Link to Revisit a choice"><span aria-hidden="true">#</span></a></h2>
+<p>Consent is remembered in this browser, for the application where the widget runs, until the tester changes it in the widget: the capture summary below the message (<em>Screenshot on · Replay off</em>, with Change) reopens the choices, and on a test-session token the same control reopens the consent card. With the inline checkboxes style there is no summary: the checkboxes under the message are the choice. Changing a project's presentation style does not itself grant consent.</p>
+<p>If the browser blocks site storage, the widget still honors the choice for the current page and asks again on the next visit.</p>
+<h2 id="access-and-export">Access and export<a class="heading-link" href="#access-and-export" aria-label="Link to Access and export"><span aria-hidden="true">#</span></a></h2>
+<p>Reports and media belong to the project. Authorized dashboard users and account access keys can retrieve them. Every plan includes JSON export of project data with a manifest of stored attachments. See <a href="/docs/dashboard#export">Export</a> and the <a href="/docs/privacy-policy">Privacy Policy</a>.</p>
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/widget-customization"><span>Previous</span><strong>Widget customization <span aria-hidden="true">←</span></strong></a><a href="/docs/replay"><span>Next</span><strong>Session replay <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#what-a-message-includes" data-target="what-a-message-includes">What a message includes</a>
+<a class="toc-level-2" href="#redaction" data-target="redaction">Redaction</a>
+<a class="toc-level-2" href="#choose-a-consent-presentation" data-target="choose-a-consent-presentation">Choose a consent presentation</a>
+<a class="toc-level-2" href="#screenshot-consent" data-target="screenshot-consent">Screenshot consent</a>
+<a class="toc-level-2" href="#replay-consent" data-target="replay-consent">Replay consent</a>
+<a class="toc-level-2" href="#test-sessions" data-target="test-sessions">Test sessions</a>
+<a class="toc-level-2" href="#revisit-a-choice" data-target="revisit-a-choice">Revisit a choice</a>
+<a class="toc-level-2" href="#access-and-export" data-target="access-and-export">Access and export</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

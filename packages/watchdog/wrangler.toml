@@ -1,0 +1,26 @@
+name = "testosaurus-watchdog"
+main = "src/index.ts"
+compatibility_date = "2026-07-15"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "WATCHDOG"
+id = "ce17357ab7884a73be545135e524a1cc"
+
+[[services]]
+binding = "MAIN"
+service = "testosaurus"
+
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+OPERATOR_EMAIL = "ops@testosaurus.dev"
+CHECK_TARGETS = "binding:https://testosaurus.dev/health, https://testosaurus.dev/health, https://testosaurus.dev/health/cron, https://testosaurus.dev/testosaurus.version.json, https://testosaurus.dev/dashboard/"
+APP_BASE_URL = "https://testosaurus.dev"
+
+[observability]
+enabled = true

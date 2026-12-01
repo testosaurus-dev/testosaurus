@@ -1,0 +1,23 @@
+# Testosaurus
+
+> Testers report. Your agent fixes. A feedback widget for web apps in alpha and beta: testers report, Testosaurus groups and ranks the reports, and your coding agent fixes them over MCP. Optional managed coding runs open draft PRs in your GitHub Actions (beta, Node.js 22).
+
+- [Connect your coding agent (instructions for agents)](https://testosaurus.dev/docs/connect.md): the human signs up or signs in, checks the code and clicks Allow in the browser; the agent sets up the project and the widget and connects itself with a Triage key.
+- [Documentation](https://testosaurus.dev/docs/): Everything you need to collect tester reports and let your coding agent fix them.
+- [Quickstart](https://testosaurus.dev/docs/quickstart): Create a project, connect your app and collect your first report.
+- [Connect your coding agent](https://testosaurus.dev/docs/agents): Connect Claude Code or Codex over MCP, run the fix prompt, choose a key scope and see the safety model and a report-to-fix walkthrough.
+- [Widget customization](https://testosaurus.dev/docs/widget-customization): Choose Testo, Bubble or a Feedback pill; tailor appearance, wording and consent.
+- [Coding agents & MCP](https://testosaurus.dev/docs/mcp): MCP reference: every tool, its safety marks, and how to keep keys out of config files.
+- [Live demo](https://testosaurus.dev/docs/live-demo): See the widget in action and send a real report.
+- [Reports & distillation](https://testosaurus.dev/docs/reports): From raw text to severity, category, summary, reproduction steps and a suggested cause.
+- [Privacy & consent](https://testosaurus.dev/docs/privacy): Screenshot and replay consent, masking, and where data lives.
+- [Session replay](https://testosaurus.dev/docs/replay): Opt-in recording, masking, and the rolling buffer.
+- [Offline queue](https://testosaurus.dev/docs/offline-queue): What happens when a report can't be delivered.
+- [API reference](https://testosaurus.dev/docs/api): init options and the submit, screenshot, and replay endpoints.
+- [Webhooks & alerts](https://testosaurus.dev/docs/webhooks): Signed deliveries, payload shape, and high-severity email alerts.
+- [Dashboard & data](https://testosaurus.dev/docs/dashboard): Views, tokens and domains, limits, spending policies, and JSON export.
+- [Troubleshooting](https://testosaurus.dev/docs/troubleshooting): Common issues and how to fix them.
+- [Pricing & limits](https://testosaurus.dev/docs/pricing): Free and Pro allowances, custom plans, metered submissions, prepaid overage, and what's always included.
+- [Changelog](https://testosaurus.dev/docs/changelog): Release notes for the SDK and dashboard.
+- [Terms of Service](https://testosaurus.dev/docs/terms): The agreement for using Testosaurus: accounts, acceptable use, billing, and liability.
+- [Privacy Policy](https://testosaurus.dev/docs/privacy-policy): What we collect, why, where it lives, and your rights — for account holders and end-users.

@@ -1,0 +1,141 @@
+<h1>API reference</h1>
+<img class="testo" src="/assets/testo/testo-typing-240.png" alt="Testo typing" width="120" height="120">
+<p>Most projects never touch anything below <code>init()</code>. The rest is for the ones that script their own submissions or wire the widget into a test pipeline.</p>
+
+<h2>init(options)</h2>
+<p>Call once after the script tag. Idempotent: repeated calls are no-ops while a widget is mounted, and two copies of the bundle on one page still give one widget.</p>
+<div class="code-block">
+  <div class="code-header"><span>ts</span><button class="copy-btn">Copy</button></div>
+  <pre><code>Testosaurus.init({
+  endpoint?: string,             // optional — defaults to 'https://testosaurus.dev'
+  apiKey: string,                // required — public app token; identifies the project
+  position?: 'bottom-right' | 'bottom-left',  // default: the project's widget setting
+  showWelcome?: boolean          // false never shows the first-visit welcome bubble
+});</code></pre>
+</div>
+<p>If <code>apiKey</code> is missing or empty, init logs <code>[testosaurus] init requires an apiKey; widget not mounted</code> and does not mount the widget. The queue stub accepts calls made before the bundle loads, so load order doesn't matter. Other console messages and their fixes are in <a href="/docs/troubleshooting">Troubleshooting</a>.</p>
+
+<h2>open()</h2>
+<p><code>Testosaurus.open()</code> opens the mounted widget from your own control; call it after initialization completes. It returns <code>true</code> when a mounted widget receives the request, or <code>false</code> when none is mounted.</p>
+<p>It enters the same flow as the launcher, and does not grant capture consent, change the selected project or submit a report. See <a href="/docs/widget-customization#open-from-your-own-button">the custom-button example</a>.</p>
+
+<h2>Report shape</h2>
+<p>A submitted report carries:</p>
+<ul>
+  <li><strong>message</strong> — the tester's text.</li>
+  <li><strong>context</strong> — <code>url</code>, <code>title</code>, <code>userAgent</code>, <code>viewport</code>, <code>language</code> and <code>console</code> (up to 20 recent warnings and errors), cleaned of secrets before it is sent, plus <code>screenshotRef</code> and <code>replayRef</code> when an attachment was uploaded. <code>screenshotStatus</code> records <code>ok</code>, <code>capture_failed</code>, <code>too_large</code> or <code>upload_failed</code> for the screenshot.</li>
+  <li><strong>screenshot</strong> — optional, only with screenshot consent, uploaded first and referenced by <code>screenshotRef</code>.</li>
+  <li><strong>replay</strong> — optional, only with replay consent, referenced by <code>replayRef</code>.</li>
+  <li><strong>distilled fields</strong> — <code>title</code>, <code>category</code>, <code>severity</code>, <code>summary</code>, <code>steps</code> (reproduction steps), <code>suggested_cause</code> (the suggested cause: a hypothesis, present only when known) and <code>provider</code> (the model that answered), added asynchronously. See <a href="/docs/reports">Reports &amp; distillation</a>.</li>
+</ul>
+
+<h2>Endpoints</h2>
+<h3>POST /api/submit</h3>
+<p>Stores a report and enqueues distillation. Header <code>x-api-key</code> must be a valid app token for the project, and the page's host must be one of the project's allowed addresses; otherwise the call is rejected with <code>403</code> and <code>code: "domain_mismatch"</code>. Every rejection carries an <code>error</code> message and a machine-readable <code>code</code>.</p>
+<p>A new report answers <code>201</code> with <code>{ id, ok: true }</code>. Send a unique <code>clientSubmissionId</code> (a UUID) with each report to make resends safe: a report whose <code>clientSubmissionId</code> is already stored answers <code>200</code> with the id of the first copy, and nothing is stored, counted, queued or announced a second time.</p>
+<p>Reports are rate limited. One visitor (an app token plus a client address; IPv6 addresses count per /64) may send 5 reports a minute, and one token accepts 10 reports a minute and 500 per UTC day. Past a limit the call answers <code>429</code> with <code>code: "rate_limited"</code> or <code>"daily_limit"</code>; wait and send again. A used-up monthly allowance answers <code>429</code> with <code>code: "balance_exhausted"</code>, which does not clear until the allowance resets or credit is added.</p>
+<p>Instead of a <code>turnstileToken</code>, <code>/api/submit</code> accepts a <code>grant</code> from <code>/api/report-grant</code>, together with the same <code>clientSubmissionId</code> the grant was issued for. A grant creates at most one report: sending it again with the same <code>clientSubmissionId</code> answers with the first report's id.</p>
+<h3>POST /api/report-grant</h3>
+<p>Verifies one Turnstile challenge and returns what a report with attachments needs, so the visitor solves one challenge per report. Same <code>x-api-key</code> and allowed-address rules as <code>/api/submit</code>. The body is JSON of at most 4096 bytes: <code>turnstileToken</code>, <code>clientSubmissionId</code> (a UUID) and <code>attachments</code>, an array of up to two of <code>"screenshot"</code> and <code>"replay"</code>.</p>
+<p>It answers <code>201</code> with <code>{ grant, tickets }</code>: one ticket for each requested kind, or no tickets when the project does not accept attachments. The grant and its tickets expire 15 minutes after they are issued. A missing or refused challenge answers <code>403</code> with <code>code: "verification_required"</code> or <code>"verification_failed"</code>; the challenge must have been solved for this project.</p>
+<h3>PUT /api/screenshot</h3>
+<p>Uploads a screenshot to storage and returns <code>{ key }</code>. Pass the screenshot ticket from <code>/api/report-grant</code> as the <code>ticket</code> query parameter. The body must be a PNG image of at most 2 MB; any other format, such as JPEG or WebP, is refused with <code>400</code>. Attach the key on the submit call with the same <code>clientSubmissionId</code>; a key only attaches to the report it was ticketed for.</p>
+<h3>PUT /api/replay</h3>
+<p>Uploads session-replay JSON (at most 10 MB) and returns <code>{ key }</code>. Pass the replay ticket as the <code>ticket</code> query parameter. The body must be a JSON array starting with <code>[</code>; anything else is refused with <code>400</code>. Same attach-on-submit rule.</p>
+<p>A ticket stores one object. An upload without a valid ticket for that kind and project answers <code>403</code> with <code>code: "ticket_invalid"</code>; a ticket that was already used answers <code>409</code> with <code>code: "ticket_used"</code>.</p>
+<p>Both upload endpoints answer <code>429</code> with <code>code: "rate_limited"</code> when a visitor or the token uploads too fast, and when a visitor has too many uploads that no report has claimed yet (30 objects or 30 MB an hour; a project on Turnstile test keys allows 300 objects or 300 MB in all). Attach uploads to a report promptly. An upload that exceeds the workspace's storage quota answers <code>413</code>.</p>
+
+<h2>Status codes</h2>
+<ul>
+  <li><strong>2xx</strong> — stored. The widget shows its success state.</li>
+  <li><strong>4xx</strong> — rejected (bad token, disallowed origin, an unusable report). The widget logs the status, the code and a hint to the console and does not queue the report; the tester's text stays in the panel so it can be sent again.</li>
+  <li><strong>5xx / timeout / offline</strong> — the report is queued locally and retried when the connection returns and on the next page load. See <a href="/docs/offline-queue">Offline queue</a>.</li>
+</ul>
+<p>An attachment that cannot be captured, is too large or fails to upload is left out and the report is still delivered; the report records the screenshot's reason in <code>screenshotStatus</code> and the dashboard shows it.</p>
+
+<h2>Dashboard API</h2>
+<p>Endpoints the widget never calls. All of them need your signed-in dashboard session, not an app token.</p>
+
+<h3>GET /api/projects/:id/export</h3>
+<p>A portable copy of one project in a single JSON download: its settings, every submission with its raw text, context and distilled fields, and a manifest of the stored media. It is not a backup: it leaves out the screenshot and replay files themselves (the manifest lists where to fetch each one while it is still stored), shared-issue groupings and their history, coding-run history, tokens and the webhook secret. Owner only; the response carries <code>content-disposition: attachment</code>, so a plain browser link triggers the download.</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "version": 1,
+  "exportedAt": "2026-09-12T09:30:00.000Z",
+  "project": {
+    "id": "…",
+    "name": "Web app",
+    "createdAt": "…",
+    "domains": ["app.example.com"],
+    "archived": false,
+    "notifications": { "notifyNew": true, "notifyHighSeverity": true, "notifyFailedDistill": true },
+    "settings": {
+      "aiSettings": null,
+      "distillEnabled": true,
+      "showBranding": true,
+      "widgetTheme": null,
+      "webhookUrl": null,
+      "turnstile": { "sitekey": "…", "source": "auto", "mode": "invisible" },
+      "githubRepo": null,
+      "fixMerges": { "detect": true, "markShipped": false },
+      "githubLabels": [],
+      "linearTeamId": null
+    }
+  },
+  "submissions": [
+    {
+      "id": "…",
+      "clientKey": "…",
+      "raw": "Checkout button does nothing on Safari",
+      "context": { "url": "https://app.example.com/checkout", "title": "Checkout", "userAgent": "Mozilla/5.0 (Macintosh) … Safari/605.1.15", "viewport": { "width": 1280, "height": 800 }, "language": "en", "console": [] },
+      "distillation": { "title": "…", "category": "bug", "severity": "high" },
+      "distillState": "done",
+      "distillError": null,
+      "status": "new",
+      "raisedRef": null,
+      "createdAt": "…"
+    }
+  ],
+  "media": [
+    {
+      "key": "…",
+      "kind": "screenshot",
+      "size": 84213,
+      "contentType": "image/png",
+      "createdAt": "…",
+      "submissionId": "…",
+      "fetchPath": "/api/screenshot/…",
+      "available": true
+    }
+  ]
+}</code></pre>
+</div>
+<p>Each <code>media</code> entry is a stored screenshot (<code>image/png</code>) or replay (<code>application/json</code>). Fetch the bytes through <code>fetchPath</code> with your dashboard session; it is <code>null</code> for uploads with no submission attached. <code>available</code> is <code>false</code> once the blob has been purged, and <code>size</code> and <code>contentType</code> come from the stored object when it still exists.</p>
+
+<h3>PATCH /api/usage/settings/:resource</h3>
+<p>Sets the overage policy and alert threshold for one metered resource: <code>submissions</code>, <code>storage</code>, <code>ai</code>, or <code>seats</code>. Workspace owner only; unknown resources get a 422. Both body fields are optional:</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{ "overageAllowed": true, "alertThresholdPct": 90 }</code></pre>
+</div>
+<p><code>alertThresholdPct</code> is an integer from 10 to 100: the share of the included allowance where usage alert emails fire. <code>overageAllowed</code> lets usage continue past the included limit at the published rate, drawn from your prepaid balance; it takes effect only on a plan that supports overage (Pro or Enterprise), and otherwise usage stops at the included limit. The response is the updated usage row for the resource, the same shape the billing &amp; usage page renders. Each row also carries <code>overageBlocked</code>, true while overage is on but your credit does not cover this month's extra usage plus one more unit.</p>
+
+<h3>GET /api/models</h3>
+<p>The model catalog behind the model picker on <strong>settings → ai analysis</strong>: the chat models Testosaurus offers through the Vercel AI Gateway, each with its input and output price per token in micro-euros and its vision and structured-output flags, plus the server default model — the one used when a project leaves its Default role unset.</p>
+
+<h3>PATCH /api/projects/:id</h3>
+<p>Updates project settings. AI model control rides on the <code>aiSettings</code> object: an optional <code>default</code> model (<code>null</code> falls back to the server default), an optional <code>vision</code> model, custom <code>roles</code> — each a <code>slug</code>, a <code>label</code>, and a <code>model</code> — and <code>categories</code>, mapping the four distilled categories (bug, confusing, idea, other) to role slugs. Every model id is validated against the model catalog; an unknown id is rejected with a 400.</p>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button class="copy-btn">Copy</button></div>
+  <pre><code>{
+  "aiSettings": {
+    "default": "openai/gpt-4o-mini",
+    "vision": null,
+    "roles": [
+      { "slug": "bug-investigator", "label": "Bug investigator", "model": "anthropic/claude-sonnet-4" }
+    ],
+    "categories": { "bug": "bug-investigator" }
+  }
+}</code></pre>
+</div>

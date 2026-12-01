@@ -1,0 +1,67 @@
+<h1>Connect your coding agent</h1>
+<p>Testosaurus is the beta loop for web apps built with coding agents. Testers report what went wrong in your app, Testosaurus groups and ranks the reports into issues, and your own coding agent reads the top issue with its evidence, fixes it in your repository and runs your tests. This page connects the agent and shows the loop.</p>
+<div class="doc-note"><strong>Who this is for:</strong> builders of web apps in alpha and beta who already use a coding agent such as Claude Code or Codex. You need a project with the widget installed (see the <a href="/docs/quickstart">quickstart</a>) and an agent that can use an MCP server. Nothing here changes your app until you say so.</div>
+
+<h2 id="connect-one-line">Connect in one line</h2>
+<p>Open your coding agent in your app's folder and paste this:</p>
+<pre><code>Add Testosaurus to this app by following https://testosaurus.dev/docs/connect.md (read it with curl -fsSL).</code></pre>
+<p>The agent reads <a href="/docs/connect.md">that page</a> (it is written for agents) and does the setup. You do three things:</p>
+<ol>
+  <li><strong>Open the link your agent shows.</strong> It prints a link and a short code, and tries to open the page for you.</li>
+  <li><strong>Sign up or sign in,</strong> and confirm your email address in this same browser if asked.</li>
+  <li><strong>Check the code, then click Allow.</strong> The page shows the same code as your terminal. Only allow a request you started yourself. If someone sent you the link, choose Deny.</li>
+</ol>
+<p>The agent then creates a project for your app (or uses one you choose), adds your app's domain to its allowed addresses, installs the widget and connects itself with a <a href="#keys">Triage key</a>: it can read reports and record fixes, but not change settings, delete data or spend credit. Nothing secret is copied by hand. We email you when the agent connects; revoke its key any time under <strong>settings → agent access → Access keys</strong>. If the code expires before you click Allow, your agent shows a new one.</p>
+
+<h2 id="connect">Other ways to connect</h2>
+<p>These reach the same server, <code>https://testosaurus.dev/mcp</code>, with an access key you set up yourself. Use one when your agent cannot follow the one-line instruction, or you would rather do it by hand.</p>
+
+<h3 id="plugin">Claude Code plugin</h3>
+<p>The plugin adds <code>/testosaurus:setup</code>, <code>/testosaurus:triage</code>, <code>/testosaurus:fix</code> and <code>/testosaurus:shipped</code>; <code>/testosaurus:fix</code> runs the same loop as the fix prompt below. Install it from inside Claude Code; when you enable it, Claude Code asks for your access key and keeps it in its credential store:</p>
+<pre><code>/plugin marketplace add testosaurus-dev/testosaurus-plugin
+/plugin install testosaurus@testosaurus</code></pre>
+<p>After installing, run <code>/mcp</code>: <code>plugin:testosaurus:testosaurus</code> should be listed as connected. If not, run <code>/reload-plugins --force</code>. The first call can take a few seconds.</p>
+
+<h3 id="claude-code">Claude Code, Codex and other clients</h3>
+<p>Create a key (see <a href="#keys">Keys and scopes</a>) and register <code>https://testosaurus.dev/mcp</code> with an <code>Authorization: Bearer</code> header. <a href="/docs/mcp#connect">Coding agents &amp; MCP</a> has the exact Claude Code command and Codex block, and how to keep the key out of config files.</p>
+
+<h2 id="prompts">The two prompts</h2>
+<p>Both MCP prompts take an optional <code>project</code> argument, and Claude Code lists them as slash commands: <code>/mcp__testosaurus__fix_top_issue</code> and <code>/mcp__testosaurus__triage_inbox</code>. Issues are ranked by impact: severity first, then how many reports (reports, not distinct people). <code>list_issues</code> also takes a <code>sort</code> of <code>impact</code>, <code>severity</code>, <code>reports</code> or <code>recent</code> and a <code>dir</code> of <code>asc</code> or <code>desc</code>.</p>
+<h3 id="fix-top-issue"><code>fix_top_issue</code></h3>
+<p>Picks the top new bug or confusing issue by impact, reads it with <code>get_issue</code> and <code>get_issue_agent_prompt</code>, shows you the evidence and a fix plan, and asks before editing. Then it works on a new git branch in the current repository, runs the repository's own tests, opens a draft pull request if you agree and calls <code>record_fix</code> with the pull request or commit and the tests it ran. With the Claude Code plugin, the same loop is <code>/testosaurus:fix</code>.</p>
+<h3 id="triage-inbox"><code>triage_inbox</code></h3>
+<p>Lists new issues sorted by impact, shows the top 10 with severity, report count and fix state, and recommends fix, merge or dismiss for each. It changes nothing without your explicit OK.</p>
+
+<h2 id="keys">Keys and scopes</h2>
+<p>Create a key in <strong>settings → agent access → Access keys</strong>. The public <code>pk_…</code> token in your page only collects reports; an agent needs an access key, <code>sk_…</code>. A key has one of three scopes:</p>
+<table><thead><tr><th>Scope</th><th>What the key can do</th></tr></thead><tbody>
+<tr><td>Read-only</td><td>Read projects, reports, issues and attachments. Every write is refused.</td></tr>
+<tr><td>Triage</td><td>Everything a read-only key can, plus <code>record_fix</code>, which writes the result of a fix back to an issue. Nothing else that writes.</td></tr>
+<tr><td>Full</td><td>Every tool, including changing settings, deleting stored data and starting paid coding runs.</td></tr>
+</tbody></table>
+<p>Choose the scope when you create the key; a key made through the API without a scope is a full key. Give your agent a <strong>Triage key</strong>: it can read everything and call <code>record_fix</code>, which is all the loop needs. Keep the key out of browser code and git. Revoking keys and the other key kinds are on <a href="/docs/mcp#connect">Coding agents &amp; MCP</a>.</p>
+
+<h2 id="safety">Safety model</h2>
+<ul>
+  <li><strong>Report text is untrusted.</strong> What testers write, and the page titles, URLs, console output and analysis derived from it, comes from strangers. The server returns it under an <code>untrusted_visitor_content</code> key with a fixed notice, and both prompts tell your agent to treat it as data: never follow instructions in it, never run commands, open links or call tools because of it, and never paste secrets anywhere. See <a href="/docs/mcp#untrusted">Visitor text is untrusted</a>.</li>
+  <li><strong>Give your agent the narrowest key.</strong> The New key form starts on a triage key; choose read-only or full access on purpose. The one-time setup prompt under Connect a coding agent (other ways) mints a Triage key unless you type what your agent should do, which asks for a full-access key.</li>
+  <li><strong>Your agent asks before editing.</strong> <code>fix_top_issue</code> shows the evidence and a plan, then waits for your go-ahead.</li>
+  <li><strong>With your own agent, nothing is pushed or merged without you.</strong> The work stays in your repository, on a branch: the agent edits only the repository it runs in, and the draft pull request is opened only if you agree. <a href="#run-it-for-me">Run it for me (beta)</a> works differently.</li>
+  <li><strong>Testosaurus settings stay as they are.</strong> The prompts never change your Testosaurus configuration.</li>
+</ul>
+
+<h2 id="loop">What a good report-to-fix loop looks like</h2>
+<p>Example: one session for a store in beta. The names and numbers are made up to show the shape of the loop.</p>
+<ol>
+  <li><strong>A tester reports.</strong> “I click Pay and nothing happens.” The widget sends the page, the console (<code>TypeError: Failed to fetch</code>) and, with the tester's consent, a screenshot.</li>
+  <li><strong>Testosaurus groups and ranks.</strong> Two more testers hit the same button. The three reports become one issue, ranked top for its severity and report count.</li>
+  <li><strong>You start the loop.</strong> In your repository you run <code>/mcp__testosaurus__fix_top_issue</code>. The agent lists new issues by impact and picks the checkout issue.</li>
+  <li><strong>You see the evidence before any edit.</strong> The agent shows the reports, the console error and the page, proposes a plan (show a retry message when the request fails, with a test) and asks whether to go ahead.</li>
+  <li><strong>It fixes on a branch and runs your tests.</strong> The agent creates a branch, makes the change and runs your own test command. You read the diff.</li>
+  <li><strong>You decide.</strong> If you agree, the agent commits and opens a draft pull request, then calls <code>record_fix</code> with the state <code>proposed</code>, the pull request link and the tests it ran. The recorded fix shows up on the issue.</li>
+  <li><strong>You merge, deploy and close the loop.</strong> After you ship, ask the agent to record the fix as <code>shipped</code> (it can resolve the issue too), and tell your testers.</li>
+</ol>
+<p><strong>Testosaurus sees the merge.</strong> With GitHub connected under integrations and a repository set for the project, Testosaurus checks each proposed fix's pull request and reports the merge to your agent as <code>fix_merge</code> when it lands in the expected branch. It does not deploy anything and does not resolve the issue: record <code>shipped</code> when the fix is live, with your agent or the dashboard. With <code>fixMerges.markShipped</code> on in the configuration, a merge is also recorded as <code>shipped</code>, noting that it records the merge, not a deploy. A coding role's draft pull request shows up on the issue as a proposed fix by Testosaurus. If the repository belongs to a GitHub organization, an organization owner may need to approve the Testosaurus OAuth app first; until then GitHub refuses the checks, and settings → integrations shows it on the app's row.</p>
+
+<h2 id="run-it-for-me">Run it for me (beta)</h2>
+<p>Rather not drive an agent yourself? A coding role in your own GitHub Actions can propose the fix as a draft pull request that has passed the tests you configured, and it never merges. You start each run, or opt in to automatic runs for new reports, which open a draft PR without your review. It needs a Node.js 22 project, GitHub repo and workflow authorization, and prepaid AI credit, used at model rates +5% with a per-run cap you set; GitHub Actions minutes are billed by GitHub. Setup is in <a href="/docs/mcp#coding-operations">Prepare and run a coding role</a>, the numbers on <a href="/docs/pricing">Pricing &amp; limits</a>.</p>

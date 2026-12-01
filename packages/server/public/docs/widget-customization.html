@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Widget customization — Testosaurus</title>
+  <meta name="description" content="Choose Testo, Bubble or a Feedback pill; tailor appearance, wording and consent." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/widget-customization" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Widget customization — Testosaurus" />
+  <meta property="og:description" content="Choose Testo, Bubble or a Feedback pill; tailor appearance, wording and consent." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/widget-customization" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Widget customization — Testosaurus" />
+  <meta name="twitter:description" content="Choose Testo, Bubble or a Feedback pill; tailor appearance, wording and consent." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Widget customization","item":"https://testosaurus.dev/docs/widget-customization"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization" class="active" aria-current="page">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>The Widget</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#launcher" data-target="launcher">Choose your launcher</a>
+<a class="toc-level-3" href="#welcome" data-target="welcome">Welcome bubble</a>
+<a class="toc-level-2" href="#appearance" data-target="appearance">Appearance</a>
+<a class="toc-level-2" href="#content" data-target="content">Content</a>
+<a class="toc-level-2" href="#capture" data-target="capture">Capture choices</a>
+<a class="toc-level-2" href="#preview-before-saving" data-target="preview-before-saving">Preview before saving</a>
+<a class="toc-level-2" href="#open-from-your-own-button" data-target="open-from-your-own-button">Open from your own button</a>
+<a class="toc-level-2" href="#what-is-included" data-target="what-is-included">What is included</a></nav></details>
+      <article><h1>Widget customization</h1>
+<p>Make feedback feel at home in your app. Choose a launcher, match your surface and decide how your users encounter capture choices.</p>
+<div class="doc-note">Open your project's <strong>settings → widget</strong>. The preview uses the same widget rendering as the SDK, so you can inspect changes before saving.</div>
+<h2 id="launcher">Choose your launcher<a class="heading-link" href="#launcher" aria-label="Link to Choose your launcher"><span aria-hidden="true">#</span></a></h2>
+<div class="launcher-grid"><div class="launcher-card"><span><img src="/assets/testo/testo-idle.png" alt="Testo" width="65" height="65" /></span><strong>Testo</strong><p>The familiar dinosaur, with its signature peek.</p></div><div class="launcher-card"><span class="launcher-bubble" aria-hidden="true">▤</span><strong>Bubble</strong><p>A compact feedback icon that stays out of the way.</p></div><div class="launcher-card"><span class="launcher-pill" aria-hidden="true"><i>▤ Feedback</i></span><strong>Feedback pill</strong><p>An icon and visible label for a clearer invitation.</p></div></div>
+<p>All three styles are available on Free, and Testo is the default: its body peeks above the stationary hands on hover and keyboard focus, respecting reduced-motion preferences. Choose the bottom-left or bottom-right position.</p>
+<p>Only the visible part of Testo takes taps, the launcher sits above the bottom safe area, and it is smaller on phones, so it does not cover your tab bar or calls to action.</p>
+<h3 id="welcome">Welcome bubble<a class="heading-link" href="#welcome" aria-label="Link to Welcome bubble"><span aria-hidden="true">#</span></a></h3>
+<p>The first time a visitor sees the widget on a standard token, a welcome bubble appears after about two seconds and hides itself after five more. <strong>I'd love to help</strong> opens the feedback panel. <strong>Not now</strong> shrinks the launcher to a small peek tab for the rest of that browser tab session; clicking or focusing the tab brings the full launcher back, and clicking it opens the panel. The bubble keeps appearing on new page loads until the visitor answers it or clicks the launcher.</p>
+<p>To skip the bubble entirely, pass <code>showWelcome: false</code> to <code>Testosaurus.init</code>. Test-session tokens never show it.</p>
+<h2 id="appearance">Appearance<a class="heading-link" href="#appearance" aria-label="Link to Appearance"><span aria-hidden="true">#</span></a></h2>
+<p>Every plan gets a light or dark panel surface. Pro and Enterprise add a custom accent color, used across controls and selected states, and removing the Testosaurus branding; check surface and accent together in the preview.</p>
+<h2 id="content">Content<a class="heading-link" href="#content" aria-label="Link to Content"><span aria-hidden="true">#</span></a></h2>
+<p>On Pro and Enterprise, edit the panel title, welcome message, message placeholder, send-button label and feedback tags. Use labels that help your users describe what happened. Free projects use the default wording and tags.</p>
+<h2 id="capture">Capture choices<a class="heading-link" href="#capture" aria-label="Link to Capture choices"><span aria-hidden="true">#</span></a></h2>
+<p>Every plan can choose among three consent presentations. They change how the choices appear; opening the widget never grants permission to capture a screenshot or replay. They apply to standard tokens only: test-session tokens show a full-screen consent card on page load instead.</p>
+<ul><li><strong>Wizard</strong> — a guided choice before composing the first report, including a message-only path.</li><li><strong>Inline checkboxes</strong> — screenshot and replay choices beside the message.</li><li><strong>Separate prompts</strong> — individual capture choices alongside the feedback flow.</li></ul>
+<p>Each answer is remembered in the visitor's browser until they change it in the widget, which shows the current choice with a Change control. Browser context and the user's message stay distinct from optional attachments, and replay inputs are masked by default. See <a href="/docs/privacy">Privacy &amp; consent</a> for the capture rules and test sessions.</p>
+<h2 id="preview-before-saving">Preview before saving<a class="heading-link" href="#preview-before-saving" aria-label="Link to Preview before saving"><span aria-hidden="true">#</span></a></h2>
+<p>Switch between desktop and mobile sizes, then inspect Welcome, Consent, Compose and Success. The isolated preview does not capture your screen, record a replay, send feedback or change your consent choices.</p>
+<p>Changes stay in a draft until saved. On Free, paid controls can be previewed and are clearly marked, but previewing a paid value does not publish it: save the settings your plan supports, upgrade for paid customization, or discard the draft.</p>
+<h2 id="open-from-your-own-button">Open from your own button<a class="heading-link" href="#open-from-your-own-button" aria-label="Link to Open from your own button"><span aria-hidden="true">#</span></a></h2>
+<p>After the SDK has initialized, call <code>Testosaurus.open()</code> to open the normal widget flow from a button inside your application:</p>
+<pre><code>&lt;button type="button" data-feedback&gt;Send feedback&lt;/button&gt;
+&lt;script&gt;
+  document.querySelector('[data-feedback]').addEventListener('click', () =&gt; Testosaurus.open());
+&lt;/script&gt;</code></pre>
+<p>It returns <code>true</code> when the mounted widget receives the request and <code>false</code> when no widget is mounted. Consent still applies. See the <a href="/docs/api#open">API reference</a>.</p>
+<h2 id="what-is-included">What is included<a class="heading-link" href="#what-is-included" aria-label="Link to What is included"><span aria-hidden="true">#</span></a></h2>
+<table><thead><tr><th>Setting</th><th>Free</th><th>Pro / Enterprise</th></tr></thead><tbody><tr><td>Testo, Bubble or Feedback pill</td><td>Included</td><td>Included</td></tr><tr><td>Position, light/dark surface, consent style</td><td>Included</td><td>Included</td></tr><tr><td>Custom accent, wording and tags</td><td>Preview only</td><td>Included</td></tr><tr><td>Remove branding</td><td>Not included</td><td>Included</td></tr></tbody></table>
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/live-demo"><span>Previous</span><strong>Live demo <span aria-hidden="true">←</span></strong></a><a href="/docs/privacy"><span>Next</span><strong>Privacy &amp; consent <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#launcher" data-target="launcher">Choose your launcher</a>
+<a class="toc-level-3" href="#welcome" data-target="welcome">Welcome bubble</a>
+<a class="toc-level-2" href="#appearance" data-target="appearance">Appearance</a>
+<a class="toc-level-2" href="#content" data-target="content">Content</a>
+<a class="toc-level-2" href="#capture" data-target="capture">Capture choices</a>
+<a class="toc-level-2" href="#preview-before-saving" data-target="preview-before-saving">Preview before saving</a>
+<a class="toc-level-2" href="#open-from-your-own-button" data-target="open-from-your-own-button">Open from your own button</a>
+<a class="toc-level-2" href="#what-is-included" data-target="what-is-included">What is included</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

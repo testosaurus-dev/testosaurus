@@ -1,0 +1,69 @@
+{
+  "id": "evt_syn_pro_invoice_paid_gbp",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1792700201,
+  "type": "invoice.paid",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "in_syn_pro_gbp",
+      "object": "invoice",
+      "livemode": false,
+      "customer": "cus_syn_pro_gb",
+      "status": "paid",
+      "currency": "eur",
+      "total": 2900,
+      "amount_paid": 2900,
+      "amount_remaining": 0,
+      "collection_method": "charge_automatically",
+      "billing_reason": "subscription_create",
+      "customer_address": {
+        "country": "GB"
+      },
+      "parent": {
+        "type": "subscription_details",
+        "subscription_details": {
+          "subscription": "sub_syn_pro_gb",
+          "metadata": {
+            "userId": "user_syn_owner"
+          }
+        }
+      },
+      "status_transitions": {
+        "paid_at": 1792700200
+      },
+      "lines": {
+        "object": "list",
+        "has_more": false,
+        "data": [
+          {
+            "id": "il_in_syn_pro_gbp",
+            "amount": 2900,
+            "quantity": 1,
+            "currency": "eur",
+            "pricing": {
+              "type": "price_details",
+              "price_details": {
+                "price": "price_1Ug4spAohu96XBgtFQaJaLQE",
+                "product": "prod_VhTqktbGZwS954"
+              }
+            },
+            "parent": {
+              "type": "subscription_item_details",
+              "subscription_item_details": {
+                "subscription": "sub_syn_pro_gb",
+                "subscription_item": "si_in_syn_pro_gbp",
+                "proration": false
+              }
+            }
+          }
+        ]
+      },
+      "presentment_details": {
+        "presentment_amount": 2530,
+        "presentment_currency": "gbp"
+      }
+    }
+  }
+}

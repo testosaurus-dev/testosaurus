@@ -1,0 +1,173 @@
+Testosaurus
+Copyright 2026 Goose Data S.R.L.
+
+This file explains which licence covers which part of this repository. It
+also lists the brand artwork that no open source licence covers and the
+third-party material that ships with the software.
+
+
+1. Licences
+-----------
+
+Everything in this repository is licensed under the GNU Affero General
+Public License, version 3 only (SPDX: AGPL-3.0-only), with the exceptions
+below. The full text is in LICENSE at the repository root.
+
+This includes the server (packages/server), which also serves the dashboard
+and the documentation site, the marketing site (packages/marketing), the
+watchdog (packages/watchdog), the scripts and the documentation.
+
+Exceptions:
+
+  packages/sdk       MIT License, see packages/sdk/LICENSE
+  packages/shared    MIT License, see packages/shared/LICENSE
+                     (the SDK bundles this package)
+
+  The brand artwork listed in section 2, which is not licensed under the
+  AGPL or the MIT License.
+
+  The third-party material listed in section 3, which keeps its own
+  licence.
+
+The MIT exception for packages/sdk covers its code. The mascot images
+inlined in its source files (section 2) remain brand artwork.
+
+
+2. Brand artwork
+----------------
+
+The Testosaurus name, the Testosaurus logo and icon, and the Testo mascot
+artwork in all its poses are trademarks and artwork of Goose Data S.R.L.
+They are not licensed under the AGPL or the MIT License, even where they sit
+next to code that is. TRADEMARKS.md explains how you may use the name.
+
+The brand artwork is in these paths:
+
+  Mascot source artwork (the PNG image files):
+    res/testo/
+    res/render/
+  Cloud illustrations:
+    res/clay/
+  Logo and icon source:
+    res/icon/
+    res/testosaurus-icon-rm-bg-t.png
+  Mascot images served by the server and the dashboard:
+    packages/server/public/assets/testo/
+    packages/server/public/_astro/testo_peeking_body.*.webp
+    packages/server/public/_astro/testo_peeking_hands.*.webp
+  Favicons and app icons:
+    packages/server/public/assets/favicon-128.png
+    packages/marketing/public/assets/favicon-128.png
+  Marketing artwork:
+    packages/server/public/assets/marketing/
+    packages/server/public/assets/og.png
+    packages/marketing/public/assets/og.png
+    res/landscape/
+    packages/server/public/assets/landscape/
+    packages/marketing/public/assets/landscape/
+  Mascot images inlined into the SDK as data URIs:
+    packages/sdk/src/launcher-art.ts (the values of BODY_ART and HANDS_ART)
+    packages/sdk/src/result-art.ts (the values of RESULT_SUCCESS_ART and
+      RESULT_ERROR_ART)
+    and the same images in the built SDK bundles, including
+      packages/server/public/testosaurus.js and
+      packages/server/public/testosaurus.latest.js,
+    and in the built dashboard chunks under
+      packages/server/public/dashboard/chunks/ that include them (the
+      widget preview)
+  The mascot head icon (res/testo/icon/), wherever it is inlined.
+
+Limited permission. So that the software stays usable, Goose Data S.R.L.
+grants you a free, worldwide, non-exclusive permission to use, copy and
+distribute the brand artwork only as part of the software, unmodified, and
+only for the software's own operation. This covers running the software for
+your own organisation and redistributing the official, unmodified SDK. It
+also covers screenshots or recordings of the running software used to
+describe, review or teach it. It also covers copies and forks of this
+repository, with their history, that you make to work on changes you intend
+to contribute back to the project.
+
+This permission does not cover:
+
+  - a modified version of the software that you distribute to others;
+  - a hosted service based on the software that you offer to others;
+  - any use of the artwork outside the software.
+
+In those cases you must remove the brand artwork and replace it with your
+own. TRADEMARKS.md has the details.
+
+
+3. Third-party material
+-----------------------
+
+Fonts, licensed under the SIL Open Font License, Version 1.1:
+
+  Inter, Copyright (c) 2016 The Inter Project Authors
+  (https://github.com/rsms/inter)
+    packages/server/public/assets/fonts/InterVariable.woff2
+    packages/server/public/assets/fonts/InterVariable-Italic.woff2
+    The licence text is in
+    packages/server/public/assets/fonts/Inter-OFL.txt
+
+  JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono)
+    packages/server/public/assets/fonts/JetBrainsMono-Variable.woff2
+    The licence text is in
+    packages/server/public/assets/fonts/JetBrainsMono-OFL.txt
+
+Libraries bundled into files this repository ships:
+
+  rrweb and the packages it bundles (rrweb-snapshot, rrdom, @rrweb/types,
+  @rrweb/utils)
+    MIT License, Copyright (c) 2018 Contributors
+    (https://github.com/rrweb-io/rrweb/graphs/contributors) and SmartX Inc.
+    In the SDK replay bundle (packages/server/public/testosaurus-replay.js)
+    and in the dashboard replay view (packages/server/public/dashboard/).
+    rrweb contains helper code from tslib, Copyright (c) Microsoft
+    Corporation, under the 0BSD licence. That notice is kept in the bundles.
+
+  rrweb-player
+    MIT License, Copyright (c) 2018 Contributors
+    (https://github.com/rrweb-io/rrweb/graphs/contributors) and SmartX Inc.
+    It includes the Svelte runtime, MIT License, Copyright (c) 2016-present
+    Svelte contributors.
+    In the dashboard replay view (packages/server/public/dashboard/).
+
+  html2canvas-pro
+    MIT License, Copyright (c) 2024-present yorickshan and html2canvas-pro
+    contributors. It is based on html2canvas, MIT License, Copyright (c)
+    2012 Niklas von Hertzen.
+    In the SDK screenshot bundle
+    (packages/server/public/testosaurus-screenshot.js).
+
+  zod
+    MIT License, Copyright (c) 2025 Colin McDonnell
+    (node_modules/zod/LICENSE).
+    In the SDK bundles (packages/server/public/testosaurus.js,
+    packages/server/public/testosaurus.latest.js and the npm SDK package)
+    and in the dashboard
+    (packages/server/public/dashboard/chunks/console-settings-widget-*.js).
+
+The MIT License that covers these libraries reads:
+
+  Permission is hereby granted, free of charge, to any person obtaining a
+  copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to permit
+  persons to whom the Software is furnished to do so, subject to the
+  following conditions:
+
+  The above copyright notice and this permission notice shall be included
+  in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+  OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+  NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+  DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+  USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Dependencies installed from npm carry their own licences. You can read them
+in each package under node_modules after you install.

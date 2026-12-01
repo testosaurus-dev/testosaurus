@@ -1,0 +1,52 @@
+{
+  "id": "evt_syn_sub_updated",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1795292100,
+  "type": "customer.subscription.updated",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "sub_syn_pro",
+      "object": "subscription",
+      "livemode": false,
+      "status": "past_due",
+      "customer": "cus_syn_pro",
+      "cancel_at_period_end": false,
+      "currency": "eur",
+      "metadata": {
+        "userId": "user_syn_owner",
+        "kind": "subscription",
+        "plan": "pro"
+      },
+      "items": {
+        "object": "list",
+        "has_more": false,
+        "data": [
+          {
+            "id": "si_syn_pro",
+            "object": "subscription_item",
+            "quantity": 1,
+            "current_period_start": 1795292000,
+            "current_period_end": 1797884000,
+            "price": {
+              "id": "price_syn_pro_eur",
+              "object": "price",
+              "product": "prod_syn_pro",
+              "currency": "eur",
+              "unit_amount": 2900,
+              "recurring": {
+                "interval": "month",
+                "interval_count": 1
+              },
+              "livemode": false
+            }
+          }
+        ]
+      }
+    },
+    "previous_attributes": {
+      "status": "active"
+    }
+  }
+}

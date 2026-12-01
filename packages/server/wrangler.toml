@@ -1,0 +1,263 @@
+name = "testosaurus"
+main = "src/index.ts"
+compatibility_date = "2026-07-15"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "testosaurus.dev"
+custom_domain = true
+
+[triggers]
+crons = ["0 3 * * *", "*/5 * * * *"]
+
+[build]
+command = "npm run build"
+watch_dir = ["docs-src", "../marketing/src"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "testosaurus"
+database_id = "2ff8d367-fbfd-461e-82bd-fffcdb009572"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "SCREENSHOTS"
+bucket_name = "testosaurus-screenshots"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "MINT_LIMITER"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[ratelimits]]
+name = "BOOTSTRAP_LIMITER"
+namespace_id = "1003"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[ratelimits]]
+name = "API_V1_LIMITER"
+namespace_id = "1004"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "MCP_LIMITER"
+namespace_id = "1005"
+
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+[[ratelimits]]
+name = "BILLING_LIMITER"
+namespace_id = "1006"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[ratelimits]]
+name = "UPLOAD_LIMITER"
+namespace_id = "1007"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "SUBMIT_LIMITER"
+namespace_id = "1008"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[queues.producers]]
+binding = "DISTILL_QUEUE"
+queue = "testosaurus-distill"
+
+[[queues.consumers]]
+queue = "testosaurus-distill"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "testosaurus-distill-dlq"
+
+[[queues.consumers]]
+queue = "testosaurus-distill-dlq"
+max_retries = 0
+
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+ALLOWED_ORIGINS = "https://testosaurus.dev, http://localhost:5173, http://localhost:8787"
+TOKEN_DAILY_SUBMIT_LIMIT = "500"
+PLAN_SUBMISSION_LIMIT_FREE = ""
+PLAN_SUBMISSION_LIMIT_PRO = ""
+PLAN_SUBMISSION_LIMIT_ENTERPRISE = ""
+OVERAGE_MICROS_PER_SUBMISSION = ""
+OVERAGE_MICROS_PER_GB = ""
+DISTILL_JSON_SCHEMA = "off"
+APP_BASE_URL = "https://testosaurus.dev"
+OPERATOR_EMAIL = "ops@testosaurus.dev"
+OPERATOR_USER_IDS = "5180be4f-63d6-4f69-95f0-b4c6afdc73a0"
+DASHBOARD_FEEDBACK_PROJECT_ID = "770803f2-5e98-4cae-9180-fd94d1db7ca5"
+TURNSTILE_ACCOUNT_ID = "623e33b2f4cb4f4cfb0d6ade7d3ca8ed"
+BILLING_MODE = "live"
+CONNECT_FLOW = "on"
+BILLING_LIVE_AVAILABLE_AT = "2026-12-01T07:49:00.000Z"
+STRIPE_PRODUCT_PRO = "prod_VGPAvTRfwq0Sr5"
+STRIPE_PRICE_PRO = "price_1Ug4aHAohu96XBgtNwsBXZ31"
+STRIPE_COMMUNITY_COUPON_ID = "VX4n8e9B"
+
+[observability]
+enabled = true
+
+  [observability.logs]
+  invocation_logs = true
+  head_sampling_rate = 1
+
+# Local smoke-test environment only (wrangler dev --env smoke, used by playwright.config.ts).
+# Keeps the free submission allowance small so metering and overage paths run in a few requests.
+[env.smoke]
+routes = []
+
+[env.smoke.triggers]
+crons = []
+
+[env.smoke.vars]
+ALLOWED_ORIGINS = "https://testosaurus.dev, http://localhost:5173, http://localhost:8787"
+SPAM_BURST_LIMIT = "10"
+SPAM_BURST_WINDOW = "60"
+TOKEN_DAILY_SUBMIT_LIMIT = "500"
+FREE_PROJECT_LIMIT = "10"
+PLAN_SUBMISSION_LIMIT_FREE = "3"
+PLAN_SUBMISSION_LIMIT_PRO = ""
+PLAN_SUBMISSION_LIMIT_ENTERPRISE = ""
+OVERAGE_MICROS_PER_SUBMISSION = ""
+OVERAGE_MICROS_PER_GB = ""
+DISTILL_JSON_SCHEMA = "off"
+APP_BASE_URL = "http://127.0.0.1:8787"
+OPERATOR_EMAIL = "ops@testosaurus.dev"
+OPERATOR_USER_IDS = "smoke-operator"
+OPERATOR_TOTP_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+TURNSTILE_ACCOUNT_ID = "623e33b2f4cb4f4cfb0d6ade7d3ca8ed"
+BILLING_MODE = "sandbox"
+CONNECT_FLOW = "on"
+STRIPE_PRICE_PRO = "price_1UBIp4ADPyO06OxCjlhSI5mb"
+STRIPE_SECRET_KEY = "sk_test_123"
+
+[[env.smoke.d1_databases]]
+binding = "DB"
+database_name = "testosaurus-smoke"
+database_id = "smoke-local"
+migrations_dir = "migrations"
+
+[[env.smoke.r2_buckets]]
+binding = "SCREENSHOTS"
+bucket_name = "testosaurus-smoke-local"
+
+[[env.smoke.ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [env.smoke.ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[env.smoke.ratelimits]]
+name = "MINT_LIMITER"
+namespace_id = "1002"
+
+  [env.smoke.ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[env.smoke.ratelimits]]
+name = "BOOTSTRAP_LIMITER"
+namespace_id = "1003"
+
+  [env.smoke.ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[env.smoke.ratelimits]]
+name = "API_V1_LIMITER"
+namespace_id = "1004"
+
+  [env.smoke.ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[env.smoke.ratelimits]]
+name = "MCP_LIMITER"
+namespace_id = "1005"
+
+  [env.smoke.ratelimits.simple]
+  limit = 120
+  period = 60
+
+[[env.smoke.ratelimits]]
+name = "BILLING_LIMITER"
+namespace_id = "1006"
+
+  [env.smoke.ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[env.smoke.ratelimits]]
+name = "UPLOAD_LIMITER"
+namespace_id = "1007"
+
+  [env.smoke.ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[env.smoke.ratelimits]]
+name = "SUBMIT_LIMITER"
+namespace_id = "1008"
+
+  [env.smoke.ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[env.smoke.queues.producers]]
+binding = "DISTILL_QUEUE"
+queue = "testosaurus-distill-smoke"
+
+[[env.smoke.queues.consumers]]
+queue = "testosaurus-distill-smoke"
+max_batch_size = 10
+max_retries = 3
+retry_delay = 60
+dead_letter_queue = "testosaurus-distill-smoke-dlq"
+
+[[env.smoke.queues.consumers]]
+queue = "testosaurus-distill-smoke-dlq"
+max_retries = 0
+
+[[env.smoke.send_email]]
+name = "EMAIL"

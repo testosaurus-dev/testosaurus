@@ -1,0 +1,32 @@
+<h1>Session replay</h1>
+<img class="testo" src="/assets/testo/testo-loading.png" alt="Testo waiting" width="120" height="120">
+<p>Session replay records recent page activity, so a report can show what led to the bug alongside the description. It is strictly opt-in: recording starts when replay consent is granted, and withdrawing consent stops it and clears the unsubmitted replay buffer. See <a href="/docs/privacy">Privacy &amp; consent</a>.</p>
+
+<h2>What gets recorded</h2>
+<ul>
+  <li><strong>DOM changes</strong> — element insertions, moves, and visibility so the playback reconstructs the page.</li>
+  <li><strong>Interactions</strong> — clicks, input focus, scroll position, and route changes.</li>
+</ul>
+<p>The feedback widget itself is never recorded, so the tester's message and the widget's own interface stay out of the playback.</p>
+
+<h2>Masking</h2>
+<p>Input, textarea and select values and text typed in rich-text editors (any <code>contenteditable</code> region) are masked: you see that a field was filled, not what was typed. A masked select shows its first option, not the visitor's choice. Hidden inputs (<code>&lt;input type="hidden"&gt;</code>), which often carry CSRF tokens or account ids, are left out. Other visible page text is recorded; add <code>data-testosaurus-mask</code> to mask an element's text or <code>data-testosaurus-block</code> to leave it out.</p>
+<ul>
+  <li><strong><code>data-testosaurus-mask</code></strong> — the element and everything inside it keep their layout, but their text is replaced. Use it for names, email addresses, account numbers and other personal data shown on the page. Attribute values such as <code>title</code>, <code>alt</code> and <code>aria-label</code> are still recorded, so block elements whose attributes hold personal data.</li>
+  <li><strong><code>data-testosaurus-block</code></strong> — the element is replaced by an empty placeholder of the same size. Use it for whole regions that must never leave the browser, such as a payment form or an embedded document.</li>
+  <li>The recorder's own <code>rr-mask</code> and <code>rr-block</code> classes work the same way.</li>
+</ul>
+<pre><code>&lt;span data-testosaurus-mask&gt;jane.doe@example.com&lt;/span&gt;
+&lt;section data-testosaurus-block&gt;…card details…&lt;/section&gt;</code></pre>
+<p>The same attributes apply to screenshots, so one set of markers covers both captures. The page address stored with each snapshot follows the same <a href="/docs/privacy#redaction">URL redaction</a> as the report context, so tokens in the query or fragment don't reach the replay.</p>
+
+<h2>How the buffer works</h2>
+<ul>
+  <li><strong>Full snapshots:</strong> the recorder takes a fresh full page snapshot every 60 seconds and after every 3000 recorded events. The buffer keeps the previous and the current snapshot with the events that follow them, so every replay starts from a complete page.</li>
+  <li><strong>Bounded size:</strong> the older snapshot is dropped once the buffer passes about 8 MB or 6000 events.</li>
+  <li><strong>Upload on submit:</strong> the buffered events can accompany the report when replay consent is granted. A buffer above the 10 MB upload limit sends only the latest snapshot and its events. After an upload the buffer is cleared and, if consent is still granted, a fresh recording starts. If an upload fails, the buffer is trimmed to the latest snapshot so the next report can still carry a replay.</li>
+  <li><strong>Nothing survives unload:</strong> when the page closes without a submit, the buffer is dropped.</li>
+</ul>
+
+<h2>Playback</h2>
+<p>Reports with replay show a player in the dashboard's detail view, in light and dark appearance, with a full-screen control for a larger view. Scrub through it next to the distilled summary to see the exact moment things went wrong.</p>

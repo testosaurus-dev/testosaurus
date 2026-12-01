@@ -1,0 +1,41 @@
+<h1>Reports &amp; distillation</h1>
+<img class="testo" src="/assets/testo/testo-lab.png" alt="Testo in the lab" width="120" height="120">
+<p>Read what the user said alongside the evidence they shared. AI distillation adds a structured summary, reproduction steps and a suggested cause while keeping the original feedback available.</p>
+
+<h2>What a report contains</h2>
+<p>One tap on the widget is one submission: the tester's message plus the context captured at tap time (the page URL and title, browser, viewport, language and recent console warnings and errors), an optional screenshot and an optional session replay. Screenshots and replays never count as separate submissions.</p>
+
+<h2>The distillation step</h2>
+<p>When a report is stored, it is queued for distillation. An LLM reads the raw text and produces:</p>
+<ul>
+  <li><strong>Title</strong> (<code>title</code>) — a one-line summary instead of a wall of text.</li>
+  <li><strong>Category</strong> (<code>category</code>) — bug, confusing, idea or other.</li>
+  <li><strong>Severity</strong> (<code>severity</code>) — an AI assessment from low to critical.</li>
+  <li><strong>Summary</strong> (<code>summary</code>) — an interpretation of the message and available context.</li>
+  <li><strong>Steps to reproduce</strong> (<code>steps</code>) — reproduction steps inferred from the report, possibly none.</li>
+  <li><strong>Suggested cause</strong> (<code>suggested_cause</code>) — a hypothesis to investigate, present only when the model has one.</li>
+  <li><strong>Model</strong> (<code>provider</code>) — the model that wrote the analysis.</li>
+</ul>
+<p>Distillation runs asynchronously. The raw report is stored first and always readable; the distilled fields land shortly after.</p>
+
+<h2>Many reports, one shared issue</h2>
+<p>When people report the same problem, Testosaurus keeps every original capture and groups confident matches into a shared issue, shown in the inbox with its shared analysis and report count. Counts represent reports, not distinct people. Open the issue for each report's wording, browser context and available attachments.</p>
+<p>Exact known repeats reuse the current analysis. Differently worded reports can be matched with the project's selected AI model, and useful new evidence can refresh the shared summary. Automatic matching only compares reports from the same page, ignoring query strings, trailing slashes and IDs in the path (also inside a <code>#/</code> route of a single-page app), so <code>/orders/123</code> and <code>/orders/456</code> count as one page. When a match is missed, <strong>Merge</strong> fixes it. Matching and analysis draw on your included AI analysis, then your AI credit, within your spending controls. A repeat does not automatically trigger another full analysis or coding run.</p>
+<p>Uncertain matches stay separate and may show a possible match; <strong>Merge</strong> or <strong>Split</strong> corrects grouping. Original reports stay intact, and split membership is pinned against automatic regrouping. Active work or a newer edit can require a refresh before you change membership. Resolved and dismissed issues do not silently absorb a new incident.</p>
+
+<h2>Captured facts and interpretation</h2>
+<p>Original feedback, console entries and browser context describe what was submitted. AI reproduction steps and suggested causes are hypotheses to investigate. A screenshot or replay appears only when consent and capture made that attachment available.</p>
+
+<h2>Which plans distill</h2>
+<p>The included AI analysis is €1.00 a month on Free and €3.00 on Pro, metered at the current catalog base-token rates plus 5%; on supported paid plans, optional overage then draws from the prepaid balance. An analysis starts only when the remaining credit and daily cap cover the largest possible cost of its next model call; calls that fail without an answer are not charged but have their own daily limit of €0.50 per workspace per UTC day. When credit runs out or the daily AI spend cap (€2.00 per workspace per UTC day) is reached, new distillation stops, and collected reports stay readable and exportable. Reports skipped for lack of credit are queued again after a top-up, and those skipped by the daily cap once it resets; you can also open a report and choose <strong>Re-analyze</strong>. <a href="/docs/pricing">Pricing &amp; limits</a> has the rates and spending controls.</p>
+<p>Set overage and alert thresholds per resource in the dashboard; see <a href="/docs/dashboard">Dashboard &amp; data</a>.</p>
+
+<h2>From a report to a proposed fix</h2>
+<p>A <strong>coding role</strong> investigates a distilled report, edits files in the paths you allow, runs your configured tests and creates a <strong>draft pull request</strong> in the connected GitHub repository. Set the role up in <strong>settings → ai analysis</strong> with a catalog model that supports tool calls, review and install the GitHub Actions workflow, then open a report and choose <strong>Propose fix</strong>; <a href="/docs/mcp#coding-operations">Prepare and run a coding role</a> has the details.</p>
+<p>The workspace owner starts and cancels runs; team members can follow progress, test results and the PR. Automatic runs start only for report categories you explicitly select on a coding role, once matching reports are distilled. Reports in one shared issue reuse its coding history and automatic role reservation. GitHub and Linear each keep their own issue link for the chosen repository or team; if a tracker request was interrupted, inspect the tracker and attach the verified existing issue before retrying creation.</p>
+<p>All configured tests must pass after the final edit before a draft PR is published. Runs use Node 22 containers in your GitHub Actions account (Node 22 projects only), with network access for the optional dependency setup step and none during tests, and never merge: review the diff and test evidence in GitHub first.</p>
+<p>Runs use prepaid credit at the model's catalog token rates plus 5%; <a href="/docs/pricing">Pricing &amp; limits</a> has the reservation and fee details. Add credit under <strong>settings → billing &amp; usage</strong> to keep that balance funded.</p>
+<p>If credit cannot cover the role's run budget, add credit and use <strong>Propose fix</strong> to retry. Credit never bypasses the role's monthly spending limit.</p>
+
+<div class="doc-note">A report that failed distillation shows as <code>(undistilled)</code> in the dashboard. The raw text, context, and attachments are all still there. See <a href="/docs/troubleshooting">Troubleshooting</a>.</div>
+

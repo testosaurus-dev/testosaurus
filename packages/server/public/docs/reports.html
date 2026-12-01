@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#081e17" />
+  <title>Reports &amp; distillation — Testosaurus</title>
+  <meta name="description" content="From raw text to severity, category, summary, reproduction steps and a suggested cause." />
+  <link rel="canonical" href="https://testosaurus.dev/docs/reports" />
+  <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
+  <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+  <link rel="stylesheet" href="/docs/assets/docs.css" />
+  <meta property="og:title" content="Reports &amp; distillation — Testosaurus" />
+  <meta property="og:description" content="From raw text to severity, category, summary, reproduction steps and a suggested cause." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://testosaurus.dev/docs/reports" />
+  <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta property="og:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+  <meta property="og:site_name" content="Testosaurus" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Reports &amp; distillation — Testosaurus" />
+  <meta name="twitter:description" content="From raw text to severity, category, summary, reproduction steps and a suggested cause." />
+  <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
+  <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Reports & distillation","item":"https://testosaurus.dev/docs/reports"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="docs-header"><div class="docs-header-inner">
+    <a class="docs-brand" href="/" aria-label="Testosaurus home">testosaurus<span aria-hidden="true">.</span><span class="brand-divider" aria-hidden="true"></span><span class="brand-docs">docs</span></a>
+    <div class="docs-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" aria-label="Search docs" placeholder="Search docs…" autocomplete="off" data-search-input disabled /><kbd aria-hidden="true">⌘ K</kbd><div class="search-results" data-search-results hidden><p class="search-status" data-search-status role="status"></p><div data-search-list></div></div></div>
+    <div class="header-actions"><a class="header-site" href="/">Website</a><a class="header-dashboard" href="/dashboard/">Dashboard</a></div>
+  </div></header>
+  <div class="docs-layout">
+    <details class="docs-navigation" data-docs-navigation open>
+      <summary class="drawer-toggle">Browse docs <span aria-hidden="true">⌄</span></summary>
+      <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation"><nav aria-label="Documentation">      <div class="sidebar-group">
+        <h4>Getting Started</h4>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/agents">Connect your coding agent</a>
+        <a href="/docs/live-demo">Live demo</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>The Widget</h4>
+        <a href="/docs/widget-customization">Widget customization</a>
+        <a href="/docs/privacy">Privacy & consent</a>
+        <a href="/docs/replay">Session replay</a>
+        <a href="/docs/offline-queue">Offline queue</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Your Workflow</h4>
+        <a href="/docs/reports" class="active" aria-current="page">Reports & distillation</a>
+        <a href="/docs/dashboard">Dashboard & data</a>
+        <a href="/docs/mcp">Coding agents & MCP</a>
+        <a href="/docs/webhooks">Webhooks & alerts</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Reference</h4>
+        <a href="/docs/api">API reference</a>
+        <a href="/docs/troubleshooting">Troubleshooting</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Resources</h4>
+        <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/changelog">Changelog</a>
+      </div>
+      <div class="sidebar-group">
+        <h4>Legal</h4>
+        <a href="/docs/terms">Terms of Service</a>
+        <a href="/docs/privacy-policy">Privacy Policy</a>
+      </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
+    </details>
+    <main class="docs-main" id="main" tabindex="-1">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/docs/">Documentation</a><span aria-hidden="true">/</span><span>Your Workflow</span></nav>
+      <details class="mobile-toc"><summary>On this page <span aria-hidden="true">⌄</span></summary><nav aria-label="On this page"><a class="toc-level-2" href="#what-a-report-contains" data-target="what-a-report-contains">What a report contains</a>
+<a class="toc-level-2" href="#the-distillation-step" data-target="the-distillation-step">The distillation step</a>
+<a class="toc-level-2" href="#many-reports-one-shared-issue" data-target="many-reports-one-shared-issue">Many reports, one shared issue</a>
+<a class="toc-level-2" href="#captured-facts-and-interpretation" data-target="captured-facts-and-interpretation">Captured facts and interpretation</a>
+<a class="toc-level-2" href="#which-plans-distill" data-target="which-plans-distill">Which plans distill</a>
+<a class="toc-level-2" href="#from-a-report-to-a-proposed-fix" data-target="from-a-report-to-a-proposed-fix">From a report to a proposed fix</a></nav></details>
+      <article><h1>Reports &amp; distillation</h1>
+<img class="testo" src="/assets/testo/testo-lab.png" alt="Testo in the lab" width="120" height="120">
+<p>Read what the user said alongside the evidence they shared. AI distillation adds a structured summary, reproduction steps and a suggested cause while keeping the original feedback available.</p>
+
+<h2 id="what-a-report-contains">What a report contains<a class="heading-link" href="#what-a-report-contains" aria-label="Link to What a report contains"><span aria-hidden="true">#</span></a></h2>
+<p>One tap on the widget is one submission: the tester's message plus the context captured at tap time (the page URL and title, browser, viewport, language and recent console warnings and errors), an optional screenshot and an optional session replay. Screenshots and replays never count as separate submissions.</p>
+
+<h2 id="the-distillation-step">The distillation step<a class="heading-link" href="#the-distillation-step" aria-label="Link to The distillation step"><span aria-hidden="true">#</span></a></h2>
+<p>When a report is stored, it is queued for distillation. An LLM reads the raw text and produces:</p>
+<ul>
+  <li><strong>Title</strong> (<code>title</code>) — a one-line summary instead of a wall of text.</li>
+  <li><strong>Category</strong> (<code>category</code>) — bug, confusing, idea or other.</li>
+  <li><strong>Severity</strong> (<code>severity</code>) — an AI assessment from low to critical.</li>
+  <li><strong>Summary</strong> (<code>summary</code>) — an interpretation of the message and available context.</li>
+  <li><strong>Steps to reproduce</strong> (<code>steps</code>) — reproduction steps inferred from the report, possibly none.</li>
+  <li><strong>Suggested cause</strong> (<code>suggested_cause</code>) — a hypothesis to investigate, present only when the model has one.</li>
+  <li><strong>Model</strong> (<code>provider</code>) — the model that wrote the analysis.</li>
+</ul>
+<p>Distillation runs asynchronously. The raw report is stored first and always readable; the distilled fields land shortly after.</p>
+
+<h2 id="many-reports-one-shared-issue">Many reports, one shared issue<a class="heading-link" href="#many-reports-one-shared-issue" aria-label="Link to Many reports, one shared issue"><span aria-hidden="true">#</span></a></h2>
+<p>When people report the same problem, Testosaurus keeps every original capture and groups confident matches into a shared issue, shown in the inbox with its shared analysis and report count. Counts represent reports, not distinct people. Open the issue for each report's wording, browser context and available attachments.</p>
+<p>Exact known repeats reuse the current analysis. Differently worded reports can be matched with the project's selected AI model, and useful new evidence can refresh the shared summary. Automatic matching only compares reports from the same page, ignoring query strings, trailing slashes and IDs in the path (also inside a <code>#/</code> route of a single-page app), so <code>/orders/123</code> and <code>/orders/456</code> count as one page. When a match is missed, <strong>Merge</strong> fixes it. Matching and analysis draw on your included AI analysis, then your AI credit, within your spending controls. A repeat does not automatically trigger another full analysis or coding run.</p>
+<p>Uncertain matches stay separate and may show a possible match; <strong>Merge</strong> or <strong>Split</strong> corrects grouping. Original reports stay intact, and split membership is pinned against automatic regrouping. Active work or a newer edit can require a refresh before you change membership. Resolved and dismissed issues do not silently absorb a new incident.</p>
+
+<h2 id="captured-facts-and-interpretation">Captured facts and interpretation<a class="heading-link" href="#captured-facts-and-interpretation" aria-label="Link to Captured facts and interpretation"><span aria-hidden="true">#</span></a></h2>
+<p>Original feedback, console entries and browser context describe what was submitted. AI reproduction steps and suggested causes are hypotheses to investigate. A screenshot or replay appears only when consent and capture made that attachment available.</p>
+
+<h2 id="which-plans-distill">Which plans distill<a class="heading-link" href="#which-plans-distill" aria-label="Link to Which plans distill"><span aria-hidden="true">#</span></a></h2>
+<p>The included AI analysis is €1.00 a month on Free and €3.00 on Pro, metered at the current catalog base-token rates plus 5%; on supported paid plans, optional overage then draws from the prepaid balance. An analysis starts only when the remaining credit and daily cap cover the largest possible cost of its next model call; calls that fail without an answer are not charged but have their own daily limit of €0.50 per workspace per UTC day. When credit runs out or the daily AI spend cap (€2.00 per workspace per UTC day) is reached, new distillation stops, and collected reports stay readable and exportable. Reports skipped for lack of credit are queued again after a top-up, and those skipped by the daily cap once it resets; you can also open a report and choose <strong>Re-analyze</strong>. <a href="/docs/pricing">Pricing &amp; limits</a> has the rates and spending controls.</p>
+<p>Set overage and alert thresholds per resource in the dashboard; see <a href="/docs/dashboard">Dashboard &amp; data</a>.</p>
+
+<h2 id="from-a-report-to-a-proposed-fix">From a report to a proposed fix<a class="heading-link" href="#from-a-report-to-a-proposed-fix" aria-label="Link to From a report to a proposed fix"><span aria-hidden="true">#</span></a></h2>
+<p>A <strong>coding role</strong> investigates a distilled report, edits files in the paths you allow, runs your configured tests and creates a <strong>draft pull request</strong> in the connected GitHub repository. Set the role up in <strong>settings → ai analysis</strong> with a catalog model that supports tool calls, review and install the GitHub Actions workflow, then open a report and choose <strong>Propose fix</strong>; <a href="/docs/mcp#coding-operations">Prepare and run a coding role</a> has the details.</p>
+<p>The workspace owner starts and cancels runs; team members can follow progress, test results and the PR. Automatic runs start only for report categories you explicitly select on a coding role, once matching reports are distilled. Reports in one shared issue reuse its coding history and automatic role reservation. GitHub and Linear each keep their own issue link for the chosen repository or team; if a tracker request was interrupted, inspect the tracker and attach the verified existing issue before retrying creation.</p>
+<p>All configured tests must pass after the final edit before a draft PR is published. Runs use Node 22 containers in your GitHub Actions account (Node 22 projects only), with network access for the optional dependency setup step and none during tests, and never merge: review the diff and test evidence in GitHub first.</p>
+<p>Runs use prepaid credit at the model's catalog token rates plus 5%; <a href="/docs/pricing">Pricing &amp; limits</a> has the reservation and fee details. Add credit under <strong>settings → billing &amp; usage</strong> to keep that balance funded.</p>
+<p>If credit cannot cover the role's run budget, add credit and use <strong>Propose fix</strong> to retry. Credit never bypasses the role's monthly spending limit.</p>
+
+<div class="doc-note">A report that failed distillation shows as <code>(undistilled)</code> in the dashboard. The raw text, context, and attachments are all still there. See <a href="/docs/troubleshooting">Troubleshooting</a>.</div>
+
+</article>
+      <nav class="page-navigation" aria-label="Page navigation"><a href="/docs/offline-queue"><span>Previous</span><strong>Offline queue <span aria-hidden="true">←</span></strong></a><a href="/docs/dashboard"><span>Next</span><strong>Dashboard &amp; data <span aria-hidden="true">→</span></strong></a></nav>
+      <div class="article-help"><span>Something unclear?</span><a href="mailto:support@testosaurus.dev">Let us know <span aria-hidden="true">↗</span></a></div>
+    </main>
+    <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#what-a-report-contains" data-target="what-a-report-contains">What a report contains</a>
+<a class="toc-level-2" href="#the-distillation-step" data-target="the-distillation-step">The distillation step</a>
+<a class="toc-level-2" href="#many-reports-one-shared-issue" data-target="many-reports-one-shared-issue">Many reports, one shared issue</a>
+<a class="toc-level-2" href="#captured-facts-and-interpretation" data-target="captured-facts-and-interpretation">Captured facts and interpretation</a>
+<a class="toc-level-2" href="#which-plans-distill" data-target="which-plans-distill">Which plans distill</a>
+<a class="toc-level-2" href="#from-a-report-to-a-proposed-fix" data-target="from-a-report-to-a-proposed-fix">From a report to a proposed fix</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
+  </div>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <script src="/docs/assets/docs.js" defer></script>
+  <script src="/testosaurus.latest.js"></script>
+  <script src="/assets/site-widget.js" defer></script>
+</body>
+</html>

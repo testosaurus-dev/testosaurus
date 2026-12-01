@@ -1,0 +1,15 @@
+{
+  "id": "evt_syn_customer_deleted",
+  "object": "event",
+  "api_version": "2026-07-29.dahlia",
+  "created": 1792700400,
+  "type": "customer.deleted",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "cus_syn_pro",
+      "object": "customer",
+      "livemode": false
+    }
+  }
+}
