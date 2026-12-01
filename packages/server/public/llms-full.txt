@@ -1522,6 +1522,8 @@ Unreleased
 
 - A teammate who confirms their email from a team invitation now lands on the join screen. At the Free app limit, setup offers to connect your agent to the app you already have. The integrations page says when a GitHub organization owner may need to approve Testosaurus, shows when GitHub refuses merge checks for an app's repository, and offers reconnect Linear when Linear's authorization has expired, keeping the default team and each app's team.
 
+- The Testosaurus source code is public at github.com/testosaurus-dev/testosaurus: the server, dashboard and docs under AGPL-3.0, the widget SDK under MIT. The terms now say so, and the site and docs footers link to the code.
+
 - AI analysis now meters every answer a model returns, including an answer that cannot be used and the one automatic retry after it. A call that fails without an answer, such as a timeout or a provider error, is not charged; those failures have their own limit of €0.50 per workspace per UTC day, after which analysis waits until 00:00 UTC. An analysis starts only when your credit covers its largest possible cost.
 
 - Pro now follows your subscription in Stripe. A completed checkout grants Pro only for an active subscription to the Pro price, and a daily check with Stripe returns a workspace to Free when its subscription ends or stays unpaid after Stripe's retries.
@@ -1718,7 +1720,7 @@ You own your feedback data. You grant us the limited licence needed to operate t
 
 You can download a project as JSON at any time; the export holds its settings, reports and a manifest of its attachments, not the attachment files themselves. You can delete a project, which removes its reports, attachments, issues and analyses, or your whole account. Deleting your account cancels your subscription and removes your projects and connections. Unused purchased credit is forfeited when you confirm the deletion; email support@testosaurus.dev before deleting to ask for a refund. Payment and accounting records are kept as the law requires.
 
-The service itself — the backend, dashboard, and brand — is and stays our property. The widget SDK (the testosaurus-sdk package) is licensed under the MIT licence from version 0.7.0.
+The Testosaurus software is open source. The server, dashboard and documentation are licensed under the GNU Affero General Public License version 3 (AGPL-3.0-only), and the widget SDK (the testosaurus-sdk package) under the MIT licence; the source code is at github.com/testosaurus-dev/testosaurus. These licences cover the code, not the brand: the Testosaurus name, logo and Testo mascot remain the property of Goose Data S.R.L., as our trademark policy explains. The hosted service at testosaurus.dev is provided under these terms.
 
 We never use your data to train models; model requests go through Vercel AI Gateway to the provider you select, under that provider's API terms.
 

@@ -183,9 +183,12 @@ describe('Terms of Service', () => {
     expect(terms).not.toContain('reports are kept but distillation');
   });
 
-  it('licenses the SDK under MIT only from the version that carries the licence', () => {
-    expect(terms).toContain('The widget SDK (the testosaurus-sdk package) is licensed under the MIT licence from version 0.7.0');
-    expect(terms).not.toContain('is published under the MIT licence');
+  it('states the open source licences and keeps the brand reserved', () => {
+    expect(terms).toContain('The Testosaurus software is open source.');
+    expect(terms).toContain('licensed under the GNU Affero General Public License version 3 (AGPL-3.0-only)');
+    expect(terms).toContain('and the widget SDK (the testosaurus-sdk package) under the MIT licence; the source code is at github.com/testosaurus-dev/testosaurus');
+    expect(terms).toContain('the Testosaurus name, logo and Testo mascot remain the property of Goose Data S.R.L.');
+    expect(terms).not.toContain('is and stays our property');
   });
 
   it('makes invite codes optional', () => {
