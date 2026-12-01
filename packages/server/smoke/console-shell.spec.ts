@@ -6,6 +6,7 @@ import {
   computed,
   consoleUrl,
   focusedMatches,
+  fontsLoaded,
   gotoConsole,
   historyLength,
   noHorizontalOverflow,
@@ -700,6 +701,7 @@ test('10. the top bar never overflows or overlaps from 641 to 1440, the palette 
       await gotoConsole(page, { view: 'inbox', project: visitor.projectId });
       await waitForInboxCount(page, 0);
       await expect(page.locator('.cx-topbar .cx-app-slug')).toHaveText(SLUG);
+      await fontsLoaded(page);
       const clipped = await page.locator('.cx-topbar .cx-app-slug').evaluate((node) => ({ scroll: node.scrollWidth, client: node.clientWidth }));
       expect(clipped.scroll, 'the short app name is not clipped at 1280').toBeLessThanOrEqual(clipped.client);
       await expect(page.locator('.cx-topbar .cx-docs')).toBeVisible();

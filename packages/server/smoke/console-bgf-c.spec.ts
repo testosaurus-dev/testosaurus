@@ -1,6 +1,6 @@
 import { expect, test } from './console-bf-test';
 import { registerVerifiedVisitor } from './account-helpers';
-import { CHROME_TIMEOUT_MS, boxOf, computed, consoleUrl, registerFreeConsoleVisitor } from './console-helpers';
+import { CHROME_TIMEOUT_MS, boxOf, computed, consoleUrl, fontsLoaded, registerFreeConsoleVisitor } from './console-helpers';
 import { expectInside, expectNoVerticalOverlap, lineHeightOf, showsEverything, terminalEvents } from './console-bgf-c-helpers';
 import { ALLOWED_ORIGIN, BLOCKED_ORIGIN, MANUAL_APP, createManualApp, loadWidget, openPhone, openSetup, rejectedReport, stepHeading } from './console-setup-manual-helpers';
 import { DESKTOP, registerOwnerWithoutApp, sendReport } from './console-setup-helpers';
@@ -30,6 +30,7 @@ test('1. at 390 the name step reads as a form and the install step shows the who
 
     const token = page.locator('#cxq-token');
     const tokenControl = page.locator('.ui-field-readonly .ui-field-control');
+    await fontsLoaded(page);
     const tokenBox = await boxOf(tokenControl);
     const tokenCopy = page.getByRole('button', { name: 'copy token' });
     expectInside(await boxOf(tokenCopy), tokenBox, 'copy token sits inside the token field');

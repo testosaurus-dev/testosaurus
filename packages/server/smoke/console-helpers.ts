@@ -135,6 +135,13 @@ export interface Box {
   height: number;
 }
 
+export async function fontsLoaded(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await Promise.all([document.fonts.load('400 16px "Inter"'), document.fonts.load('400 16px "JetBrains Mono"')]);
+    await document.fonts.ready;
+  });
+}
+
 export async function boxOf(locator: Locator): Promise<Box> {
   return locator.evaluate((node) => {
     const rect = node.getBoundingClientRect();
