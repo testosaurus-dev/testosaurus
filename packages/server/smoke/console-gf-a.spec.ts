@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { CHROME_TIMEOUT_MS, boxOf, fontsLoaded, gotoConsole, openMobileSession, registerBetaConsoleVisitor, registerFreeConsoleVisitor, seedReports, waitForInboxCount } from './console-helpers';
+import { CHROME_TIMEOUT_MS, boxOf, gotoConsole, openMobileSession, registerBetaConsoleVisitor, registerFreeConsoleVisitor, seedReports, waitForInboxCount } from './console-helpers';
 import type { ConsoleVisitor } from './console-helpers';
 import { dismissToasts, documentFit, openRowLast, scrollToEnd, seedEvidenceReport, seedPlainReports, separatorSpacing, toastAvoidsFooter, waitForIssues } from './console-gf-helpers-a';
 import { listedIssues, mintTriageKey, recordFix, rowText } from './console-issue-helpers';
@@ -163,7 +163,6 @@ test('5. C2: at 720x450 the settings sub-nav scrolls on its own and the current 
     await gotoConsole(page, { view: 'settings', section, project: visitor.projectId });
     const nav = page.locator('nav.cx-subnav');
     await expect(nav).toBeVisible();
-    await fontsLoaded(page);
     const sizes = await nav.evaluate((node) => ({ client: node.clientHeight, scroll: node.scrollHeight }));
     expect(sizes.scroll, 'the nav is taller than the space between the bars').toBeGreaterThan(sizes.client);
     const current = page.locator('nav.cx-subnav a[aria-current="page"]');

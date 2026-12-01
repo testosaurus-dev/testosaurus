@@ -67,7 +67,26 @@ jobs:
         run: |
           echo "AUTH_SECRET=$(openssl rand -hex 32)" > packages/server/.dev.vars
 
+      - name: Render text like a developer machine
+        shell: bash
+        run: |
+          google-chrome --version
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <match target="font">
+              <edit name="antialias" mode="assign"><bool>true</bool></edit>
+              <edit name="hinting" mode="assign"><bool>true</bool></edit>
+              <edit name="hintstyle" mode="assign"><const>hintslight</const></edit>
+            </match>
+          </fontconfig>
+          EOF
+
       - name: Smoke test the server
+        env:
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: npm run smoke -w @testosaurus/server
 
       - name: Smoke test the SDK
