@@ -60,13 +60,13 @@ Guides: [architecture](docs/architecture.md) Â· [data flow](docs/data-flow.md) Â
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     tester(["Tester"]) --> widget["Widget<br/>packages/sdk"]
     widget -- "report and evidence" --> worker["Worker API<br/>packages/server"]
+    worker --> dashboard["Dashboard"]
     worker <--> store[("D1 and R2")]
     worker -- "queue" --> analysis["AI analysis<br/>groups reports into issues"]
     analysis --> store
-    worker --> dashboard["Dashboard"]
     worker --> mcp["MCP server"]
     mcp <--> agent(["Your coding agent"])
 ```
