@@ -3,6 +3,15 @@
   "version": "0.6.0",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://testosaurus.dev/docs/quickstart",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/testosaurus-dev/testosaurus.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/testosaurus-dev/testosaurus/issues"
+  },
   "sideEffects": false,
   "exports": {
     ".": {

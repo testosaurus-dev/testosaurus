@@ -2,6 +2,11 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
 packages/server/.marketing-build/
 playwright-report/
 test-results/
@@ -25,7 +30,6 @@ __pycache__/
 
 .astro/
 .commandcode/
-{0}
 packages/server/public/data-store.json
 packages/server/public/settings.json
-.impeccable/  
+.impeccable/

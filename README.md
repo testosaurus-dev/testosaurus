@@ -7,7 +7,6 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence: AGPL-3.0-only" src="https://img.shields.io/badge/licence-AGPL--3.0--only-17794e?style=flat-square&labelColor=081e17"></a>
   <a href="packages/sdk/LICENSE"><img alt="SDK licence: MIT" src="https://img.shields.io/badge/SDK-MIT-17794e?style=flat-square&labelColor=081e17"></a>
-  <a href="https://www.npmjs.com/package/testosaurus-sdk"><img alt="testosaurus-sdk on npm" src="https://img.shields.io/npm/v/testosaurus-sdk?style=flat-square&label=npm&color=17794e&labelColor=081e17"></a>
   <a href="docs/self-hosting.md"><img alt="Runs on Cloudflare Workers" src="https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-17794e?style=flat-square&labelColor=081e17&logo=cloudflare&logoColor=white"></a>
   <a href="CONTRIBUTING.md"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-17794e?style=flat-square&labelColor=081e17"></a>
 </p>
