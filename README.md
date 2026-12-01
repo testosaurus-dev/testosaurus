@@ -1,4 +1,26 @@
-# Testosaurus
+<p align="center">
+  <a href="https://testosaurus.dev">
+    <img src=".github/assets/readme-banner.png" width="100%" alt="Testosaurus. Testers report. Your agent fixes. An example bug report, “Checkout button does nothing”, with its console error, next to Testo, the green dinosaur.">
+  </a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licence: AGPL-3.0-only" src="https://img.shields.io/badge/licence-AGPL--3.0--only-17794e?style=flat-square&labelColor=081e17"></a>
+  <a href="packages/sdk/LICENSE"><img alt="SDK licence: MIT" src="https://img.shields.io/badge/SDK-MIT-17794e?style=flat-square&labelColor=081e17"></a>
+  <a href="https://www.npmjs.com/package/testosaurus-sdk"><img alt="testosaurus-sdk on npm" src="https://img.shields.io/npm/v/testosaurus-sdk?style=flat-square&label=npm&color=17794e&labelColor=081e17"></a>
+  <a href="docs/self-hosting.md"><img alt="Runs on Cloudflare Workers" src="https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-17794e?style=flat-square&labelColor=081e17&logo=cloudflare&logoColor=white"></a>
+  <a href="CONTRIBUTING.md"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-17794e?style=flat-square&labelColor=081e17"></a>
+</p>
+
+<p align="center">
+  <a href="https://testosaurus.dev"><b>Website</b></a> ·
+  <a href="https://testosaurus.dev/docs/"><b>Docs</b></a> ·
+  <a href="docs/self-hosting.md"><b>Self-hosting</b></a> ·
+  <a href="docs/mcp.md"><b>MCP server</b></a> ·
+  <a href="CONTRIBUTING.md"><b>Contributing</b></a>
+</p>
+
+<br>
 
 Testosaurus is a feedback widget for web apps in alpha and beta that are built with coding agents.
 
@@ -8,13 +30,48 @@ Testosaurus is a feedback widget for web apps in alpha and beta that are built w
 
 The hosted service runs at https://testosaurus.dev. You can also run it yourself: see [docs/self-hosting.md](docs/self-hosting.md).
 
+<p align="center">
+  <img src=".github/assets/widget-walkthrough.gif" width="760" alt="The widget on an example checkout page: the tester opens it from the Testo launcher, chooses to share a screenshot only, types “I click Pay and nothing happens.” and previews the report.">
+  <br>
+  <sub>The widget on an example checkout page, from the illustrative walkthrough on testosaurus.dev. Nothing is sent.</sub>
+</p>
+
 ## How it works
 
 1. A tester clicks the launcher in your app and describes the problem. The widget adds the URL, console errors and viewport. A screenshot and a session replay are optional and need the tester's consent.
 2. The server stores the report and analyzes it in the background. Reports about the same problem become one shared issue.
 3. You triage in the dashboard at `/dashboard/`, or your coding agent reads the issues over MCP. The agent shows you the evidence, fixes on a branch, runs your tests and records the fix.
 
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src=".github/assets/example-report.png" alt="An example report: “Checkout button does nothing”, the tester's words, the page and browser, and tabs for the screenshot, replay, console and AI summary.">
+      <p><b>One report, with its evidence.</b> The tester's words next to the screenshot, the replay, the console and an AI summary.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src=".github/assets/agent-session.png" alt="An example coding agent session over MCP: list_issues ranks the issues, get_issue reads the evidence and record_fix records the fix.">
+      <p><b>Your agent works the inbox.</b> Over MCP it ranks the issues, reads the evidence and records the fix.</p>
+    </td>
+  </tr>
+</table>
+
 Guides: [architecture](docs/architecture.md) · [data flow](docs/data-flow.md) · [SDK integration](docs/sdk-guide.md) · [MCP server](docs/mcp.md) · [testing](docs/testing.md)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    tester(["Tester"]) --> widget["Widget<br/>packages/sdk"]
+    widget -- "report and evidence" --> worker["Worker API<br/>packages/server"]
+    worker <--> store[("D1 and R2")]
+    worker -- "queue" --> analysis["AI analysis<br/>groups reports into issues"]
+    analysis --> store
+    worker --> dashboard["Dashboard"]
+    worker --> mcp["MCP server"]
+    mcp <--> agent(["Your coding agent"])
+```
+
+One Cloudflare Worker serves the API, the dashboard, the docs and the MCP server, and analyzes reports from a queue. Reports and issues live in D1; screenshots and replays live in R2. The [architecture guide](docs/architecture.md) maps every module.
 
 ## Repository layout
 
@@ -109,6 +166,8 @@ Goose Data S.R.L. holds the copyright.
 
 ## Contributing
 
+<img src="res/testo/poses/testo-celebrate.png" width="120" align="right" alt="">
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Open an issue before you start on anything larger than a small fix. On your first pull request, CLA Assistant asks you to sign the contributor licence agreement in [CLA.md](CLA.md). Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Security
@@ -119,3 +178,11 @@ Report vulnerabilities privately. Do not open a public issue. [SECURITY.md](SECU
 
 - Hosted service customers: support@testosaurus.dev
 - Self-hosted installs: community support through GitHub issues, on a best-effort basis.
+
+<br>
+
+<p align="center">
+  <a href="https://testosaurus.dev"><img src="res/testo/icon/testo-wave-bust.png" width="88" alt="Testo waving goodbye"></a>
+  <br>
+  <sub>Testers report. Your agent fixes.</sub>
+</p>
