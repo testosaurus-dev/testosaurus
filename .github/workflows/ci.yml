@@ -70,7 +70,6 @@ jobs:
       - name: Render text like a developer machine
         shell: bash
         run: |
-          google-chrome --version
           mkdir -p ~/.config/fontconfig
           cat > ~/.config/fontconfig/fonts.conf <<'EOF'
           <?xml version="1.0"?>
@@ -85,9 +84,13 @@ jobs:
           EOF
 
       - name: Smoke test the server
-        env:
-          PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
-        run: npm run smoke -w @testosaurus/server
+        shell: bash
+        run: |
+          # Playwright's own full Chromium (pinned by the lockfile) honours the font settings above;
+          # its default headless shell rounds glyph advances to whole pixels.
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          "$PLAYWRIGHT_CHROMIUM_EXECUTABLE" --version
+          npm run smoke -w @testosaurus/server
 
       - name: Smoke test the SDK
         run: npm run smoke -w testosaurus-sdk
