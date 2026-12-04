@@ -3,6 +3,7 @@ import type { Env } from './types';
 import type { SessionVars } from './dashboard';
 import { findProjectForExport, listSubmissionsForExport, listUploadsForExport } from './db/export';
 import type { SubmissionExportRow, UploadExportRow } from './db/export';
+import { findReporterProject, listReporterContactsForExport, listReporterMessagesForExport } from './db/reporter-contacts';
 
 function parseJsonOr<T>(raw: string | null, fallback: T): T {
   if (!raw) return fallback;
@@ -67,9 +68,12 @@ async function handleProjectExport(c: Context<{ Bindings: Env; Variables: Sessio
   const id = c.req.param('id') ?? '';
   const project = await findProjectForExport(c.env.DB, id, ownerId);
   if (!project) return c.json({ error: 'not found' }, 404);
-  const [submissions, uploads] = await Promise.all([
+  const [submissions, uploads, reporterSettings, reporterContacts, reporterMessages] = await Promise.all([
     listSubmissionsForExport(c.env.DB, id),
-    listUploadsForExport(c.env.DB, id)
+    listUploadsForExport(c.env.DB, id),
+    findReporterProject(c.env.DB, id),
+    listReporterContactsForExport(c.env.DB, id),
+    listReporterMessagesForExport(c.env.DB, id)
   ]);
   const media: Array<Awaited<ReturnType<typeof buildMediaEntry>>> = [];
   for (let i = 0; i < uploads.length; i += 50) {
@@ -87,7 +91,8 @@ async function handleProjectExport(c: Context<{ Bindings: Env; Variables: Sessio
       notifications: {
         notifyNew: Number(project.notify_new ?? 1) === 1,
         notifyHighSeverity: Number(project.notify_high_severity ?? 1) === 1,
-        notifyFailedDistill: Number(project.notify_failed_distill ?? 1) === 1
+        notifyFailedDistill: Number(project.notify_failed_distill ?? 1) === 1,
+        notifyEveryReport: Number(reporterSettings?.notify_every_report ?? 1) === 1
       },
       settings: {
         aiSettings: parseJsonOr<Record<string, unknown> | null>(project.ai_settings, null),
@@ -103,10 +108,25 @@ async function handleProjectExport(c: Context<{ Bindings: Env; Variables: Sessio
         githubRepo: project.github_repo ?? null,
         fixMerges: { detect: Number(project.merge_detection ?? 1) === 1, markShipped: Number(project.mark_shipped_on_merge ?? 0) === 1 },
         githubLabels: (project.github_labels ?? '').split(',').map((l) => l.trim()).filter(Boolean),
-        linearTeamId: project.linear_team_id ?? null
+        linearTeamId: project.linear_team_id ?? null,
+        reporterContact: {
+          enabled: Number(reporterSettings?.reporter_contact_enabled ?? 0) === 1,
+          privacyUrl: reporterSettings?.reporter_privacy_url ?? null,
+          fixedNotice: Number(reporterSettings?.reporter_fixed_notice ?? 1) === 1
+        }
       }
     },
     submissions: submissions.map(exportSubmission),
+    reporterContacts: reporterContacts.map((row) => ({
+      submissionId: row.submission_id,
+      email: row.email,
+      consentVersion: row.consent_version,
+      consentedAt: row.consented_at,
+      ackSentAt: row.ack_sent_at,
+      fixedSentAt: row.fixed_sent_at,
+      unsubscribedAt: row.unsubscribed_at
+    })),
+    reporterMessages: reporterMessages.map((row) => ({ submissionId: row.submission_id, kind: row.kind, body: row.body, sentAt: row.sent_at })),
     media
   };
   return new Response(JSON.stringify(body), {

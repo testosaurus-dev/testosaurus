@@ -56,6 +56,15 @@ Everything below lives in `packages/server/src` and typechecks with `@cloudflare
 
 - **`routes-members.ts`**, **`invites.ts`**, **`db/members.ts`** — workspace members, roles and invitations. Members view and triage; only the owner changes settings, connections, tokens and billing.
 
+**Reporter loop**
+
+- **`reporter-contacts.ts`** and **`db/reporter-contacts.ts`** — the address a reporter leaves with a report (`reporter` on `POST /api/submit`, only when the app turned reporter emails on and the address is not on the suppression list). The address is stored in `reporter_contacts` next to its report and nowhere else: it never reaches webhooks, MCP tools, logs, console list endpoints or AI prompts; the console shows it masked (`a***@domain`) and the project export returns it to the customer. `email_hash` and the suppression hashes are HMAC-SHA256 keyed with `AUTH_SECRET` over `reporter-email:<address>`. The stop link token is an HMAC of the contact id under `AUTH_SECRET`, so every later email can carry the same link; only its SHA-256 is stored.
+- **`reporter-email.ts`** — the acknowledgement, console reply and fixed emails (from `reports@<host>`, named "{App} via Testosaurus", with `List-Unsubscribe` one-click headers) and their caps: per address 3 acknowledgements a day and 6 a week, per app 20 a day on Free and 300 otherwise, 10 replies per address and 100 per app a day. Suppression and the stopped flag are re-checked before every send. A capped acknowledgement sets `ack_skipped` and the contact stays usable.
+- **`reporter-routes.ts`** — `GET /api/issues/:id/reporters`, `POST /api/issues/:id/reporter-replies` (workspace members and owners) and `PUT /api/projects/:id/reporter-contact` (owner only).
+- **`reporter-stop-routes.ts`** and **`reporter-stop-page.ts`** — the public `/reporter/stop?t=` page (GET shows two buttons, POST stops one report or suppresses the address; RFC 8058 one-click POST stops the report).
+- **`reporter-lifecycle.ts`** — the `sendReporterFixedNotices` task of the five-minute cron (one email per contact, ten minutes after the issue family first counts as resolved or shipped) and the `eraseReporterContacts` task of the daily cron (stopped contacts, contacts fixed more than 30 days ago, contacts older than 180 days).
+- **`notify.ts`** — `announceNewReport` delivers the webhook and then the owner's "New report on {App}" email (per-app toggle `notify_every_report`, 20 an hour then one overflow note); while the toggle is on it replaces the separate high-severity email.
+
 **Browser UI**
 
 - **`dashboard-app/`** — the dashboard (its own DOM-only `tsconfig.dashboard.json`, bundled by `scripts/build-dashboard.mjs` to the entry `public/dashboard/app.js` and its `chunks/`): sign-in and sign-up through Better Auth, then the console: top bar pages (inbox, insights, overview, settings) and a settings sub-nav in three groups, this app (general, install & domains, widget, ai analysis, alerts, data), account (agent access, integrations, team, billing & usage) and you (account & security).
@@ -97,6 +106,7 @@ D1 (migrations in `packages/server/migrations/`, applied ones frozen, new ones a
 - `submissions` — the feedback rows; `issue_groups` — the shared issues they are grouped into, with the shared analysis, revision and tracker links.
 - `user`, `session`, `account`, `verification` — Better Auth's tables.
 - `projects` — `owner_id` references `user.id`; rows are queried through the workspace owner. Stores the allowed hosts (`domains`), the Turnstile settings and the AI settings (models and roles).
+- `reporter_contacts`, `reporter_messages`, `reporter_suppressions` — reporter emails (see the reporter loop above); contacts and messages are removed with their report, app or account. `projects` also carries `notify_every_report`, `reporter_contact_enabled`, `reporter_privacy_url` and `reporter_fixed_notice`.
 - `app_tokens` — per-project tokens; the raw `pk_…` value is stored (`token`) because it is a publishable key, so it stays visible and copyable in the dashboard; a deleted token is gone.
 - `uploads` — the R2 objects and which report claims them; `usage_periods`, `resource_usage`, `resource_samples`, `usage_events`, `resource_settings` — metering; `billing_state`, `billing_topups`, `billing_audit` and `accounting_credit_journal` (the wallet ledger) — money; the funding tables and the other `accounting_*` tables have no writer and stay until a cleanup migration; `coding_runs`, `coding_calls` — coding runs; `management_keys`, `management_audit`, `connect_requests` — agent access; `cron_job_runs`, `email_sends`, `rate_limit_events` — operations.
 

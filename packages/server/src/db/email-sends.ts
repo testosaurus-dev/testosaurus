@@ -7,7 +7,7 @@ const MINUTE_MS = 60_000;
 function windowMs(window: EmailWindow): number {
   if (window === 'day') return 1440 * MINUTE_MS;
   if (window === 'hour') return 60 * MINUTE_MS;
-  if (!Number.isSafeInteger(window.minutes) || window.minutes < 1 || 1440 % window.minutes !== 0) throw new RangeError('minutes must divide a day');
+  if (!Number.isSafeInteger(window.minutes) || window.minutes < 1 || (1440 % window.minutes !== 0 && window.minutes % 1440 !== 0)) throw new RangeError('minutes must divide a day or be whole days');
   return window.minutes * MINUTE_MS;
 }
 

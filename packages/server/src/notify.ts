@@ -139,9 +139,120 @@ export async function deliverDistillFailedWebhook(env: Env, submissionId: string
   }
 }
 
+const NEW_REPORT_ALERTS_PER_PROJECT_HOUR = 20;
+const NEW_REPORT_TITLE_MAX = 60;
+const NEW_REPORT_EXCERPT_MAX = 500;
+
+async function announcesEveryReport(db: Env['DB'], projectId: string): Promise<boolean> {
+  try {
+    const row = await db.prepare('SELECT notify_every_report FROM projects WHERE id = ?').bind(projectId).first<{ notify_every_report: number | null }>();
+    return Number(row?.notify_every_report ?? 1) === 1;
+  } catch {
+    return false;
+  }
+}
+
+interface NewReportRow {
+  owner_email: string | null;
+  project_id: string;
+  project_name: string | null;
+  notify_every_report: number | null;
+  raw: string;
+  has_contact: number;
+}
+
+async function findNewReportRow(db: Env['DB'], submissionId: string): Promise<NewReportRow | null> {
+  return db.prepare(
+    `SELECT u.email AS owner_email, p.id AS project_id, p.name AS project_name, p.notify_every_report, s.raw,
+       EXISTS (SELECT 1 FROM reporter_contacts c WHERE c.submission_id = s.id) AS has_contact
+     FROM submissions s JOIN projects p ON p.id = s.project JOIN user u ON u.id = p.owner_id
+     WHERE s.id = ? AND u.emailVerified = 1`
+  )
+    .bind(submissionId)
+    .first<NewReportRow>();
+}
+
+async function allowedNewReportEmail(env: Env, kind: string, projectId: string, limit: number): Promise<boolean> {
+  try {
+    return await allowEmail(env.DB, kind, projectId, limit, 'hour');
+  } catch {
+    console.error(JSON.stringify({ event: 'email.cap_unavailable', kind }));
+    return true;
+  }
+}
+
+async function claimNewReportEmail(env: Env, submissionId: string): Promise<boolean> {
+  try {
+    return await allowEmail(env.DB, 'new_report_once', submissionId, 1, 'day');
+  } catch {
+    return true;
+  }
+}
+
+async function sendNewReportOverflow(env: Env, to: string, projectId: string, app: string, manageUrl: string): Promise<boolean> {
+  if (!(await allowedNewReportEmail(env, 'new_report_overflow', projectId, 1))) return false;
+  const message = 'More than 20 reports arrived in the last hour. Open the console to see them all.';
+  const branded = brandedEmail(env, {
+    heading: escapeHtml(`More reports are arriving on ${app}`),
+    textHeading: `More reports are arriving on ${app}`,
+    bodyHtml: `<p style="margin:0;">${escapeHtml(message)}</p>`,
+    bodyText: [message, '', ALERT_SAFETY_FOOTER].join('\n'),
+    button: { label: 'Open in Testosaurus', href: `${dashboardUrlFor(env)}?view=submissions&project=${encodeURIComponent(projectId)}` },
+    footerNote: ALERT_SAFETY_FOOTER,
+    manageAlertsUrl: manageUrl
+  });
+  return deliverEmail(env, { to, from: { email: mailboxAddress(env, 'reports'), name: 'Testosaurus reports' }, subject: `More reports are arriving on ${app}`, text: branded.text, html: branded.html, headers: listUnsubscribeHeaders(manageUrl) }, 'new_report_overflow');
+}
+
+async function sendNewReportEmail(env: Env, submissionId: string, report: DistilledReport | null): Promise<boolean> {
+  const row = await findNewReportRow(env.DB, submissionId);
+  if (!row?.owner_email || Number(row.notify_every_report ?? 1) !== 1) return false;
+  if (!(await claimNewReportEmail(env, submissionId))) return false;
+  const app = singleLine(row.project_name ?? 'unknown', ALERT_PROJECT_MAX);
+  const dashboardUrl = dashboardUrlFor(env);
+  const manageUrl = `${dashboardUrl}?view=settings&project=${encodeURIComponent(row.project_id)}&section=alerts`;
+  if (!(await allowedNewReportEmail(env, 'new_report', row.project_id, NEW_REPORT_ALERTS_PER_PROJECT_HOUR))) {
+    console.error(JSON.stringify({ event: 'email.suppressed', kind: 'new_report', projectId: row.project_id }));
+    return sendNewReportOverflow(env, row.owner_email, row.project_id, app, manageUrl);
+  }
+  const title = report ? visitorLine(report.title, ALERT_TITLE_MAX) : visitorLine(row.raw, NEW_REPORT_TITLE_MAX);
+  const prefix = report?.severity === 'critical' ? '[critical] ' : report?.severity === 'high' ? '[high] ' : '';
+  const excerpt = visitorLine(row.raw, NEW_REPORT_EXCERPT_MAX);
+  const count = await countIssueReports(env.DB, submissionId);
+  const lines = [
+    `${app} got a new report.`,
+    ...(report ? [`Severity: ${report.severity} \u00b7 ${report.category}`] : []),
+    ...(count !== null && count > 1 ? [`Reported ${count} times`] : []),
+    excerpt,
+    ...(Number(row.has_contact) === 1 ? ['The reporter asked to hear back. Reply from the console.'] : [])
+  ];
+  const ignoreLine = `You get this because \u201cEmail me about every new report\u201d is on for ${app}. Turn it off in settings \u2192 alerts.`;
+  const branded = brandedEmail(env, {
+    preheader: escapeHtml(lines[0]),
+    heading: escapeHtml(title),
+    textHeading: title,
+    bodyHtml: lines.map((line) => `<p style="margin:0 0 12px 0;">${escapeHtml(line)}</p>`).join(''),
+    bodyText: [...lines, '', ALERT_SAFETY_FOOTER].join('\n'),
+    button: { label: 'Open in Testosaurus', href: `${dashboardUrl}?view=submissions&project=${encodeURIComponent(row.project_id)}&id=${encodeURIComponent(submissionId)}` },
+    ignoreLine,
+    footerNote: ALERT_SAFETY_FOOTER,
+    manageAlertsUrl: manageUrl
+  });
+  return deliverEmail(env, { to: row.owner_email, from: { email: mailboxAddress(env, 'reports'), name: 'Testosaurus reports' }, subject: `${prefix}New report on ${app}: ${title}`, text: branded.text, html: branded.html, headers: listUnsubscribeHeaders(manageUrl) }, 'new_report');
+}
+
+export async function announceNewReport(env: Env, submissionId: string, issueId: string | null, report: DistilledReport | null): Promise<void> {
+  await deliverWebhook(env, submissionId, issueId, report);
+  try {
+    await sendNewReportEmail(env, submissionId, report);
+  } catch (err) {
+    logError('new_report.email_failed', err, { submissionId });
+  }
+}
+
 export async function deliverFailedAnalysisWebhooks(env: Env, message: Pick<DistillMessage, 'id' | 'reason'>, issueId: string | null, announceFailure: boolean): Promise<void> {
   if (announceFailure) await deliverDistillFailedWebhook(env, message.id, issueId);
-  if (message.reason !== 'refresh') await deliverWebhook(env, message.id, issueId, null);
+  if (message.reason !== 'refresh') await announceNewReport(env, message.id, issueId, null);
 }
 
 export interface InviteOwner {
@@ -197,6 +308,7 @@ export async function sendHighSeverityAlert(env: Env, submissionId: string, repo
   const to = row?.owner_email;
   if (!row || !to) return false;
   if (Number(row.notify_high_severity ?? 1) === 0) return false;
+  if (await announcesEveryReport(env.DB, row.project_id)) return false;
   if (!(await highSeverityAllowed(env, row.project_id))) return false;
   const project = singleLine(row.project_name ?? 'unknown', ALERT_PROJECT_MAX);
   const title = visitorLine(report.title, ALERT_TITLE_MAX);

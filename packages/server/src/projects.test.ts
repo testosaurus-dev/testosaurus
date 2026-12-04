@@ -956,7 +956,7 @@ describe('PATCH /api/projects/:id widgetTheme', () => {
       surface: 'light',
       launcher: 'bubble',
       accentColor: '#4ade80',
-      title: 'Send feedback'
+      title: defaultWidgetTheme.title
     });
     const upd = calls.find((c) => c.sql.includes('UPDATE projects'));
     expect(upd).toBeDefined();
