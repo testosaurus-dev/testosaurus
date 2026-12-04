@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { D1Database } from '@cloudflare/workers-types';
 import { createTestD1, seedUser } from './test-env';
 import { applyPlanSync } from './db/billing';
 import { SORTING_MODEL_LOCK_MESSAGE, choosesNonStandardSortingModel, sortingModelLockViolation, standardSortingSettings } from './project-settings';
 import type { Env } from './types';
+import { projectsRouter } from './projects';
 
 const STANDARD = 'openai/gpt-4o-mini';
 const OTHER = 'anthropic/claude-sonnet-4.6';
@@ -69,5 +70,42 @@ describe('AI sorting model lock', () => {
     expect(sorted?.roles?.[1].model).toBe(OTHER);
     expect(sorted?.categories).toEqual({ bug: 'investigator' });
     expect(choosesNonStandardSortingModel(env, sorted)).toBe(false);
+  });
+});
+
+describe('PATCH /api/projects/:id enforces the sorting model lock', () => {
+  async function patchAi(plan: 'free' | 'pro' | 'internal', aiSettings: unknown): Promise<{ res: Response; stored: string | null }> {
+    const db = await createTestD1();
+    const id = await owner(db, plan, `${plan}-patch@lock.test`);
+    await db.prepare('INSERT INTO projects (id, owner_id, name, created_at) VALUES (?, ?, ?, ?)').bind('p-lock', id, 'Lock', new Date().toISOString()).run();
+    const auth = { api: { getSession: vi.fn().mockResolvedValue({ user: { id, email: `${plan}-patch@lock.test` }, session: { id: 'sess-lock', expiresAt: new Date(Date.now() + 60_000) } }) } };
+    const res = await projectsRouter(auth as never).request('/projects/p-lock', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ aiSettings })
+    }, envFor(db));
+    const row = await db.prepare('SELECT ai_settings FROM projects WHERE id = ?').bind('p-lock').first<{ ai_settings: string | null }>();
+    return { res, stored: row?.ai_settings ?? null };
+  }
+
+  it('answers 422 with the lock message and stores nothing for free and pro owners', async () => {
+    for (const plan of ['free', 'pro'] as const) {
+      const { res, stored } = await patchAi(plan, { default: OTHER });
+      expect(res.status).toBe(422);
+      expect(await res.json()).toEqual({ error: SORTING_MODEL_LOCK_MESSAGE, code: 'model_locked' });
+      expect(stored).toBeNull();
+    }
+  });
+
+  it('still saves the standard model on pro', async () => {
+    const { res, stored } = await patchAi('pro', { default: STANDARD });
+    expect(res.status).toBe(200);
+    expect(JSON.parse(stored!)).toEqual({ default: STANDARD });
+  });
+
+  it('lets an internal owner save another sorting model', async () => {
+    const { res, stored } = await patchAi('internal', { default: OTHER });
+    expect(res.status).toBe(200);
+    expect(JSON.parse(stored!)).toEqual({ default: OTHER });
   });
 });

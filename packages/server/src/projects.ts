@@ -21,7 +21,7 @@ import { mountProjectExportRoutes } from './projects-export';
 import { mountWebhookRoutes, webhookHost } from './projects-webhook';
 import { mountTokenRoutes } from './projects-tokens';
 import { mountReporterSettingsRoutes } from './reporter-routes';
-import { InvalidProjectSettingsError, parseProjectSettings } from './project-settings';
+import { InvalidProjectSettingsError, parseProjectSettings, sortingModelLockViolation } from './project-settings';
 import type { ProjectSettingsPatch } from './project-settings';
 import { widgetThemePatchTouchesProFields } from '@testosaurus/shared';
 import { planFor, planForAccess, projectLimit } from './plans';
@@ -150,6 +150,10 @@ async function handleProjectUpdate(c: ProjectCtx): Promise<Response> {
     throw err;
   }
   if (c.get('workspaceRole') !== 'owner' && patchNeedsOwner(patch)) return c.json({ error: 'owner role required' }, 403);
+  if (patch.aiSettings !== undefined) {
+    const locked = await sortingModelLockViolation(c.env, ownerId, patch.aiSettings);
+    if (locked) return c.json({ error: locked, code: 'model_locked' }, 422);
+  }
   const sets: string[] = [];
   const args: unknown[] = [];
   let themePlanId: PlanId | null = null;
