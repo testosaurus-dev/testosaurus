@@ -98,6 +98,17 @@ describe('minute windows', () => {
   });
 });
 
+describe('whole-day windows', () => {
+  it('counts a week as one window and refuses the seventh send', async () => {
+    const db = await createTestD1();
+    const monday = new Date('2026-10-12T09:00:00.000Z');
+    const results: boolean[] = [];
+    for (let i = 0; i < 7; i += 1) results.push(await allowEmail(db, 'week', 'someone@example.test', 6, { minutes: 10080 }, new Date(monday.getTime() + i * 3_600_000)));
+    expect(results).toEqual([true, true, true, true, true, true, false]);
+    expect(windowEndsAt({ minutes: 10080 }, monday).getTime() - monday.getTime()).toBeLessThanOrEqual(7 * 86_400_000);
+  });
+});
+
 describe('windowEndsAt', () => {
   it('gives the end of the current day, hour or minute window in UTC', () => {
     const now = new Date('2026-10-10T13:24:30.000Z');
