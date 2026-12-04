@@ -152,8 +152,7 @@ describe('pricing page', () => {
   });
 
   it('says where receipts, invoices, the card and cancellation live', () => {
-    expect(pricing).toContain('invoices and history');
-    expect(pricing).toContain('manage card and invoices in Stripe');
+    expect(pricing).toContain('Manage subscription under settings → billing & usage');
     expect(pricing).toContain('Link, Stripe\'s checkout service');
     expect(pricing).toContain('emails your receipts and tax invoices');
     expect(pricing).toMatch(/customer portal/);

@@ -225,7 +225,7 @@ const UPGRADE = 'Upgrade to Pro: EUR 9 a month, VAT included';
 
 function assertNoRemovedControls(test: ScreenTest): void {
   const root = page(test);
-  const words = /top.?up|overage|prepaid|extra usage|community discount|add credit|turn on|20\.30|30%/i;
+  const words = /top.?up|overage|prepaid|extra usage|community discount|add credit|turn on|20\.30|30% (off|discount)/i;
   const allowed = root.querySelector('.cxu-bill-credit-line');
   const text = textOf(root).replace(textOf(allowed), '');
   expect(text).not.toMatch(words);
@@ -368,7 +368,7 @@ describe('billing screen: details, models and alerts', () => {
     expect(details.open).toBe(false);
     openFold(test, 'cxu-bill-details');
     const text = textOf(details);
-    expect(text).toContain('Sep 2026');
+    expect(text).toContain('September 2026');
     expect(text).not.toMatch(/extra reports|charged/);
   });
 

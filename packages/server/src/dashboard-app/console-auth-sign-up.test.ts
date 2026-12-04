@@ -31,7 +31,7 @@ describe('console sign up: the page', () => {
   it('computes the promise and the fact strip from the Free plan', async () => {
     const harness = await open('&auth=signup', signUpFixture());
     expect(heading(harness)).toBe('›start free');
-    expect(text(harness.root.querySelector('.cxl-promise'))).toBe('One app, 100 reports a month, no card.');
+    expect(text(harness.root.querySelector('.cxl-promise'))).toBe('One app, you + 1 teammate, 100 reports a month, all AI-sorted, no card.');
     const cells = Array.from(harness.root.querySelectorAll('.cxc-foot .cxc-fact')).map((cell) => text(cell));
     expect(cells).toEqual(['app1', 'reports a month100', 'no card€0']);
     expect(text(harness.root.getElementById('auth-submit'))).toBe('Start free⏎');
@@ -49,7 +49,7 @@ describe('console sign up: the page', () => {
         });
       }
     });
-    expect(text(harness.root.querySelector('.cxl-promise'))).toBe('3 apps, 250 reports a month, no card.');
+    expect(text(harness.root.querySelector('.cxl-promise'))).toBe('3 apps, you + 1 teammate, 250 reports a month, all AI-sorted, no card.');
     const cells = Array.from(harness.root.querySelectorAll('.cxc-foot .cxc-fact')).map((cell) => text(cell));
     expect(cells).toEqual(['apps3', 'reports a month250', 'no card€0']);
   });

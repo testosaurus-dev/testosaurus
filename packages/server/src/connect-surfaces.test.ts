@@ -26,7 +26,7 @@ function plain(source: string): string {
 }
 
 const ONE_LINER = 'Add Testosaurus to this app by following https://testosaurus.dev/docs/connect.md (read it with curl -fsSL).';
-const FOOTNOTE = 'Your agent opens a page where you sign up or sign in, confirm your email in the same browser if asked, check the code and click Allow. It then creates your app, adds your app’s domain, installs the widget and connects itself so it can fix what testers report. Nothing secret is copied by hand.';
+const FOOTNOTE = 'Your agent opens a page where you sign up or sign in, confirm your email in the same browser if asked, check the code and click Allow. It then creates your app, adds your app’s domain, installs the widget and connects itself so it can fix what your users report. Nothing secret is copied by hand.';
 
 const index = readMarketing('pages/index.astro');
 const installSection = readMarketing('components/InstallSection.astro');

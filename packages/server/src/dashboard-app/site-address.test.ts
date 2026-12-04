@@ -20,6 +20,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.resetModules();
+  document.querySelector('#root')?.replaceWith(Object.assign(document.createElement('div'), { id: 'root' }));
 });
 
 describe('the production dashboard', () => {

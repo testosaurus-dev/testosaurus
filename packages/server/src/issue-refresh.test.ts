@@ -34,7 +34,7 @@ describe('issue refresh side effects', () => {
   beforeEach(async () => {
     db = await createTestD1();
     ownerId = await seedUser(db, `owner-${crypto.randomUUID()}@x.test`, 'password123', 'Owner');
-    await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, webhook_url, webhook_secret) VALUES (?, ?, ?, ?, ?, ?)')
+    await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, webhook_url, webhook_secret, notify_every_report) VALUES (?, ?, ?, ?, ?, ?, 0)')
       .bind('p1', ownerId, 'Web app', new Date().toISOString(), HOOK_URL, 'a2V5')
       .run();
     for (const id of ['s1', 's2']) {

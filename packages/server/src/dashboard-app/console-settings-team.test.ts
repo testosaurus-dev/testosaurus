@@ -245,7 +245,7 @@ describe('inviting', () => {
     expect(buttonNamed(pending, 'copy invite link')).toBeTruthy();
     expect(input.value).toBe('');
     expect(test.calls.toasts.map((toast) => [toast.message, toast.tone])).toContainEqual(['invite sent to teammate@example.com', 'done']);
-    expect(test.ctx.screen.querySelector('[role="meter"]')?.getAttribute('aria-valuetext')).toBe('4 of 5');
+    expect(test.ctx.screen.querySelector('[role="meter"]')).toBeNull();
   });
 
   it('says the link is ready when the email could not be sent', async () => {
@@ -268,7 +268,7 @@ describe('inviting', () => {
 
   it('shows the server explanation in the form alert when the invite is blocked', async () => {
     const fixture = createFixture();
-    members(fixture, [BOB], FREE);
+    members(fixture, [], { ...FREE, occupied: 1 });
     const message = 'Your plan includes 2 seats and stops at the limit. Remove a member to add more members.';
     inviteRoute(fixture, () => undefined, { status: 402, data: { error: message } });
     const test = await mount({ fixture });

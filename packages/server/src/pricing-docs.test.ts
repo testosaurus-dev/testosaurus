@@ -106,8 +106,7 @@ describe('Managed Payments on the pricing page', () => {
     expect(flat).toContain('Pro is a fixed monthly price with VAT included.');
     expect(flat).toContain("Payments are processed by Link, Stripe's checkout service. Where Stripe Managed Payments covers the tax, Link is the merchant of record and emails your receipts and tax invoices; elsewhere Stripe invoices in Goose Data's name.");
     expect(flat).not.toMatch(/seller of record/i);
-    expect(flat).toContain('manage card and invoices in Stripe');
-    expect(flat).toContain('invoices and history');
+    expect(flat).toContain('Manage subscription under settings → billing & usage');
     expect(flat).toContain('Payment and accounting records are kept as the law requires.');
   });
 

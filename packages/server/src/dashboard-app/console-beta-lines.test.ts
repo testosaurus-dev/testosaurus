@@ -3,6 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { BetaInvitationPreview } from './access-api';
 import { betaOfferLines } from './console-beta-lines';
 
+vi.hoisted(() => {
+  const root = document.createElement('div');
+  root.id = 'root';
+  document.body.append(root);
+});
+
 const MICROS = 1_000_000;
 
 function preview(overrides: Partial<BetaInvitationPreview> = {}): BetaInvitationPreview {

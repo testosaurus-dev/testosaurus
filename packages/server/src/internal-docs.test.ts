@@ -136,7 +136,7 @@ describe('deployment guide', () => {
     expect(deployment).toContain('Managed Payments');
     expect(deployment).toContain('2026-07-29.dahlia');
     expect(deployment).toContain('txcd_10103001');
-    expect(deployment).toContain('price_1Ug4aHAohu96XBgtNwsBXZ31');
+    expect(deployment).toContain('price_1UivPXAohu96XBgtw4BDX7pu');
     expect(deployment).toContain('rk_live_');
     expect(deployment).toContain('Email me for approval');
     expect(deployment).toContain('source_key');
