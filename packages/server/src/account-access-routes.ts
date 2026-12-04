@@ -20,7 +20,7 @@ import {
 import { readOfferProgram } from './db/offers';
 import { requeueAfterCredit } from './skipped-requeue';
 import { isPlatformOperator, resolveAccountAccess } from './account-access';
-import { dashboardFeedbackWidget } from './dashboard-feedback';
+import { dashboardFeedbackWidget, siteFeedbackKey } from './dashboard-feedback';
 import {
   operatorTotpKey,
   requireOperatorStepUp,
@@ -71,6 +71,16 @@ export function accountAccessRoutes(auth?: Auth): Hono<AccountAccessApp> {
     return c.json({ error: 'Account access could not be updated' }, 500);
   });
 
+  r.get('/site-feedback-key', async (c) => {
+    const apiKey = await siteFeedbackKey(c.env).catch(() => {
+      console.error(JSON.stringify({ event: 'dashboard_feedback.lookup_failed' }));
+      return null;
+    });
+    if (apiKey === null) return c.body(null, 204);
+    c.header('Cache-Control', 'public, max-age=300');
+    return c.json({ apiKey });
+  });
+
   r.get('/account/access', async (c) => {
     const userId = c.get('session').user.id;
     const workspaceId = c.get('workspaceId');
@@ -82,12 +92,10 @@ export function accountAccessRoutes(auth?: Auth): Hono<AccountAccessApp> {
       readOfferProgram(c.env.DB).then((program) => program.referralsEnabled, () => false),
       workspaceRole === 'member' ? c.env.DB.prepare('SELECT email FROM user WHERE id = ?').bind(workspaceId).first<{ email: string }>() : null
     ]);
-    const feedbackWidget = operator && workspaceRole === 'owner'
-      ? await dashboardFeedbackWidget(c.env, userId).catch(() => {
-          console.error(JSON.stringify({ event: 'dashboard_feedback.lookup_failed' }));
-          return null;
-        })
-      : null;
+    const feedbackWidget = await dashboardFeedbackWidget(c.env).catch(() => {
+      console.error(JSON.stringify({ event: 'dashboard_feedback.lookup_failed' }));
+      return null;
+    });
     return c.json({ access, operator, emailVerified: user?.emailVerified === 1, referralsEnabled, workspaceRole, ownerEmail: workspaceOwner?.email ?? null, feedbackWidget });
   });
 

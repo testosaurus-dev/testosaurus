@@ -3,12 +3,13 @@ export interface ReportProblemWidget {
 }
 
 export interface TestosaurusSdk {
-  init(options: { apiKey: string; endpoint: string; showWelcome: boolean }): Promise<void>;
+  init(options: { apiKey: string; endpoint: string; showWelcome: boolean; reporterEmail?: string }): Promise<void>;
   open(): boolean;
 }
 
 export interface ReportProblemOptions {
   widget: () => ReportProblemWidget | null | undefined;
+  email?: () => string | null | undefined;
   signal: AbortSignal;
   onFailure: () => void;
   loadSdk?: () => Promise<TestosaurusSdk>;
@@ -94,7 +95,8 @@ export function createReportProblem(options: ReportProblemOptions): ReportProble
       const sdk = await (options.loadSdk ?? loadSdkScript)();
       if (signal.aborted || retired || !available()) return;
       started = true;
-      await sdk.init({ apiKey: key, endpoint: window.location.origin, showWelcome: false });
+      const email = options.email?.();
+      await sdk.init({ apiKey: key, endpoint: window.location.origin, showWelcome: false, ...(email ? { reporterEmail: email } : {}) });
       if (signal.aborted || retired || !available()) {
         hideHost();
         return;

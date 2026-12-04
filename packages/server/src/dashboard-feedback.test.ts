@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { D1Database } from '@cloudflare/workers-types';
 import { createApp } from './index';
 import { createTestD1, seedUser } from './test-members';
-import { dashboardFeedbackProjectId, dashboardFeedbackWidget, refusesCaptures } from './dashboard-feedback';
+import { dashboardFeedbackProjectId, dashboardFeedbackWidget, refusesCaptures, siteFeedbackKey } from './dashboard-feedback';
 import type { Env } from './types';
 
 const BASE = 'http://localhost:8787';
@@ -30,13 +30,13 @@ describe('dashboardFeedbackProjectId', () => {
 });
 
 describe('dashboardFeedbackWidget', () => {
-  it('returns the oldest standard token of the owner', async () => {
+  it('returns the oldest passive token whoever owns the project', async () => {
     const db = await createTestD1();
     const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
     await insertProject(db, PROJECT, owner);
     await insertToken(db, PROJECT, 'pk_test-newer', { createdAt: '2026-10-02T00:00:00.000Z' });
     await insertToken(db, PROJECT, 'pk_test-older', { createdAt: '2026-10-01T00:00:00.000Z' });
-    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT }, owner)).toEqual({ apiKey: 'pk_test-older' });
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT })).toEqual({ apiKey: 'pk_test-older' });
   });
 
   it('skips revoked and test-session tokens', async () => {
@@ -46,27 +46,31 @@ describe('dashboardFeedbackWidget', () => {
     await insertToken(db, PROJECT, 'pk_test-revoked', { revoked: true, createdAt: '2026-10-01T00:00:00.000Z' });
     await insertToken(db, PROJECT, 'pk_test-session', { mode: 'active', createdAt: '2026-10-01T00:00:01.000Z' });
     const env = { DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT };
-    expect(await dashboardFeedbackWidget(env, owner)).toBeNull();
+    expect(await dashboardFeedbackWidget(env)).toBeNull();
     await insertToken(db, PROJECT, 'pk_test-live', { createdAt: '2026-10-03T00:00:00.000Z' });
-    expect(await dashboardFeedbackWidget(env, owner)).toEqual({ apiKey: 'pk_test-live' });
+    expect(await dashboardFeedbackWidget(env)).toEqual({ apiKey: 'pk_test-live' });
   });
 
-  it('returns null for a user who does not own the project', async () => {
-    const db = await createTestD1();
-    const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
-    const other = await seedUser(db, 'other@x.test', 'password123', 'Other');
-    await insertProject(db, PROJECT, owner);
-    await insertToken(db, PROJECT, 'pk_test-owned');
-    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT }, other)).toBeNull();
-  });
-
-  it('returns null when the variable is unset', async () => {
+  it('returns null when the variable is unset or the project has no passive token', async () => {
     const db = await createTestD1();
     const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
     await insertProject(db, PROJECT, owner);
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT })).toBeNull();
     await insertToken(db, PROJECT, 'pk_test-owned');
-    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: undefined }, owner)).toBeNull();
-    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: ' ' }, owner)).toBeNull();
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: undefined })).toBeNull();
+    expect(await dashboardFeedbackWidget({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: ' ' })).toBeNull();
+  });
+});
+
+describe('siteFeedbackKey', () => {
+  it('returns only the oldest passive key string', async () => {
+    const db = await createTestD1();
+    const owner = await seedUser(db, 'owner@x.test', 'password123', 'Owner');
+    await insertProject(db, PROJECT, owner);
+    await insertToken(db, PROJECT, 'pk_test-newer', { createdAt: '2026-10-02T00:00:00.000Z' });
+    await insertToken(db, PROJECT, 'pk_test-older', { createdAt: '2026-10-01T00:00:00.000Z' });
+    expect(await siteFeedbackKey({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: PROJECT })).toBe('pk_test-older');
+    expect(await siteFeedbackKey({ DB: db, DASHBOARD_FEEDBACK_PROJECT_ID: undefined })).toBeNull();
   });
 });
 
@@ -85,12 +89,12 @@ describe('GET /api/account/access feedbackWidget', () => {
     vi.restoreAllMocks();
   });
 
-  async function fixture(options: { operator?: boolean; ownsProject?: boolean; flag?: string | undefined } = {}) {
+  async function fixture(options: { operator?: boolean; ownsProject?: boolean; flag?: string | undefined; token?: boolean } = {}) {
     const db = await createTestD1();
     const userId = await seedUser(db, 'operator@x.test', 'password123', 'Operator');
     const otherId = await seedUser(db, 'other@x.test', 'password123', 'Other');
     await insertProject(db, PROJECT, options.ownsProject === false ? otherId : userId);
-    await insertToken(db, PROJECT, 'pk_test-route-widget');
+    if (options.token !== false) await insertToken(db, PROJECT, 'pk_test-route-widget');
     const env = {
       DB: db,
       AUTH_SECRET: SECRET,
@@ -107,33 +111,28 @@ describe('GET /api/account/access feedbackWidget', () => {
       expect(res.status).toBe(200);
       return (await res.json()) as Record<string, unknown>;
     };
-    return { db, userId, otherId, read };
+    const readPublic = async (): Promise<Response> => app.request('/api/site-feedback-key', {}, env);
+    return { db, userId, otherId, read, readPublic };
   }
 
-  it('gives an operator who owns the configured project the standard token key', async () => {
+  it('gives an operator who owns the project the key', async () => {
     const { read } = await fixture();
+    expect((await read()).feedbackWidget).toEqual({ apiKey: 'pk_test-route-widget' });
+  });
+
+  it('gives a non-operator owner the key', async () => {
+    const { read } = await fixture({ operator: false });
     const body = await read();
-    expect(body).toHaveProperty('feedbackWidget');
+    expect(body.operator).toBe(false);
     expect(body.feedbackWidget).toEqual({ apiKey: 'pk_test-route-widget' });
   });
 
-  it('gives null to the same user when not a platform operator', async () => {
-    const { read } = await fixture({ operator: false });
-    const body = await read();
-    expect(body).toHaveProperty('feedbackWidget');
-    expect(body.operator).toBe(false);
-    expect(body.feedbackWidget).toBeNull();
+  it('gives a user who does not own the project the key', async () => {
+    const { read } = await fixture({ ownsProject: false, operator: false });
+    expect((await read()).feedbackWidget).toEqual({ apiKey: 'pk_test-route-widget' });
   });
 
-  it('gives null to an operator who does not own the project', async () => {
-    const { read } = await fixture({ ownsProject: false });
-    const body = await read();
-    expect(body.operator).toBe(true);
-    expect(body).toHaveProperty('feedbackWidget');
-    expect(body.feedbackWidget).toBeNull();
-  });
-
-  it('gives null to an operator-owner who works in another workspace', async () => {
+  it('gives a workspace member the key', async () => {
     const { db, userId, otherId, read } = await fixture();
     const now = new Date().toISOString();
     await db
@@ -142,17 +141,12 @@ describe('GET /api/account/access feedbackWidget', () => {
       .run();
     const body = await read();
     expect(body.workspaceRole).toBe('member');
-    expect(body.operator).toBe(true);
-    expect(body).toHaveProperty('feedbackWidget');
-    expect(body.feedbackWidget).toBeNull();
+    expect(body.feedbackWidget).toEqual({ apiKey: 'pk_test-route-widget' });
   });
 
-  it('gives null when the variable is unset', async () => {
-    const { read } = await fixture({ flag: undefined });
-    const body = await read();
-    expect(body.operator).toBe(true);
-    expect(body).toHaveProperty('feedbackWidget');
-    expect(body.feedbackWidget).toBeNull();
+  it('gives null when the variable is unset or there is no passive token', async () => {
+    expect((await (await fixture({ flag: undefined })).read()).feedbackWidget).toBeNull();
+    expect((await (await fixture({ token: false })).read()).feedbackWidget).toBeNull();
   });
 
   it('gives null and logs only the event name when the token lookup fails', async () => {
@@ -160,11 +154,25 @@ describe('GET /api/account/access feedbackWidget', () => {
     await db.prepare('DROP TABLE app_tokens').run();
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const body = await read();
-    expect(body.operator).toBe(true);
     expect(body).toHaveProperty('feedbackWidget');
     expect(body.feedbackWidget).toBeNull();
     const lines = errors.mock.calls.map((call) => String(call[0]));
     expect(lines).toContain(JSON.stringify({ event: 'dashboard_feedback.lookup_failed' }));
     expect(lines.join('\n')).not.toContain('pk_');
+  });
+
+  it('serves the public site key without a session, cached for five minutes', async () => {
+    const { readPublic } = await fixture();
+    const res = await readPublic();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('public, max-age=300');
+    expect(await res.json()).toEqual({ apiKey: 'pk_test-route-widget' });
+  });
+
+  it('answers 204 for the public site key when the variable is unset or no passive token exists', async () => {
+    const unset = await (await fixture({ flag: undefined })).readPublic();
+    expect(unset.status).toBe(204);
+    const none = await (await fixture({ token: false })).readPublic();
+    expect(none.status).toBe(204);
   });
 });

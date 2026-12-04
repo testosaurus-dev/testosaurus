@@ -9,15 +9,20 @@ export function dashboardFeedbackProjectId(env: Pick<Env, 'DASHBOARD_FEEDBACK_PR
   return id ? id : null;
 }
 
-export async function dashboardFeedbackWidget(env: Pick<Env, 'DB' | 'DASHBOARD_FEEDBACK_PROJECT_ID'>, userId: string): Promise<DashboardFeedbackWidget | null> {
+export async function siteFeedbackKey(env: Pick<Env, 'DB' | 'DASHBOARD_FEEDBACK_PROJECT_ID'>): Promise<string | null> {
   const projectId = dashboardFeedbackProjectId(env);
   if (!projectId) return null;
   const row = await env.DB.prepare(
-    "SELECT t.token FROM app_tokens t JOIN projects p ON p.id = t.project_id WHERE t.project_id = ? AND p.owner_id = ? AND t.revoked_at IS NULL AND t.mode = 'passive' ORDER BY t.created_at ASC, t.id ASC LIMIT 1"
+    "SELECT token FROM app_tokens WHERE project_id = ? AND revoked_at IS NULL AND mode = 'passive' ORDER BY created_at ASC, id ASC LIMIT 1"
   )
-    .bind(projectId, userId)
+    .bind(projectId)
     .first<{ token: string }>();
-  return row ? { apiKey: row.token } : null;
+  return row ? row.token : null;
+}
+
+export async function dashboardFeedbackWidget(env: Pick<Env, 'DB' | 'DASHBOARD_FEEDBACK_PROJECT_ID'>): Promise<DashboardFeedbackWidget | null> {
+  const apiKey = await siteFeedbackKey(env);
+  return apiKey === null ? null : { apiKey };
 }
 
 export function refusesCaptures(env: Pick<Env, 'DASHBOARD_FEEDBACK_PROJECT_ID'>, projectId: string): boolean {

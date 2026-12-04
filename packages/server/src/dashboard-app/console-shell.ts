@@ -369,6 +369,7 @@ export async function mountConsoleApp(host: ConsoleHost): Promise<void> {
 
     const reportProblem = createReportProblem({
       widget: () => host.access()?.feedbackWidget,
+      email: () => host.session.email,
       signal,
       onFailure: () => {
         showConsoleToast('could not open the report form, try again', 'error');
