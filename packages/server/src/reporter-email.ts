@@ -121,7 +121,7 @@ export async function sendToReporter(env: Env, contact: ReporterContactRow, appN
     subject: rendered.subject,
     text: branded.text,
     html: branded.html,
-    ...(message.kind === 'reply' ? { replyTo: message.replyTo } : {}),
+    replyTo: message.kind === 'reply' ? message.replyTo : null,
     headers: { 'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
   }, `reporter_${message.kind}`);
   await insertReporterMessage(env.DB, {

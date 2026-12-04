@@ -14,7 +14,7 @@ export interface OutgoingEmail {
   text: string;
   html: string;
   headers?: Record<string, string>;
-  replyTo?: string;
+  replyTo?: string | null;
 }
 
 function failureCode(err: unknown): string {
@@ -33,7 +33,8 @@ export async function deliverEmail(env: Pick<Env, 'EMAIL' | 'APP_BASE_URL'>, mes
     return false;
   }
   try {
-    await env.EMAIL.send({ ...message, replyTo: message.replyTo ?? mailboxAddress(env, 'support') });
+    const { replyTo, ...rest } = message;
+    await env.EMAIL.send(replyTo === null ? rest : { ...rest, replyTo: replyTo ?? mailboxAddress(env, 'support') });
     return true;
   } catch (err) {
     logFailure(kind, failureCode(err));

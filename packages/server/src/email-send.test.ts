@@ -55,6 +55,14 @@ describe('deliverEmail', () => {
     expect(send.mock.calls[0][0].replyTo).toBe('support@feedback.example.org');
   });
 
+  it('sends without a Reply-To when the message asks for none', async () => {
+    const send = vi.fn().mockResolvedValue({ messageId: 'm1' });
+    const env = { EMAIL: { send }, APP_BASE_URL: PRODUCTION_URL } as unknown as Env;
+
+    await deliverEmail(env, { ...message, replyTo: null }, 'reporter_ack');
+    expect(send.mock.calls[0][0]).not.toHaveProperty('replyTo');
+  });
+
   it('passes extra headers through to the binding', async () => {
     const send = vi.fn().mockResolvedValue({ messageId: 'm1' });
     const env = { EMAIL: { send } } as unknown as Env;
