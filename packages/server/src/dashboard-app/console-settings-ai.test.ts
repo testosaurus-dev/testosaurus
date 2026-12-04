@@ -563,7 +563,7 @@ describe('sorting model lock on Free and Pro', () => {
       expect(text(test.root.querySelector('#cxa-ai-locked'))).toBe('AI sorting uses Big Model and is included in your plan.');
       expect(text(test.root.querySelector('#cxa-ai-usage'))).toBe('12 of 100 AI-sorted reports used this month · billing & usage');
       expect(test.root.querySelector('#cxa-ai-fixes')).not.toBeNull();
-      expect(text(test.root)).not.toMatch(/credit|per report with these models/);
+      expect(test.root.textContent ?? '').not.toMatch(/credit|per report with these models/);
     });
   }
 

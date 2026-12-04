@@ -43,6 +43,7 @@ function isWebUrl(value: string): boolean {
 function reanalyseHidden(submission: Submission): boolean {
   if (submission.distill_state !== 'skipped') return false;
   if (submission.distill_error === 'ai_daily_cap') return utcDay(Date.now()) === utcDay(submission.issue?.lastSeenAt ?? submission.created_at);
+  if (submission.distill_error === 'ai_report_cap') return utcDay(Date.now()).slice(0, 7) === utcDay(submission.issue?.lastSeenAt ?? submission.created_at).slice(0, 7);
   if (submission.distill_error === 'ai_disabled') return getProjectsCache().find((project) => project.id === submission.projectId)?.distill_enabled === false;
   return false;
 }

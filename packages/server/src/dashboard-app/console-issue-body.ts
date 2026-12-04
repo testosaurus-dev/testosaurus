@@ -67,9 +67,11 @@ function failedText(error: string | null): string {
 }
 
 function skippedNotice(error: string | null, context: SummaryContext): NoticeSpec {
-  if (error === 'ai_credit_exhausted') {
+  if (error === 'ai_credit_exhausted' || error === 'ai_report_cap') {
     return {
-      message: 'Not enough AI credit is left this month to analyse this report. Analysis resumes after the monthly reset, then re-analyse. Managed runs use AI credit granted by the Testosaurus team. Write to support@testosaurus.dev.',
+      message: error === 'ai_report_cap'
+        ? "This month's AI-sorted reports are used, so this report waits unsorted. It is sorted automatically from the 1st of next month (UTC)."
+        : "This workspace reached this month's AI sorting limit, so this report waits unsorted. It is sorted automatically after the monthly reset.",
       action: { label: 'open billing & usage', id: 'open-billing', run: context.openBilling }
     };
   }

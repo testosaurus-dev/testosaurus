@@ -264,7 +264,8 @@ describe('manual setup step 3: verify', () => {
   });
 
   it.each([
-    ['ai_credit_exhausted', 'The included AI analysis for this month is used up'],
+    ['ai_credit_exhausted', "reached this month's AI sorting limit"],
+    ['ai_report_cap', "This month's AI-sorted reports are used"],
     ['ai_daily_cap', 'daily limit for AI analysis'],
     ['ai_gateway_missing', 'AI analysis is not available right now']
   ])('words a skipped analysis (%s) without credit talk or codes', async (code, phrase) => {
