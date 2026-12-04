@@ -47,6 +47,9 @@ import { sampleAllWorkspaces } from './sampling';
 import { purgeExpiredData } from './retention';
 import { checkUsageAlerts } from './alerts';
 import { checkBalanceAlerts } from './balance-alerts';
+import { reporterRoutes } from './reporter-routes';
+import { reporterStopRoutes } from './reporter-stop-routes';
+import { eraseReporterContacts, sendReporterFixedNotices } from './reporter-lifecycle';
 import { cronHealthHandler, runCronSchedule } from './cron-health';
 import type { CronSchedule } from './cron-health';
 import type { DistillMessage, Env } from './types';
@@ -192,6 +195,7 @@ const DAILY_CRON: CronSchedule = {
     sampleAllWorkspaces: (env) => sampleAllWorkspaces(env.DB),
     purgeExpiredData: (env) => purgeExpiredData(env.DB, env.SCREENSHOTS, env),
     purgeConnectRequests: (env, controller) => cleanupConnectRequests(env.DB, new Date(controller.scheduledTime)),
+    eraseReporterContacts: (env, controller) => eraseReporterContacts(env, new Date(controller.scheduledTime)),
     checkUsageAlerts: (env) => checkUsageAlerts(env.DB, env, env.EMAIL),
     checkBalanceAlerts: (env) => checkBalanceAlerts(env.DB, env, env.EMAIL),
     sendBetaExpiryNotices: (env, controller) => sendBetaExpiryNotices(env, new Date(controller.scheduledTime)),
@@ -211,7 +215,8 @@ const FREQUENT_CRON: CronSchedule = {
     retryIssueObjectDeletes: (env) => retryIssueObjectDeletes(env.DB, env.SCREENSHOTS),
     reconcileReferralQualifications: (env) => reconcileReferralQualifications(env.DB),
     reconcilePaidReferrals: (env) => reconcilePaidReferrals(env),
-    checkFixMerges: (env) => checkFixMerges(env)
+    checkFixMerges: (env) => checkFixMerges(env),
+    sendReporterFixedNotices: (env, controller) => sendReporterFixedNotices(env, new Date(controller.scheduledTime))
   }
 };
 
@@ -228,6 +233,7 @@ export function createApp(): Hono<AppContext> {
   app.get('/health/cron', cronHealthHandler(CRON_SCHEDULES));
 
   app.route('/api', submitRoutes());
+  app.route('/api', reporterRoutes());
   app.route('/api', dashboardRoutes());
   app.route('/api', accountRoutes());
   app.route('/api', accountAccessRoutes());
@@ -251,6 +257,7 @@ export function createApp(): Hono<AppContext> {
   app.route('/api', consoleStatusRoutes());
   app.route('/api', modelsRoutes());
 
+  app.route('/', reporterStopRoutes());
   app.get('/dashboard', redirectToDashboard);
   app.get('/connect', connectRedirect);
   app.notFound(notFoundHandler);

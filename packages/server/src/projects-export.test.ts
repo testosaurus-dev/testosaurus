@@ -100,7 +100,7 @@ interface ExportBody {
     createdAt: string;
     domains: string[];
     archived: boolean;
-    notifications: { notifyNew: boolean; notifyHighSeverity: boolean; notifyFailedDistill: boolean };
+    notifications: { notifyNew: boolean; notifyHighSeverity: boolean; notifyFailedDistill: boolean; notifyEveryReport: boolean };
     settings: Record<string, unknown>;
   };
   submissions: Array<{
@@ -141,7 +141,7 @@ describe('GET /api/projects/:id/export', () => {
     expect(body.project.name).toBe('Atlas');
     expect(body.project.domains).toEqual(['app.example.com']);
     expect(body.project.archived).toBe(false);
-    expect(body.project.notifications).toEqual({ notifyNew: true, notifyHighSeverity: false, notifyFailedDistill: true });
+    expect(body.project.notifications).toEqual({ notifyNew: true, notifyHighSeverity: false, notifyFailedDistill: true, notifyEveryReport: true });
     expect(body.project.settings.webhookUrl).toBe('https://hook.example.com/in');
     expect(body.project.settings.aiSettings).toEqual({ default: 'openai/gpt-4o-mini' });
     expect(body.project.settings.fixMerges).toEqual({ detect: false, markShipped: false });

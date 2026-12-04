@@ -20,6 +20,7 @@ import { mountGithubRoutes } from './projects-github';
 import { mountProjectExportRoutes } from './projects-export';
 import { mountWebhookRoutes, webhookHost } from './projects-webhook';
 import { mountTokenRoutes } from './projects-tokens';
+import { mountReporterSettingsRoutes } from './reporter-routes';
 import { InvalidProjectSettingsError, parseProjectSettings } from './project-settings';
 import type { ProjectSettingsPatch } from './project-settings';
 import { widgetThemePatchTouchesProFields } from '@testosaurus/shared';
@@ -94,6 +95,10 @@ async function handleProjectList(c: ProjectCtx): Promise<Response> {
     widgetTheme: widgetThemeForPlan(widget_theme, plan.id as PlanId),
     widget_first_seen_at: row.widget_first_seen_at ?? null,
     widget_first_seen_host: row.widget_first_seen_host ?? null,
+    notify_every_report: Number(row.notify_every_report ?? 1),
+    reporter_contact_enabled: Number(row.reporter_contact_enabled ?? 0),
+    reporter_privacy_url: row.reporter_privacy_url ?? null,
+    reporter_fixed_notice: Number(row.reporter_fixed_notice ?? 1),
     webhook_host: webhookHost(webhook_url)
   }));
   return c.json({ items });
@@ -210,24 +215,26 @@ async function handleNotificationsUpdate(c: ProjectCtx): Promise<Response> {
   if (ownership instanceof Response) return ownership;
   const { ownerId, id } = ownership;
   const body = await readJsonBody(c);
-  const { notifyNew, notifyHighSeverity, notifyFailedDistill } = (body ?? {}) as {
+  const { notifyNew, notifyHighSeverity, notifyFailedDistill, notifyEveryReport } = (body ?? {}) as {
     notifyNew?: unknown;
     notifyHighSeverity?: unknown;
     notifyFailedDistill?: unknown;
+    notifyEveryReport?: unknown;
   };
   const row = (await c.env.DB.prepare(
-    'SELECT notify_new, notify_high_severity, notify_failed_distill FROM projects WHERE id = ? AND owner_id = ?'
+    'SELECT notify_new, notify_high_severity, notify_failed_distill, notify_every_report FROM projects WHERE id = ? AND owner_id = ?'
   )
     .bind(id, ownerId)
-    .first()) as { notify_new?: number | null; notify_high_severity?: number | null; notify_failed_distill?: number | null } | null;
+    .first()) as { notify_new?: number | null; notify_high_severity?: number | null; notify_failed_distill?: number | null; notify_every_report?: number | null } | null;
   if (!row) return c.json({ error: 'not found' }, 404);
   const res = await c.env.DB.prepare(
-    'UPDATE projects SET notify_new = ?, notify_high_severity = ?, notify_failed_distill = ? WHERE id = ? AND owner_id = ?'
+    'UPDATE projects SET notify_new = ?, notify_high_severity = ?, notify_failed_distill = ?, notify_every_report = ? WHERE id = ? AND owner_id = ?'
   )
     .bind(
       Number(notifyNew ?? row.notify_new ?? 1),
       Number(notifyHighSeverity ?? row.notify_high_severity ?? 1),
       Number(notifyFailedDistill ?? row.notify_failed_distill ?? 1),
+      Number(notifyEveryReport ?? row.notify_every_report ?? 1),
       id,
       ownerId
     )
@@ -367,6 +374,7 @@ export function projectsRouter(auth?: Auth): Hono<{ Bindings: Env; Variables: Se
   mountProjectExportRoutes(r);
   mountWebhookRoutes(r);
   mountTokenRoutes(r);
+  mountReporterSettingsRoutes(r);
 
   return r;
 }

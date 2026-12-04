@@ -24,9 +24,11 @@ export async function listProjectsByOwner(db: D1Database, ownerId: string): Prom
   widget_theme: string | null; show_branding: number | null;
   submission_count: number | null; first_submission_at: string | null; first_insight_at: string | null;
   webhook_url: string | null; widget_first_seen_at: string | null; widget_first_seen_host: string | null;
+  notify_every_report: number | null; reporter_contact_enabled: number | null; reporter_privacy_url: string | null; reporter_fixed_notice: number | null;
 }>> {
   const res = await db.prepare(
     `SELECT projects.id, projects.name, projects.created_at, projects.domains, projects.turnstile_sitekey, projects.turnstile_source, projects.turnstile_mode, projects.notify_new, projects.notify_high_severity, projects.notify_failed_distill, projects.archived, projects.ai_settings, projects.distill_enabled, projects.widget_theme, projects.show_branding, projects.webhook_url, projects.widget_first_seen_at, projects.widget_first_seen_host,
+       projects.notify_every_report, projects.reporter_contact_enabled, projects.reporter_privacy_url, projects.reporter_fixed_notice,
        activation.submission_count AS submission_count, activation.first_submission_at AS first_submission_at, activation.first_insight_at AS first_insight_at
      FROM projects
      LEFT JOIN (
@@ -48,6 +50,7 @@ export async function listProjectsByOwner(db: D1Database, ownerId: string): Prom
     widget_theme: string | null; show_branding: number | null;
     submission_count: number | null; first_submission_at: string | null; first_insight_at: string | null;
     webhook_url: string | null; widget_first_seen_at: string | null; widget_first_seen_host: string | null;
+    notify_every_report: number | null; reporter_contact_enabled: number | null; reporter_privacy_url: string | null; reporter_fixed_notice: number | null;
   }>;
 }
 

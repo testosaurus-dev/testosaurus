@@ -32,6 +32,8 @@ import { widgetThemeForPlan } from './widget-theme-serve';
 import { logError } from './log';
 import { runAfterResponse } from './after-response';
 import { refusesCaptures } from './dashboard-feedback';
+import { reporterAppName, storeReporterContact } from './reporter-contacts';
+import { sendAcknowledgement } from './reporter-email';
 import {
   UPLOAD_KIND_FOR,
   issueUploadTicket,
@@ -429,6 +431,15 @@ async function handleSubmit(c: Context<SubmitContext>): Promise<Response> {
   if (inserted.status === 'duplicate') return c.json({ id: inserted.id, ok: true }, 200);
   if (inserted.status === 'over_allowance') return exhaustedAllowance(c);
   if (inserted.status === 'project_missing') return reject(c, 404, 'project not found', 'not_found');
+  if (payload.reporter) {
+    const reporter = payload.reporter;
+    try {
+      const contactId = await storeReporterContact(env, { projectId: project, submissionId: id, reporter });
+      if (contactId) await runAfterResponse(c, 'reporter.ack_failed', { projectId: project }, () => sendAcknowledgement(env, contactId));
+    } catch (error) {
+      logError('reporter.store_failed', error, { projectId: project });
+    }
+  }
   if (tokenInfo.ownerId) {
     try {
       await recordActivationOnce(env.DB, {
@@ -532,9 +543,9 @@ function recordWidgetFirstSeen(c: Context<SubmitContext>, projectId: string, hos
 async function handleConfig(c: Context<SubmitContext>): Promise<Response> {
   const env = c.env;
   const tokenInfo = c.get('tokenInfo');
-  const row = await env.DB.prepare('SELECT turnstile_sitekey, turnstile_secret, turnstile_source, turnstile_mode, show_branding, widget_theme, domains, widget_first_seen_at FROM projects WHERE id = ?')
+  const row = await env.DB.prepare('SELECT name, turnstile_sitekey, turnstile_secret, turnstile_source, turnstile_mode, show_branding, widget_theme, domains, widget_first_seen_at, reporter_contact_enabled, reporter_privacy_url FROM projects WHERE id = ?')
     .bind(tokenInfo.projectId)
-    .first<TurnstileRow & { show_branding?: number | null; widget_theme?: string | null; domains?: string | null; widget_first_seen_at?: string | null }>();
+    .first<TurnstileRow & { name?: string | null; show_branding?: number | null; widget_theme?: string | null; domains?: string | null; widget_first_seen_at?: string | null; reporter_contact_enabled?: number | null; reporter_privacy_url?: string | null }>();
   if (row && row.widget_first_seen_at == null) {
     const host = acceptedWidgetHost(c, row.domains);
     if (host) await recordWidgetFirstSeen(c, tokenInfo.projectId, host);
@@ -547,7 +558,11 @@ async function handleConfig(c: Context<SubmitContext>): Promise<Response> {
     turnstileSiteKey: row ? effectiveTurnstileKeys(env, row)?.sitekey ?? null : null,
     turnstileCData: tokenInfo.projectId,
     showBranding,
-    theme: widgetThemeForPlan(row?.widget_theme, plan)
+    theme: widgetThemeForPlan(row?.widget_theme, plan),
+    captures: !refusesCaptures(env, tokenInfo.projectId),
+    reporterContact: row && Number(row.reporter_contact_enabled ?? 0) === 1 && row.reporter_privacy_url && env.AUTH_SECRET
+      ? { appName: reporterAppName(row.name), privacyUrl: row.reporter_privacy_url }
+      : null
   });
 }
 
