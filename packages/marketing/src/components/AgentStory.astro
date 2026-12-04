@@ -13,7 +13,7 @@ const initialTool = 'issue';
       <h2 id="agent-heading">From report <br>to a fix on a branch.</h2>
       <p>Bring your own coding agent. Testosaurus hands it the ranked issue and the evidence. The fix happens in your repo, with your tests, under your review.</p>
       <ol class="coding-steps">
-        <li><span>01</span><div><h3>Testers report.</h3><p>They tell you what broke, or just annoyed them, in your alpha or beta. Page and console come along; screenshots and replay are their choice.</p></div></li>
+        <li><span>01</span><div><h3>Users report.</h3><p>They tell you what broke, or just annoyed them, in your live app. Page and console come along; screenshots and replay are their choice.</p></div></li>
         <li><span>02</span><div><h3>Testosaurus groups and ranks.</h3><p>Reports about the same problem become one issue, ranked by impact: severity first, then how many reports.</p></div></li>
         <li><span>03</span><div><h3>Your agent fixes it.</h3><p>It runs the <code>fix_top_issue</code> prompt (Claude Code: <code>/mcp__testosaurus__fix_top_issue</code>, or <code>/testosaurus:fix</code> with the Claude Code plugin), shows you the evidence, fixes on a branch, runs your tests and records the fix back.</p></div></li>
       </ol>
@@ -21,7 +21,7 @@ const initialTool = 'issue';
       <div class="agent-mascot"><img src="/assets/marketing/testo-point.webp" alt="" width="512" height="567" loading="lazy" decoding="async"><span>Your agent. <br>Your review.</span></div>
     </div>
     <div class="agent-examples">
-      <div class="mcp-introduction"><h3>Your agent works the tester inbox.</h3><p>Connect Claude Code, Codex or any MCP client. It reads the ranked issues with their evidence and asks before it edits.</p></div>
+      <div class="mcp-introduction"><h3>Your agent works the inbox.</h3><p>Connect Claude Code, Codex or any MCP client. It reads the ranked issues with their evidence and asks before it edits.</p></div>
       <div class="agent-terminal">
         <div class="terminal-top"><span class="terminal-title"><span aria-hidden="true">⌘</span> Example: your agent’s session</span><span class="mcp-status"><i aria-hidden="true"></i>MCP</span></div>
         <div class="terminal-body">
@@ -39,31 +39,6 @@ const initialTool = 'issue';
           <div class="agent-ready"><span aria-hidden="true">✓</span><p id="agent-status" role="status" aria-live="polite">Evidence ready for your agent to work from.</p></div>
           <div class="agent-workflow-controls" hidden><span class="workflow-caption">One issue. Three tools. Your review.</span><button type="button" data-workflow-toggle>Replay workflow <span aria-hidden="true">↻</span></button></div>
         </div>
-      </div>
-      <div class="managed-run">
-        <div class="managed-heading"><h3>Run it for me</h3><span class="managed-beta">Beta</span></div>
-        <p>Rather not drive an agent yourself? A coding role in your own GitHub Actions proposes a draft PR that passed your configured tests. It never merges. It needs:</p>
-        <ul class="managed-needs">
-          <li>a Node.js 22 project</li>
-          <li>GitHub repo and workflow authorization</li>
-          <li>prepaid AI credit (the monthly included credit does not fund runs)</li>
-        </ul>
-        <p>You start each run, or opt in to automatic runs for new reports, which open a draft PR without your review.</p>
-        <article class="proposal-example" aria-labelledby="proposal-example-heading">
-          <div class="proposal-topline"><span>Example</span><span class="proposal-draft">Draft PR</span></div>
-          <div class="proposal-content">
-            <span class="proposal-source">RPT–024 → Checkout fixes</span>
-            <h4 id="proposal-example-heading">Show a retry message when checkout fails.</h4>
-            <dl class="proposal-scope">
-              <div><dt>Allowed files</dt><dd><code>src/checkout</code></dd></div>
-              <div><dt>Configured tests</dt><dd><code>npm test -- checkout</code></dd></div>
-              <div><dt>Run cap</dt><dd>€2 <span>in this example</span></dd></div>
-            </dl>
-            <div class="proposal-result"><span aria-hidden="true">✓</span><div><strong>Configured tests passed</strong><span>Draft ready for human review</span></div></div>
-            <p class="proposal-example-note">Example output, not a live run. Review the diff and test results before merging.</p>
-          </div>
-        </article>
-        <a class="managed-docs" href="/docs/mcp#coding-operations">Set up managed runs</a>
       </div>
     </div>
   </div>
@@ -164,180 +139,6 @@ const initialTool = 'issue';
     font: 12px/1.7 ui-monospace, monospace;
     color: #d3e6c4;
     overflow-wrap: anywhere;
-  }
-  .managed-run {
-    margin-top: 34px;
-    padding: 22px;
-    border: 1px solid #2f4d3b;
-    border-radius: 12px;
-    background: #0e2820;
-  }
-  .managed-heading {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .managed-heading h3 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 550;
-    letter-spacing: -0.02em;
-  }
-  .managed-beta {
-    padding: 3px 7px;
-    border: 1px solid #557752;
-    border-radius: 4px;
-    color: #d7e6b6;
-    font-size: 12px;
-    font-weight: 650;
-  }
-  .managed-run > p {
-    max-width: 520px;
-    margin: 10px 0 0;
-    color: #a8bda5;
-    font-size: 14px;
-    line-height: 1.65;
-  }
-  .managed-needs {
-    display: grid;
-    gap: 6px;
-    padding: 0;
-    margin: 10px 0 0;
-    list-style: none;
-    color: #c3d6bb;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .managed-needs li {
-    position: relative;
-    padding-left: 16px;
-  }
-  .managed-needs li::before {
-    position: absolute;
-    content: "";
-    left: 0;
-    top: 0.6em;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #5d8a68;
-  }
-  .proposal-example {
-    overflow: hidden;
-    margin-top: 18px;
-    border: 1px dashed #4a6e55;
-    border-radius: 10px;
-    background: #123024;
-  }
-  .proposal-topline {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 16px;
-    border-bottom: 1px dashed #3b5d3f;
-    color: #b9d2ac;
-    font-size: 12px;
-  }
-  .proposal-draft {
-    border: 1px solid #769174;
-    border-radius: 20px;
-    padding: 3px 8px;
-    color: #e2edcb;
-    font-size: 11px;
-  }
-  .proposal-content {
-    padding: 16px;
-  }
-  .proposal-source {
-    color: #a9c79c;
-    font: 12px/1.5 ui-monospace, monospace;
-  }
-  .proposal-content h4 {
-    margin: 8px 0 0;
-    color: #f1f4dd;
-    font-size: 17px;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-    font-weight: 550;
-  }
-  .proposal-scope {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    padding: 14px 0;
-    margin: 14px 0 0;
-    border-block: 1px solid #3b5d3f;
-  }
-  .proposal-scope dt {
-    margin-bottom: 5px;
-    color: #a5c396;
-    font-size: 12px;
-  }
-  .proposal-scope dd {
-    margin: 0;
-    color: #e0eccc;
-    font-size: 13px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
-  .proposal-scope code {
-    font: 12px/1.5 ui-monospace, monospace;
-  }
-  .proposal-scope dd > span {
-    display: block;
-    color: #a5c396;
-    font-size: 12px;
-  }
-  .proposal-result {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 14px;
-  }
-  .proposal-result > span:first-child {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-    border: 1px solid #79c985;
-    border-radius: 50%;
-    background: #315b36;
-    color: #b6efaa;
-    font-size: 13px;
-  }
-  .proposal-result > div {
-    display: grid;
-    gap: 4px;
-  }
-  .proposal-result strong {
-    color: #c6eead;
-    font-size: 13px;
-    font-weight: 550;
-  }
-  .proposal-result > div > span {
-    color: #b3c7aa;
-    font-size: 12px;
-  }
-  .proposal-example-note {
-    margin: 12px 0 0;
-    color: #a9c19e;
-    font-size: 12px;
-    line-height: 1.6;
-  }
-  .managed-docs {
-    display: inline-block;
-    margin-top: 16px;
-    color: #72e892;
-    font-size: 13px;
-    font-weight: 550;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .managed-docs:hover {
-    color: #fff;
   }
   .mcp-introduction {
     margin: 0 0 20px;
@@ -1019,19 +820,6 @@ const initialTool = 'issue';
       max-width: 100%;
       gap: 19px;
     }
-    .managed-run {
-      margin-top: 28px;
-      padding: 18px;
-    }
-    .proposal-topline {
-      padding: 10px 14px;
-    }
-    .proposal-content {
-      padding: 14px;
-    }
-    .proposal-scope {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

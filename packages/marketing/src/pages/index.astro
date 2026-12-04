@@ -7,8 +7,8 @@ import InstallSection from '../components/InstallSection.astro';
 import ConnectLine from '../components/ConnectLine.astro';
 
 const connectLine = 'Add Testosaurus to this app by following https://testosaurus.dev/docs/connect.md (read it with curl -fsSL).';
-const title = 'Testosaurus — Testers report. Your agent fixes.';
-const description = 'Testers report bugs and frustrations; Testosaurus groups and ranks them so your coding agent (Claude Code, Codex, any MCP client) can fix them. Free for one app, no card.';
+const title = 'Testosaurus — The report-a-problem button that gets bugs fixed.';
+const description = 'The report-a-problem button that gets bugs fixed. Every report is grouped and counted, and the coding agent you already use fixes it. Flat price, AI sorting included, open source, made in the EU.';
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -62,35 +62,35 @@ interface Plan {
 const plans: Plan[] = [
   {
     name: 'Free',
-    label: 'For your next launch',
+    label: 'For your first live app',
     price: '€0',
     description: 'Start listening. Your agent does the fixing.',
     cta: 'Start free',
     featured: false,
     features: [
       '1 app',
-      '100 reports / month',
-      'Unlimited testers',
-      'Coding-agent access over MCP (all prompts and tools)',
-      'AI triage: €1/month included',
-      '90-day retention'
+      'You + 1 teammate',
+      '100 reports a month, all AI-sorted',
+      'Agent access over MCP and the Claude Code plugin',
+      '90-day retention',
+      '“Powered by Testosaurus” badge'
     ]
   },
   {
     name: 'Pro',
     badge: 'Room to grow',
     label: 'For products in motion',
-    price: '€29',
+    price: '€9',
     description: 'More reports. Room for your team. VAT included.',
     cta: 'Get started with Pro',
     featured: true,
     features: [
-      'Everything in Free',
-      '10 apps · 5 seats',
-      '10,000 reports / month',
-      'AI triage: €3/month included, top-ups available',
+      '10 apps',
+      'Unlimited teammates',
+      '1,000 AI-sorted reports a month (later reports are stored and sorted from the 1st of next month)',
+      'Agent access over MCP and the Claude Code plugin',
       '365-day retention',
-      'Remove Testosaurus branding · your colors, wording & tags'
+      'Remove the badge · your colors, wording & tags'
     ]
   }
 ];
@@ -117,12 +117,18 @@ const faqs: Faq[] = [
   },
   {
     question: 'How are reports grouped and ranked?',
-    answer: 'Reports about the same problem become one shared issue: three testers, one broken button, one line in your inbox, not three. Each issue gets an AI summary, category, severity, reproduction steps and a suggested cause to investigate. Issues rank by impact: severity first, then how many reports (reports, not distinct people). The original feedback always stays, and you can collect reports without AI. Free includes €1/month of AI credit for this, Pro €3; how far it goes depends on your model and report size. On Free, AI analysis pauses when it runs out.',
+    answer: 'Reports about the same problem become one shared issue: three users, one broken button, one line in your inbox, not three. Each issue gets an AI summary, category, severity, reproduction steps and a suggested cause to investigate. Issues rank by impact: severity first, then how many reports (reports, not distinct people). The original feedback always stays, and you can collect reports without AI. AI sorting is included: Free sorts 100 reports a month, Pro 1,000.',
     href: '/docs/reports',
-    linkLabel: 'See how reports are analyzed'
+    linkLabel: 'See how reports are sorted'
   },
   {
-    question: 'Can a coding agent fix what testers report?',
+    question: 'What happens past 1,000 reports on Pro?',
+    answer: 'They are stored and sorted from the 1st of next month. Nothing is charged beyond EUR 9.',
+    href: '/docs/pricing',
+    linkLabel: 'See the plans'
+  },
+  {
+    question: 'Can a coding agent fix what users report?',
     answer: 'Yes, and it is your own agent. Connect Claude Code, Codex or any MCP client with an access key and run the fix_top_issue prompt: the agent picks the top-ranked issue, shows you the evidence, asks before editing, fixes it on a branch in your repo, runs your tests and records the fix back.',
     href: '/docs/agents',
     linkLabel: 'Connect your coding agent'
@@ -134,12 +140,13 @@ const faqs: Faq[] = [
     linkLabel: 'Read the agent setup guide'
   },
   {
-    question: 'Can I control spending and take my data with me?',
-    answer: 'Yes. AI costs published model catalog token rates plus 5%, through Vercel AI Gateway. Managed coding runs reserve their maximum budget from prepaid AI credit and return the rest when settled. Set run and monthly coding budgets, usage limits and alerts. On Pro, opt into extra AI report analysis on prepaid credit. Keep it funded with AI credit top-ups. JSON export of your reports is available on every plan.',
-    href: '/docs/pricing',
-    linkLabel: 'Explore usage and billing'
+    question: 'Can I take my data with me?',
+    answer: 'Yes. JSON export of your reports is available on every plan, and the source is open under AGPL-3.0, so you can also run it yourself on your own Cloudflare account.',
+    href: '/docs/self-hosting',
+    linkLabel: 'Read about self-hosting'
   }
 ];
+
 ---
 <Base title={title} description={description} canonical="/">
   <script type="application/ld+json" set:html={jsonLd} />
@@ -148,9 +155,9 @@ const faqs: Faq[] = [
       <div class="mk-hero-grid" aria-hidden="true"></div>
       <div class="mk-container mk-hero-inner">
         <div class="mk-hero-copy">
-          <div class="mk-eyebrow mk-hero-eyebrow"><span aria-hidden="true"></span> FOR WEB APPS IN ALPHA AND BETA</div>
-          <h1 id="hero-title"><span>Testers report.</span> <span>Your agent fixes.</span></h1>
-          <p class="mk-hero-description">Paste one snippet and invite your testers. Testosaurus groups their reports, even the frustrations that never throw an error, into ranked issues with page, console and consented screenshots. Your coding agent picks the top one over MCP, fixes it in your repo and runs your tests.</p>
+          <div class="mk-eyebrow mk-hero-eyebrow"><span aria-hidden="true"></span> FOR LIVE WEB APPS</div>
+          <h1 id="hero-title">The report-a-problem button that gets bugs fixed.</h1>
+          <p class="mk-hero-description">Every report is grouped and counted, and the coding agent you already use fixes it. Flat price, AI sorting included, open source, made in the EU.</p>
           <div class="mk-hero-actions"><a class="mk-button mk-button-primary" href="/dashboard/?auth=signup">Start free</a><a class="mk-button mk-button-secondary" href="#agents">See the agent loop <span aria-hidden="true">↓</span></a></div>
           <div class="mk-hero-connect" data-copy-scope>
             <p class="mk-hero-connect-label">Building with a coding agent? Paste this into it:</p>
@@ -158,7 +165,7 @@ const faqs: Faq[] = [
             <p class="mk-hero-connect-note">It opens a page where you sign up or sign in, check the code and click Allow. Nothing secret to copy.</p>
             <p class="mk-hero-connect-status" role="status" aria-live="polite" data-copy-status></p>
           </div>
-          <p class="mk-hero-free">Free for one app: 100 reports and AI triage a month, no card.</p>
+          <p class="mk-hero-free">Free for one app: 100 AI-sorted reports a month, no card.</p>
         </div>
         <div class="mk-hero-scene" data-hero-scene>
           <div class="mk-hero-orbit" aria-hidden="true"></div>
@@ -175,27 +182,27 @@ const faqs: Faq[] = [
           </article>
         </div>
       </div>
-      <div class="mk-container mk-hero-baseline"><span>FROM TESTER REPORT TO A FIX YOU CAN REVIEW.</span><div><span>Report</span><i aria-hidden="true">→</i><span>Rank</span><i aria-hidden="true">→</i><span>Fix</span></div></div>
+      <div class="mk-container mk-hero-baseline"><span>FROM USER REPORT TO A FIX YOU CAN REVIEW.</span><div><span>Report</span><i aria-hidden="true">→</i><span>Rank</span><i aria-hidden="true">→</i><span>Fix</span></div></div>
     </section>
     <AgentStory />
     <WidgetStory />
     <ProductStory />
     <InstallSection />
     <section class="mk-trust" aria-labelledby="trust-title"><div class="mk-container">
-      <div class="mk-section-heading"><span class="mk-eyebrow">YOUR AGENT. YOUR RULES.</span><h2 id="trust-title">Your testers’ trust. <br>Your control.</h2><p>Testers decide what they share. With your own agent, nothing is pushed or merged without you, and it asks before it edits.</p></div>
+      <div class="mk-section-heading"><span class="mk-eyebrow">YOUR AGENT. YOUR RULES.</span><h2 id="trust-title">Your users’ trust. <br>Your control.</h2><p>Your users decide what they share. With your own agent, nothing is pushed or merged without you, and it asks before it edits.</p></div>
       <div class="mk-trust-grid">
         <article><span class="mk-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z" /><path d="m8 12 3 3 5-6" /></svg></span><h3>Consent comes first</h3><p>Screenshots and replay are opt-in. Replay inputs are masked by default.</p><a href="/docs/privacy">Capture &amp; consent</a></article>
-        <article><span class="mk-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 17h16M8 3v8M16 13v8" /><circle cx="8" cy="7" r="2" fill="currentColor" /><circle cx="16" cy="17" r="2" fill="currentColor" /></svg></span><h3>Set the AI budget</h3><p>Run it for me (beta) spends prepaid credit under a per-run cap you set. Unused credit returns when the run settles.</p><a href="/docs/pricing">Understand billing</a></article>
+        <article><span class="mk-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 17h16M8 3v8M16 13v8" /><circle cx="8" cy="7" r="2" fill="currentColor" /><circle cx="16" cy="17" r="2" fill="currentColor" /></svg></span><h3>One flat price</h3><p>Free costs nothing and Pro is €9 a month, VAT included. AI sorting is included, and nothing is charged beyond the plan.</p><a href="/docs/pricing">See the plans</a></article>
         <article><span class="mk-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5" /></svg></span><h3>Your feedback to keep</h3><p>JSON export of your reports on every plan, plus an API to build your own workflows.</p><a href="/docs/api">Explore the API</a></article>
       </div>
     </div></section>
     <section class="mk-pricing" id="pricing" aria-labelledby="pricing-title"><div class="mk-container"><div class="mk-section-heading mk-pricing-heading"><div><span class="mk-eyebrow">SMALL START. PLENTY OF ROOM.</span><h2 id="pricing-title">Start small. <br>Scale when you’re ready.</h2></div><p>Start free. Add capacity when you need it. <br>Agent access is the same on every plan.</p></div><div class="mk-pricing-grid">{plans.map((plan) => (
       <article class:list={['mk-price-card', { 'mk-price-featured': plan.featured }]}><div class="mk-price-name"><h3>{plan.name}</h3>{plan.badge && <span>{plan.badge}</span>}</div><p class="mk-price-label">{plan.label}</p><div class="mk-price-amount">{plan.price}<span>/month</span></div><p class="mk-price-description">{plan.description}</p><a class:list={['mk-button', plan.name === 'Free' ? 'mk-button-primary' : 'mk-button-outline']} href="/dashboard/?auth=signup">{plan.cta}</a><ul>{plan.features.map((feature) => <li><span aria-hidden="true">✓</span>{feature}</li>)}</ul></article>
-    ))}</div><p class="mk-pricing-note"><strong>Founder beta:</strong> invited founders use Testosaurus at Pro level for free until 2027-03-31, with no card. Pro is €29 a month including VAT: start free, then choose <strong>upgrade to pro</strong> under settings → billing &amp; usage.</p><p class="mk-pricing-note">Need more capacity or specific support? <a href="mailto:support@testosaurus.dev">Let’s talk about a custom plan <span aria-hidden="true">↗</span></a></p><p class="mk-pricing-note">Run it for me (beta): managed coding runs use prepaid AI credit at model rates +5%, with a per-run cap you set. GitHub Actions minutes are billed by GitHub. <a href="/docs/pricing">Full pricing details</a></p></div></section>
+    ))}</div><p class="mk-pricing-note">Invited to the founder beta? You keep your free Pro-level access until its end date, with no card.</p><p class="mk-pricing-note">Need more capacity or specific support? <a href="mailto:support@testosaurus.dev">Let’s talk about a custom plan <span aria-hidden="true">↗</span></a></p><p class="mk-pricing-note">Pro is €9 a month, VAT included, with nothing charged beyond it. <a href="/docs/pricing">Full pricing details</a></p></div></section>
     <section class="mk-faq" aria-labelledby="faq-title"><div class="mk-container mk-faq-grid"><div><span class="mk-eyebrow">A FEW GOOD QUESTIONS</span><h2 id="faq-title">Before you <br>bring Testo in.</h2><p>Something else on your mind? <br><a href="mailto:support@testosaurus.dev">Let’s talk <span aria-hidden="true">↗</span></a></p></div><div class="mk-faq-list">{faqs.map((faq) => (
       <details><summary>{faq.question}<span aria-hidden="true">+</span></summary><div class="mk-faq-answer"><p>{faq.answer}</p><a href={faq.href}>{faq.linkLabel}</a></div></details>
     ))}</div></div></section>
-    <section class="mk-closing" aria-labelledby="closing-title"><div class="mk-container mk-closing-inner"><div class="mk-closing-copy"><span class="mk-eyebrow">FROM REPORT TO FIX.</span><h2 id="closing-title">Your next tester report <br>could start the fix.</h2><p>Testers report. Testosaurus ranks. <br>Your agent fixes and you review.</p><div class="mk-closing-actions"><a class="mk-button mk-button-primary" href="/dashboard/?auth=signup">Start free</a><a class="mk-button mk-button-secondary" href="/docs/quickstart">Read the docs</a></div></div><img src="/assets/marketing/testo-waving.webp" alt="Testo waving you in" width="480" height="480" loading="lazy"></div></section>
+    <section class="mk-closing" aria-labelledby="closing-title"><div class="mk-container mk-closing-inner"><div class="mk-closing-copy"><span class="mk-eyebrow">FROM REPORT TO FIX.</span><h2 id="closing-title">Your next user report <br>could start the fix.</h2><p>Users report. Testosaurus ranks. <br>Your agent fixes and you review.</p><div class="mk-closing-actions"><a class="mk-button mk-button-primary" href="/dashboard/?auth=signup">Start free</a><a class="mk-button mk-button-secondary" href="/docs/quickstart">Read the docs</a></div></div><img src="/assets/marketing/testo-waving.webp" alt="Testo waving you in" width="480" height="480" loading="lazy"></div></section>
   </main>
 </Base>
 
