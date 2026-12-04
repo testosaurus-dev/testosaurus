@@ -149,7 +149,7 @@ function breadcrumbJson(title, key) {
 }
 
 function buildLlmsFiles(pages) {
-  const lines = ['# Testosaurus', '', '> Testers report. Your agent fixes. A feedback widget for web apps in alpha and beta: testers report, Testosaurus groups and ranks the reports, and your coding agent fixes them over MCP. Optional managed coding runs open draft PRs in your GitHub Actions (beta, Node.js 22).', '', '- [Connect your coding agent (instructions for agents)](https://testosaurus.dev/docs/connect.md): the human signs up or signs in, checks the code and clicks Allow in the browser; the agent sets up the project and the widget and connects itself with a Triage key.'];
+  const lines = ['# Testosaurus', '', '> The report-a-problem button that gets bugs fixed. Every report is grouped and counted, and the coding agent you already use fixes it. Flat price, AI sorting included, open source, made in the EU.', '', '- [Connect your coding agent (instructions for agents)](https://testosaurus.dev/docs/connect.md): the human signs up or signs in, checks the code and clicks Allow in the browser; the agent sets up the project and the widget and connects itself with a Triage key.'];
   const full = ['# Testosaurus — full documentation', ''];
   for (const page of pages) {
     const url = docsUrl(page.key);
@@ -173,8 +173,9 @@ export function buildDocs({ manifest, skeleton, articles, sdkHash }) {
       '{{TOC}}': buildToc(headings),
       '{{PAGE_NAVIGATION}}': buildPageNavigation(manifest.groups, manifest.pages, key)
     });
+    const finalHtml = key === 'live-demo' ? html.replace('/assets/site-widget.js', '/assets/demo-widget.js') : html;
     const breadcrumb = `<script type="application/ld+json">${breadcrumbJson(page.title, key)}</script>\n</head>`;
-    pages.push({ key, html: rewriteDocsLinks(html).replace('</head>', () => breadcrumb) });
+    pages.push({ key, html: rewriteDocsLinks(finalHtml).replace('</head>', () => breadcrumb) });
     llmsPages.push({ key, title: page.title, excerpt: page.excerpt || '', article });
     sections[key] = headings.map(({ id, title, content }) => ({ id, title, content }));
   }
