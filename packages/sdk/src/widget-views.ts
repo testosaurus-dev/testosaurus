@@ -14,7 +14,23 @@ export interface WidgetViewDeps {
   showBranding: boolean;
   activeConsentState: ActiveConsentState;
   showWelcome?: boolean;
+  captures?: boolean;
+  reporterContact?: ReporterContactConfig | null;
+  reporterEmail?: string;
 }
+
+export interface ReporterContactConfig {
+  appName: string;
+  privacyUrl: string;
+}
+
+interface PanelOptions {
+  captures: boolean;
+  reporterContact: ReporterContactConfig | null;
+  reporterEmail: string;
+}
+
+const CONTEXT_NOTE = 'Your report includes the page URL, browser details and recent console warnings or errors.';
 
 const PIN_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 0 0-2 3 3 0 0 0-6 0 1 1 0 0 0 0 2z"/></svg>`;
 const CLOSE_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
@@ -77,8 +93,21 @@ function consentScreenMarkup(): string {
       </div>`;
 }
 
-export function buildPanelMarkup(showBranding: boolean, theme: WidgetTheme, mode: SdkMode = 'passive'): string {
-  const inlineConsent = theme.consentStyle === 'checkboxes' && mode !== 'active';
+function reporterMarkup(config: ReporterContactConfig, email: string): string {
+  const privacy = /^https?:\/\//i.test(config.privacyUrl) ? ` <a href="${escapeHtml(config.privacyUrl)}" target="_blank" rel="noopener">Privacy</a>` : '';
+  return `<div id="reporter">
+        <label class="consent-row"><input type="checkbox" id="reporter-optin" aria-controls="reporter-details" /><span>Email me about this report</span></label>
+        <div id="reporter-details" hidden>
+          <label class="field-label" for="reporter-email">Your email</label>
+          <input type="email" id="reporter-email" autocomplete="email" maxlength="254" required value="${escapeHtml(email)}" aria-describedby="reporter-note" />
+          <p id="reporter-note" class="context-note">${escapeHtml(config.appName)} gets your address to reply about this report and to tell you when it is fixed. Every email has a link to stop them.${privacy}</p>
+        </div>
+      </div>`;
+}
+
+export function buildPanelMarkup(showBranding: boolean, theme: WidgetTheme, mode: SdkMode = 'passive', options: Partial<PanelOptions> = {}): string {
+  const captures = options.captures !== false;
+  const inlineConsent = captures && theme.consentStyle === 'checkboxes' && mode !== 'active';
   const tags = theme.tags
     .map((t) => `<button type="button" class="tag" data-tag="${escapeHtml(t.id)}" aria-pressed="false" title="${escapeHtml(t.label)}">${escapeHtml(t.label)}</button>`)
     .join('');
@@ -88,19 +117,20 @@ export function buildPanelMarkup(showBranding: boolean, theme: WidgetTheme, mode
           <span id="panel-title">${escapeHtml(theme.title)}</span>
           <div class="header-actions">
             <button type="button" id="pin" class="icon-btn" title="Pin open" aria-label="Pin open" aria-pressed="false">${PIN_SVG}</button>
-            <button type="button" id="close-panel" class="icon-btn" title="Close" aria-label="Close feedback">${CLOSE_SVG}</button>
+            <button type="button" id="close-panel" class="icon-btn" title="Close" aria-label="Close">${CLOSE_SVG}</button>
           </div>
         </div>
-        ${consentScreenMarkup()}
+        ${captures ? consentScreenMarkup() : ''}
         <div id="panel-form">
-        <label class="field-label" for="raw">Your feedback</label>
+        <label class="field-label" for="raw">Your report</label>
         <textarea id="raw" maxlength="5000" aria-describedby="context-note" placeholder="${escapeHtml(theme.placeholder)}"></textarea>
         <div id="tags" role="group" aria-label="Feedback tags">
           ${tags}
         </div>
         ${inlineConsent ? consentInlineMarkup() : ''}
-        ${!inlineConsent ? '<button type="button" id="capture-settings" aria-label="Change capture options"><span id="capture-state">Choose capture options</span><span class="capture-edit">Change</span></button>' : ''}
-        <p id="context-note" class="context-note">Your report includes the page URL, browser details and recent console warnings or errors. Screenshot and replay are optional.</p>
+        ${captures && !inlineConsent ? '<button type="button" id="capture-settings" aria-label="Change capture options"><span id="capture-state">Choose capture options</span><span class="capture-edit">Change</span></button>' : ''}
+        ${options.reporterContact ? reporterMarkup(options.reporterContact, options.reporterEmail ?? '') : ''}
+        <p id="context-note" class="context-note">${captures ? `${CONTEXT_NOTE} Screenshot and replay are optional.` : CONTEXT_NOTE}</p>
         <div id="turnstile-host"></div>
         <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
         <div id="testo-result" data-testo="success"><img class="testo" src="${RESULT_SUCCESS_ART}" alt="Report sent" width="80" height="80" /></div>
@@ -113,9 +143,9 @@ export function buildPanelMarkup(showBranding: boolean, theme: WidgetTheme, mode
 }
 
 export function buildFabMarkup(theme: WidgetTheme): string {
-  const attributes = 'id="fab" type="button" title="Report feedback" aria-label="Report feedback" aria-expanded="false" aria-controls="panel"';
+  const attributes = 'id="fab" type="button" title="Report a problem" aria-label="Report a problem" aria-expanded="false" aria-controls="panel"';
   if (theme.launcher !== 'dino') {
-    return `<button ${attributes} class="${theme.launcher}">${CHAT_SVG}${theme.launcher === 'pill' ? '<span>Feedback</span>' : ''}</button>`;
+    return `<button ${attributes} class="${theme.launcher}">${CHAT_SVG}${theme.launcher === 'pill' ? '<span>Report a problem</span>' : ''}</button>`;
   }
   return `<button ${attributes}><img id="fab-body" src="${BODY_ART}" alt="" /><img id="fab-hands" src="${HANDS_ART}" alt="" /><span id="fab-hit"></span></button>`;
 }
@@ -139,16 +169,17 @@ function accentVars(theme: WidgetTheme): string {
 
 export function buildWidgetMarkup(deps: WidgetViewDeps): string {
   const surfaceClass = deps.theme.surface === 'light' ? ' surface-light' : '';
-  const promptsMode = deps.theme.consentStyle === 'prompts' && deps.mode !== 'active';
+  const captures = deps.captures !== false;
+  const promptsMode = captures && deps.theme.consentStyle === 'prompts' && deps.mode !== 'active';
   return `
     <style>${STYLES}</style>
     <div id="root" class="${deps.position === 'bottom-left' ? 'bl' : 'br'}${surfaceClass} launcher-${deps.theme.launcher}" style="${accentVars(deps.theme)}">
       ${buildWelcomeMarkup(deps.mode, deps.theme, deps.showWelcome)}
       ${promptsMode ? buildConsentMarkup() : ''}
       ${promptsMode ? buildReplayConsentMarkup() : ''}
-      ${buildPanelMarkup(deps.showBranding, deps.theme, deps.mode)}
+      ${buildPanelMarkup(deps.showBranding, deps.theme, deps.mode, { captures, reporterContact: deps.reporterContact ?? null, reporterEmail: deps.reporterEmail ?? '' })}
       ${buildFabMarkup(deps.theme)}
-      ${buildActiveConsentMarkup(deps.mode, deps.activeConsentState)}
+      ${buildActiveConsentMarkup(deps.mode, captures ? deps.activeConsentState : 'denied')}
     </div>
   `;
 }

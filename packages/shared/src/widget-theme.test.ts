@@ -66,7 +66,7 @@ describe('defaultWidgetTheme', () => {
       launcher: 'dino',
       surface: 'dark',
       consentStyle: 'wizard',
-      title: 'Send feedback',
+      title: 'Report a problem',
       placeholder: 'What happened? What frustrated you?',
       welcomeMessage: "Have feedback? Testo's listening.",
       buttonLabel: 'Send',

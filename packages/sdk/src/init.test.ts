@@ -1376,7 +1376,7 @@ describe('init', () => {
     expect(fab.classList.contains('bubble')).toBe(true);
     expect(fab.querySelector('img')).toBeNull();
     expect(fab.querySelector('svg')).not.toBeNull();
-    expect(fab.getAttribute('aria-label')).toBe('Report feedback');
+    expect(fab.getAttribute('aria-label')).toBe('Report a problem');
   });
 
   it('renders custom tags from the theme', async () => {
@@ -1430,7 +1430,7 @@ describe('init', () => {
     expect(root.classList.contains('surface-light')).toBe(false);
     expect((shadow.querySelector('#fab') as HTMLElement).classList.contains('bubble')).toBe(false);
     (shadow.querySelector('#fab') as HTMLButtonElement).click();
-    expect((shadow.querySelector('#header span') as HTMLElement).textContent).toBe('Send feedback');
+    expect((shadow.querySelector('#header span') as HTMLElement).textContent).toBe('Report a problem');
     const tagBtns = Array.from(shadow.querySelectorAll('.tag')) as HTMLButtonElement[];
     expect(tagBtns.map((b) => b.dataset.tag)).toEqual(['bug', 'confusing', 'idea']);
   });
@@ -1467,7 +1467,7 @@ describe('init', () => {
     (shadow.querySelector('#fab') as HTMLButtonElement).click();
     const header = shadow.querySelector('#header');
     expect(header).not.toBeNull();
-    expect((header!.querySelector('span') as HTMLElement).textContent).toBe('Send feedback');
+    expect((header!.querySelector('span') as HTMLElement).textContent).toBe('Report a problem');
     expect(shadow.querySelector('#pin')).not.toBeNull();
     expect(shadow.querySelector('#close-panel')).not.toBeNull();
     expect(shadow.querySelector('#actions')!.querySelector('#close')).toBeNull();
