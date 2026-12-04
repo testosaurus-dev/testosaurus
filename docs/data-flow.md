@@ -45,6 +45,8 @@ This guide walks one feedback submission end to end: from the browser widget to 
 8. `DISTILL_QUEUE.send({ id, raw, context })` enqueues analysis, with one retry. If the queue refuses both attempts the report is marked failed with `Could not queue analysis` so it can be re-analyzed.
 9. Returns `201 { "id": "<uuid>", "ok": true }`.
 
+A payload with `reporter: { email, consent: true, consentVersion: 1 }` also stores a contact right after step 7 when the app turned reporter emails on (`GET /api/config` offers `reporterContact: { appName, privacyUrl }` only then) and the address is not suppressed, then sends the acknowledgement after the response. Resends of the same `clientSubmissionId` stop at step 4, so they never add a second contact or acknowledgement. The response is the same whether the contact was stored, dropped or capped.
+
 No LLM work happens on the request path — the client gets a fast 201 and analysis happens asynchronously.
 
 `DistillMessage` is `{ id, raw, context, attempt?, reason? }`; `reason: 'refresh'` marks an explicit Re-analyze.
@@ -83,6 +85,10 @@ No LLM work happens on the request path — the client gets a fast 201 and analy
 ```
 
 `category` is one of `bug | confusing | idea | other`; `severity` is one of `low | medium | high | critical`. `suggested_cause` and `provider` are optional. The text is derived from visitor input, so every consumer (the dashboard, webhooks, MCP tools) treats it as untrusted.
+
+## 5b. The reporter hears back
+
+Each new report ends with `announceNewReport`: the signed webhook, then (when the app's every-report toggle is on and the owner's address is verified) one email to the owner, capped at 20 an hour per app. Reporters who left an address get three kinds of mail, all without reporter-supplied text except a console reply written by the team: the acknowledgement at submit time, replies sent from the console (`POST /api/issues/:id/reporter-replies`, `Reply-To` is the replying team member), and one "fixed" email. The fixed email is sent by the five-minute cron when the report's issue family (an issue plus the issues merged into it) is resolved or has a shipped fix, the app still allows it, and the state held for ten minutes (`fixed_seen_at`; reopening clears it). Every email links `/reporter/stop?t=…`: stop emails about this report, or suppress the address for the whole platform. The daily cron erases contacts that stopped, that were fixed more than 30 days ago or that are older than 180 days; deleting a report, app or account erases them at once.
 
 ## 6. Dashboard read
 
