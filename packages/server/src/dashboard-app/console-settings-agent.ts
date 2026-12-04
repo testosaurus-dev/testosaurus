@@ -9,7 +9,7 @@ import { fetchManagementKeys, mintBootstrapToken, mintManagementKey, revokeManag
 import type { ManagementKey, ManagementKeyScope, MintedManagementKey } from './keys-api';
 import { fetchProjects } from './projects-api';
 import { operatorOriginsCard } from './console-operator-origins';
-import { buildAgentPrompt, connectOneLiner } from './settings-connect-agent';
+import { buildAgentPrompt, connectOneLiner, pluginInstallBlock } from './settings-connect-agent';
 import { button, codeBlock, copyButton, field, pageHeader } from './ui';
 
 const INTRO = 'Your coding agent reads issues and records fixes with an access key. App tokens are different: they go in your page.';
@@ -21,8 +21,8 @@ function connectLine(): { node: HTMLElement; copy: () => Promise<boolean> } {
   pre.setAttribute('tabindex', '0');
   pre.setAttribute('role', 'group');
   pre.setAttribute('aria-label', 'agent connect line');
-  const node = el('div', { class: 'ui-code cxu-agent-code' }, [pre, copier.root]);
-  return { node, copy: copier.copy };
+  const code = el('div', { class: 'ui-code cxu-agent-code' }, [pre, copier.root]);
+  return { node: el('div', { class: 'cxu-agent-connect' }, [code, pluginInstallBlock('cxu-muted')]), copy: copier.copy };
 }
 
 function setupPromptForm(ctx: ConsoleScreenContext): HTMLElement {

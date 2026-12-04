@@ -137,7 +137,7 @@ describe('console shell: report a problem', () => {
     await settle();
     expect(byId(harness, 'account-menu').hidden).toBe(true);
     expect(sdk.init).toHaveBeenCalledTimes(1);
-    expect(sdk.init).toHaveBeenCalledWith({ apiKey: KEY, endpoint: window.location.origin, showWelcome: false });
+    expect(sdk.init).toHaveBeenCalledWith({ apiKey: KEY, endpoint: window.location.origin, showWelcome: false, reporterEmail: 'dev@example.com' });
     expect(sdk.open).toHaveBeenCalledTimes(1);
     expect(document.getElementById('testosaurus-sdk')).toBeNull();
   });

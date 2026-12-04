@@ -18,6 +18,7 @@ import {
   saveBody,
   themeAfterSave
 } from './console-widget-model';
+import { reporterContactCard } from './console-settings-reporter-contact';
 import { createPreviewPane } from './console-widget-preview-pane';
 import { el } from './dom';
 import { ApiError, AuthError } from './http';
@@ -216,7 +217,7 @@ function mountEditor(ctx: ConsoleScreenContext, body: HTMLElement, header: HTMLE
   });
   section.querySelector('.cxk-card-head')?.append(draftBadge);
 
-  const layout = el('div', { class: 'cxw-layout' }, [el('div', { class: 'cxw-main' }, [header, section]), el('div', { class: 'cxw-aside' }, [pane.root])]);
+  const layout = el('div', { class: 'cxw-layout' }, [el('div', { class: 'cxw-main' }, [header, section, reporterContactCard(ctx, app, guard, isOwner)]), el('div', { class: 'cxw-aside' }, [pane.root])]);
   body.replaceChildren(layout);
   refresh();
   onDestroy(() => {

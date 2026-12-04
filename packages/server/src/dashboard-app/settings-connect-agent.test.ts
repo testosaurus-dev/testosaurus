@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 let buildAgentPrompt: typeof import('./settings-connect-agent').buildAgentPrompt;
 let connectOneLiner: typeof import('./settings-connect-agent').connectOneLiner;
+let PLUGIN_INSTALL_LINES: typeof import('./settings-connect-agent').PLUGIN_INSTALL_LINES;
+let PLUGIN_CAPTION: typeof import('./settings-connect-agent').PLUGIN_CAPTION;
 
 const ORIGIN = 'https://testosaurus.dev';
 
@@ -10,7 +12,7 @@ beforeAll(async () => {
   const root = document.createElement('div');
   root.id = 'root';
   document.body.append(root);
-  ({ buildAgentPrompt, connectOneLiner } = await import('./settings-connect-agent'));
+  ({ buildAgentPrompt, connectOneLiner, PLUGIN_INSTALL_LINES, PLUGIN_CAPTION } = await import('./settings-connect-agent'));
 });
 
 const NEW_REVOKE = 'When the key is no longer needed, revoke it: settings → agent access → Access keys → revoke.';
@@ -198,5 +200,12 @@ describe('the origin', () => {
   it('writes the connect line with the given origin', () => {
     expect(connectOneLiner('https://testosaurus.dev')).toBe('Add Testosaurus to this app by following https://testosaurus.dev/docs/connect.md (read it with curl -fsSL).');
     expect(connectOneLiner(SELF_HOSTED)).toBe('Add Testosaurus to this app by following https://feedback.example.org/docs/connect.md (read it with curl -fsSL).');
+  });
+});
+
+describe('the Claude Code plugin lines', () => {
+  it('pin the caption and the two install commands', () => {
+    expect(PLUGIN_CAPTION).toBe('Using Claude Code? Install the plugin for /testosaurus:fix and the other commands:');
+    expect([...PLUGIN_INSTALL_LINES]).toEqual(['/plugin marketplace add testosaurus-dev/testosaurus-plugin', '/plugin install testosaurus@testosaurus']);
   });
 });

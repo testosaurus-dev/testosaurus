@@ -1,3 +1,5 @@
+import { issueReportersStyles } from './console-issue-reporters-styles';
+
 export const consoleIssueStyles = `
 .cxs-content { display: flex; flex-direction: column; gap: var(--sp-5); box-sizing: border-box; min-width: 0; }
 .cxs-content[hidden] { display: none; }
@@ -136,4 +138,4 @@ export const consoleIssueStyles = `
 @media (max-width: 640px) {
   .cxs-footer-row .cxk-menu { max-width: calc(100vw - 2 * var(--sp-4)); }
 }
-`;
+${issueReportersStyles}`;

@@ -69,7 +69,7 @@ function failedText(error: string | null): string {
 function skippedNotice(error: string | null, context: SummaryContext): NoticeSpec {
   if (error === 'ai_credit_exhausted') {
     return {
-      message: 'Not enough AI credit is left this month, included or prepaid, to analyse this report. Add credit or wait for the monthly reset, then re-analyse.',
+      message: 'Not enough AI credit is left this month to analyse this report. Analysis resumes after the monthly reset, then re-analyse. Managed runs use AI credit granted by the Testosaurus team. Write to support@testosaurus.dev.',
       action: { label: 'open billing & usage', id: 'open-billing', run: context.openBilling }
     };
   }

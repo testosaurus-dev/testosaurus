@@ -1,3 +1,6 @@
+import { el } from './dom';
+import { codeBlock } from './ui';
+
 const URL_IN_INTENT = /https?:\/\/[^\s"'<>`)\]]+/i;
 const ALLOWED_SITE_IN_INTENT = /\b(?:(?:allow|enable)\s+(?:the\s+)?(?:(?:site|domain|host|origin)\s+)?|add\s+(?:the\s+)?(?:site|domain|host|origin)\s+)((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24})(?![\w@/-]|\.\w)/i;
 
@@ -13,6 +16,14 @@ function extractHostFromIntent(intent: string): string | null {
 
 export function connectOneLiner(origin: string): string {
   return 'Add Testosaurus to this app by following ' + origin + '/docs/connect.md (read it with curl -fsSL).';
+}
+
+export const PLUGIN_CAPTION = 'Using Claude Code? Install the plugin for /testosaurus:fix and the other commands:';
+export const PLUGIN_INSTALL_LINES = ['/plugin marketplace add testosaurus-dev/testosaurus-plugin', '/plugin install testosaurus@testosaurus'] as const;
+
+export function pluginInstallBlock(captionClass: string): HTMLElement {
+  const block = codeBlock({ code: PLUGIN_INSTALL_LINES.join('\n'), ariaLabel: 'Claude Code plugin install lines', copyLabel: 'copy' });
+  return el('div', { class: 'cx-plugin' }, [el('p', { class: captionClass, text: PLUGIN_CAPTION }), block]);
 }
 
 const REVOKE_PATH = 'settings → agent access → Access keys → revoke';

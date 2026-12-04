@@ -37,6 +37,8 @@ test('agent access: the connect line wraps to its last word at desktop and phone
       const copy = await boxOf(page.locator('.cxu-agent-code .ui-copy'));
       const text = await boxOf(line.locator('code'));
       expect(text.right <= copy.left + 1 || text.bottom <= copy.top + 1 || copy.bottom <= text.top + 1).toBe(true);
+      const plugin = page.locator('.cxu-agent-connect [aria-label="Claude Code plugin install lines"]');
+      await expect(plugin).toHaveText('/plugin marketplace add testosaurus-dev/testosaurus-plugin\n/plugin install testosaurus@testosaurus');
     }
   } finally {
     await visitor.context.close();

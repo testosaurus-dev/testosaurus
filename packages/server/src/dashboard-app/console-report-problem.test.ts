@@ -51,7 +51,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function make(widget: { apiKey: string } | null | undefined, sdk: FakeSdk | null, extra: { controller?: AbortController } = {}) {
+function make(widget: { apiKey: string } | null | undefined, sdk: FakeSdk | null, extra: { controller?: AbortController; email?: () => string | null | undefined } = {}) {
   const controller = extra.controller ?? new AbortController();
   const reload = vi.fn();
   const onFailure = vi.fn();
@@ -59,7 +59,7 @@ function make(widget: { apiKey: string } | null | undefined, sdk: FakeSdk | null
     if (!sdk) throw new Error('load failed');
     return sdk;
   });
-  const problem = createReportProblem({ widget: () => widget, signal: controller.signal, onFailure, loadSdk, reload });
+  const problem = createReportProblem({ widget: () => widget, email: extra.email, signal: controller.signal, onFailure, loadSdk, reload });
   return { problem, controller, reload, onFailure, loadSdk };
 }
 
@@ -69,6 +69,13 @@ describe('createReportProblem', () => {
     expect(make(undefined, fakeSdk()).problem.available()).toBe(false);
     expect(make({ apiKey: '' }, fakeSdk()).problem.available()).toBe(false);
     expect(make({ apiKey: KEY }, fakeSdk()).problem.available()).toBe(true);
+  });
+
+  it('passes the signed-in email to init as reporterEmail', async () => {
+    const sdk = fakeSdk();
+    const { problem } = make({ apiKey: KEY }, sdk, { email: () => 'dev@example.com' });
+    await problem.open();
+    expect(sdk.init).toHaveBeenCalledWith({ apiKey: KEY, endpoint: window.location.origin, showWelcome: false, reporterEmail: 'dev@example.com' });
   });
 
   it('does not load anything when not available', async () => {

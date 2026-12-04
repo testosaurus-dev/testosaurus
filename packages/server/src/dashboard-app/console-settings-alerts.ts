@@ -20,6 +20,7 @@ const REPLACE_BODY = 'The old secret stops working immediately. Your receiver mu
 const NEEDS_URL = 'Save a webhook URL first.';
 const TOGGLES_NEED_URL = 'Save a webhook URL below to turn these on.';
 const TIMEOUT_SECONDS = 10;
+const EVERY_COVERS_HIGH = 'Critical and high reports are already in your every-report emails.';
 
 function isWebAddress(value: string): boolean {
   try {
@@ -50,7 +51,20 @@ interface NotificationsCard {
 function notificationsCard(ctx: ConsoleScreenContext, app: Project, guard: LeaveGuard, hostLine: HTMLElement | null, webhookPresent: boolean): NotificationsCard {
   let notifyNew = app.notify_new;
   let notifyFailed = app.notify_failed_distill;
+  const every = toggleRow({
+    id: 'cxa-notify-every',
+    label: 'Email me about every new report',
+    checked: Boolean(app.notify_every_report),
+    onChange: (checked) => describeHigh(checked)
+  });
   const high = toggleRow({ id: 'cxa-notify-high', label: 'Email me about critical and high issues', checked: app.notify_high_severity });
+  const everyHint = el('p', { class: 'cxk-toggle-hint', id: 'cxa-notify-high-hint', text: EVERY_COVERS_HIGH });
+  const describeHigh = (on: boolean): void => {
+    everyHint.hidden = !on;
+    if (on) high.input.setAttribute('aria-describedby', everyHint.id);
+    else high.input.removeAttribute('aria-describedby');
+  };
+  describeHigh(every.checked());
   const created = toggleRow({ id: 'cxa-notify-new', label: 'Send a webhook for new reports', checked: webhookPresent && notifyNew, disabled: !webhookPresent, onChange: (checked) => { notifyNew = checked; } });
   const failed = toggleRow({ id: 'cxa-notify-failed', label: 'Send a webhook when analysis fails', checked: webhookPresent && notifyFailed, disabled: !webhookPresent, onChange: (checked) => { notifyFailed = checked; } });
   const hint = el('p', { class: 'cxa-webhook-toggle-hint', id: 'cxa-notify-webhook-hint', text: TOGGLES_NEED_URL });
@@ -64,21 +78,22 @@ function notificationsCard(ctx: ConsoleScreenContext, app: Project, guard: Leave
   describe(webhookPresent);
   const form = guardedForm({
     fields: [],
-    controls: [high.root, created.root, failed.root, hint],
+    controls: [every.root, high.root, everyHint, created.root, failed.root, hint],
     submit: button({ label: 'save', variant: 'secondary', type: 'submit' }),
     ariaLabel: 'Notifications',
     onAuthError: ctx.onAuthError,
     onSubmit: async () => {
-      const prefs = { notifyNew, notifyHighSeverity: high.checked(), notifyFailedDistill: notifyFailed };
+      const prefs = { notifyNew, notifyHighSeverity: high.checked(), notifyFailedDistill: notifyFailed, notifyEveryReport: every.checked() };
       await saveProjectNotifications(app.id, prefs);
       app.notify_new = prefs.notifyNew;
       app.notify_high_severity = prefs.notifyHighSeverity;
       app.notify_failed_distill = prefs.notifyFailedDistill;
+      app.notify_every_report = prefs.notifyEveryReport;
       tracker.saved();
     }
   });
   const section = card({ heading: 'Notifications', level: 2, description: 'How you want to hear about new reports.', children: hostLine ? [form.root, hostLine] : [form.root] });
-  const tracker = trackDirty(guard, section, 'notifications', () => JSON.stringify([high.checked(), notifyNew, notifyFailed]));
+  const tracker = trackDirty(guard, section, 'notifications', () => JSON.stringify([every.checked(), high.checked(), notifyNew, notifyFailed]));
   const setWebhook = (present: boolean): void => {
     created.input.disabled = !present;
     failed.input.disabled = !present;

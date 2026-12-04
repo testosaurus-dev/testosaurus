@@ -195,9 +195,18 @@ describe('agent path: the step', () => {
     expect(textOf(screen.querySelector('.cxp-code code'))).toBe(ONE_LINER);
     const copy = screen.querySelector('.cxp-code .ui-btn')!;
     expect(spaced(copy)).toBe('copy line C');
-    expect(textOf(screen.querySelector('.cxp-hint'))).toBe("Run it in your app's folder. When it asks, approve the request on the page it opens.");
+    expect(textOf(screen.querySelector('.cxp-step > .cxp-hint'))).toBe("Run it in your app's folder. When it asks, approve the request on the page it opens.");
     expect(test.handle && test.handle.titleLeaf?.()).toBe('Paste this into Claude Code');
     expect(screen.querySelector('.cxp-code .ui-code-scroll')?.getAttribute('aria-label')).toBe('agent connect line');
+  });
+
+  it('shows the Claude Code plugin install lines under the connect line', async () => {
+    const test = await startAgentPath();
+    const screen = test.ctx.screen;
+    const block = screen.querySelector<HTMLElement>('[aria-label="Claude Code plugin install lines"]')!;
+    expect(textOf(block)).toContain('/plugin marketplace add testosaurus-dev/testosaurus-plugin');
+    expect(block.textContent).toBe('/plugin marketplace add testosaurus-dev/testosaurus-plugin\n/plugin install testosaurus@testosaurus');
+    expect(textOf(screen.querySelector('.cxp-connect > .cx-plugin > .cxp-hint'))).toBe('Using Claude Code? Install the plugin for /testosaurus:fix and the other commands:');
   });
 
   it('copies the line from the button and from the C key while the step shows, and frees the key afterwards', async () => {

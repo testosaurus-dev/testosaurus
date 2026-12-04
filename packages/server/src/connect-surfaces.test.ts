@@ -216,3 +216,19 @@ describe('connect one-liner on narrow screens', () => {
     expect(readMarketing('styles/marketing.css')).toMatch(/\.mk-connect-command\s*\{[^}]*white-space:\s*nowrap/);
   });
 });
+
+describe('console agent surfaces', () => {
+  const consoleSource = (name: string): string => readFileSync(join(serverRoot, 'src', 'dashboard-app', name), 'utf8');
+
+  it.each(['console-settings-agent.ts', 'console-setup-agent.ts'])('%s shows the plugin install lines wherever it shows the one-liner', (name) => {
+    const source = consoleSource(name);
+    expect(source).toContain('connectOneLiner(');
+    expect(source).toContain('pluginInstallBlock(');
+  });
+
+  it('pins the plugin install commands', () => {
+    const source = consoleSource('settings-connect-agent.ts');
+    expect(source).toContain("'/plugin marketplace add testosaurus-dev/testosaurus-plugin'");
+    expect(source).toContain("'/plugin install testosaurus@testosaurus'");
+  });
+});

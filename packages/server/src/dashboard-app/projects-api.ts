@@ -12,6 +12,10 @@ export interface Project {
   notify_new: boolean;
   notify_high_severity: boolean;
   notify_failed_distill: boolean;
+  notify_every_report?: boolean | number;
+  reporter_contact_enabled?: boolean | number;
+  reporter_privacy_url?: string | null;
+  reporter_fixed_notice?: boolean | number;
   archived?: boolean;
   ai_settings?: string | null;
   distill_enabled?: boolean;
@@ -36,8 +40,18 @@ export async function exportProjectData(id: string): Promise<Blob> {
   return res.blob();
 }
 
-export function saveProjectNotifications(id: string, prefs: { notifyNew: boolean; notifyHighSeverity: boolean; notifyFailedDistill: boolean }): Promise<{ ok: boolean }> {
+export function saveProjectNotifications(id: string, prefs: { notifyNew: boolean; notifyHighSeverity: boolean; notifyFailedDistill: boolean; notifyEveryReport: boolean }): Promise<{ ok: boolean }> {
   return apiFetch(`/api/projects/${id}/notifications`, undefined, { method: 'PATCH', body: JSON.stringify(prefs) });
+}
+
+export interface ReporterContactSettings {
+  enabled: boolean;
+  privacyUrl: string | null;
+  fixedNotice: boolean;
+}
+
+export function saveReporterContact(id: string, settings: ReporterContactSettings): Promise<ReporterContactSettings> {
+  return apiFetch(`/api/projects/${encodeURIComponent(id)}/reporter-contact`, undefined, { method: 'PUT', body: JSON.stringify(settings) });
 }
 
 export function createProject(name: string): Promise<{ id: string; name: string }> {

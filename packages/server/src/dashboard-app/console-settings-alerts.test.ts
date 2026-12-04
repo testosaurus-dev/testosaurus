@@ -64,6 +64,7 @@ describe('alerts screen', () => {
     expect(root.querySelector('.settings-tabs, .settings-heading, .section-card')).toBeNull();
     expect(Array.from(root.querySelectorAll('.cxk-card-heading')).map((node) => text(node))).toEqual(['Notifications', 'Webhook']);
     expect(Array.from(root.querySelectorAll('.cxk-toggle label')).map((node) => text(node))).toEqual([
+      'Email me about every new report',
       'Email me about critical and high issues',
       'Send a webhook for new reports',
       'Send a webhook when analysis fails'
@@ -78,8 +79,36 @@ describe('alerts screen', () => {
     toggle(test, 'Send a webhook when analysis fails').click();
     save(test, 'Notifications').click();
     await settle();
-    expect(bodiesTo(test.fixture, '/api/projects/p1/notifications', 'PATCH')).toEqual([{ notifyNew: false, notifyHighSeverity: true, notifyFailedDistill: false }]);
+    expect(bodiesTo(test.fixture, '/api/projects/p1/notifications', 'PATCH')).toEqual([{ notifyNew: false, notifyHighSeverity: true, notifyFailedDistill: false, notifyEveryReport: false }]);
     expect(text(test.ctx.screen.querySelector('.cxk-card .form-status'))).toBe('✓ saved');
+  });
+
+  it('saves the every-report toggle with the other notification fields and dirties the card', async () => {
+    const fixture = createFixture();
+    fixture.projects = [{ ...fixture.projects[0], notify_every_report: 1 }];
+    const test = await mount(withWebhook(fixture, { url: null, host: null, secretSet: false }));
+    expect(toggle(test, 'Email me about every new report').checked).toBe(true);
+    toggle(test, 'Email me about every new report').click();
+    expect(test.ctx.screen.querySelector('.cxk-card')!.getAttribute('data-dirty')).toBe('true');
+    toggle(test, 'Email me about every new report').click();
+    expect(test.ctx.screen.querySelector('.cxk-card')!.getAttribute('data-dirty')).not.toBe('true');
+    toggle(test, 'Email me about every new report').click();
+    save(test, 'Notifications').click();
+    await settle();
+    expect(bodiesTo(fixture, '/api/projects/p1/notifications', 'PATCH')).toEqual([{ notifyNew: true, notifyHighSeverity: true, notifyFailedDistill: true, notifyEveryReport: false }]);
+  });
+
+  it('says critical and high reports are covered only while every-report is on', async () => {
+    const test = await mount(withWebhook(createFixture(), { url: null, host: null, secretSet: false }));
+    const hint = (): HTMLElement => test.ctx.screen.querySelector<HTMLElement>('#cxa-notify-high-hint')!;
+    expect(hint().hidden).toBe(true);
+    toggle(test, 'Email me about every new report').click();
+    expect(hint().hidden).toBe(false);
+    expect(text(hint())).toBe('Critical and high reports are already in your every-report emails.');
+    expect(toggle(test, 'Email me about critical and high issues').getAttribute('aria-describedby')).toBe('cxa-notify-high-hint');
+    toggle(test, 'Email me about every new report').click();
+    expect(hint().hidden).toBe(true);
+    expect(toggle(test, 'Email me about critical and high issues').hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('reads the saved values from the app', async () => {
@@ -157,7 +186,7 @@ describe('alerts screen', () => {
     expect(failed.checked).toBe(true);
     save(test, 'Notifications').click();
     await settle();
-    expect(bodiesTo(fixture, '/api/projects/p1/notifications', 'PATCH')).toEqual([{ notifyNew: true, notifyHighSeverity: true, notifyFailedDistill: true }]);
+    expect(bodiesTo(fixture, '/api/projects/p1/notifications', 'PATCH')).toEqual([{ notifyNew: true, notifyHighSeverity: true, notifyFailedDistill: true, notifyEveryReport: false }]);
   });
 
   it('explains the disabled webhook toggles with one shared hint until a URL is saved', async () => {
@@ -205,7 +234,7 @@ describe('alerts screen', () => {
     toggle(test, 'Email me about critical and high issues').click();
     save(test, 'Notifications').click();
     await settle();
-    expect(bodiesTo(fixture, '/api/projects/p1/notifications', 'PATCH')).toEqual([{ notifyNew: true, notifyHighSeverity: false, notifyFailedDistill: true }]);
+    expect(bodiesTo(fixture, '/api/projects/p1/notifications', 'PATCH')).toEqual([{ notifyNew: true, notifyHighSeverity: false, notifyFailedDistill: true, notifyEveryReport: false }]);
   });
 
   it('puts the webhook line in the webhook card for the owner and keeps it in notifications for members', async () => {
