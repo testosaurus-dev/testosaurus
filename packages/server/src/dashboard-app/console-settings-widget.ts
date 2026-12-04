@@ -254,9 +254,12 @@ export const widgetScreen: ConsoleScreen | null = {
       render: (loaded) => {
         if (!ctx.isCurrent()) return;
         release();
+        const heading = header.querySelector('h1');
+        const headingHadFocus = heading !== null && (heading.getRootNode() as ShadowRoot | Document).activeElement === heading;
         mountEditor(ctx, body, header, loaded, (run) => {
           cleanup = run;
         });
+        if (headingHadFocus) heading.focus({ preventScroll: true });
       }
     });
     void controller.run();
