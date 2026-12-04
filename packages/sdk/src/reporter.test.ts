@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reporterContactSchema } from '@testosaurus/shared';
 
 vi.mock('./chunk-loader', () => ({ setChunkFallbackBase: vi.fn(), loadChunk: vi.fn() }));
 vi.mock('./screenshot', () => ({ captureScreenshot: vi.fn().mockResolvedValue('data:image/png;base64,AAAA') }));
@@ -169,6 +170,18 @@ describe('reporter email field and captures switch', () => {
     tick(false);
     expect(q<HTMLButtonElement>('#submit').disabled).toBe(false);
     expect(q('#status').textContent).toBe('');
+  });
+
+  it('accepts exactly the addresses the server accepts, so no ticked report loses its contact', async () => {
+    stubConfig({ reporterContact: CONTACT });
+    const { q, typeReport, tick, typeEmail } = await mount();
+    typeReport();
+    tick(true);
+    for (const email of ['ada@example.com', 'a.b+c@sub.example.co', 'ada@example.c', 'a..b@example.com', '.ada@example.com', 'ada@localhost', 'ada@example.123', 'ada@-example.com']) {
+      typeEmail(email);
+      const serverAccepts = reporterContactSchema.safeParse({ email, consent: true, consentVersion: 1 }).success;
+      expect(q<HTMLButtonElement>('#submit').disabled, email).toBe(!serverAccepts);
+    }
   });
 
   it('sends the exact reporter payload, keeps the address out of the text, and resets after success', async () => {

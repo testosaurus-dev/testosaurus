@@ -218,6 +218,14 @@ describe('reporterContactSchema', () => {
     expect(parsed.reporter).toEqual(contact);
   });
 
+  it('drops an invalid reporter block instead of refusing the report', () => {
+    for (const reporter of [{ ...contact, email: 'not-an-email' }, { ...contact, consent: false }, { ...contact, name: 'Ada' }, 'ada@example.com']) {
+      const parsed = submitPayloadSchema.safeParse({ ...validPayload, reporter });
+      expect(parsed.success).toBe(true);
+      expect(parsed.success && parsed.data.reporter).toBeUndefined();
+    }
+  });
+
   it('keeps the reporter optional', () => {
     expect(submitPayloadSchema.parse(validPayload).reporter).toBeUndefined();
   });

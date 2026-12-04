@@ -12,7 +12,8 @@ const QUEUED_MESSAGE = "Saved. It will send when you're back online.";
 const RETRYING_MESSAGE = "Saved. We'll send it again shortly.";
 export const REPORTER_INVALID_MESSAGE = 'Enter a valid email, or untick \u201cEmail me about this report\u201d.';
 const REPORTER_SENT_MESSAGE = 'Sent. Check your inbox for a confirmation.';
-const EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+// The same rule as the server's reporter schema (zod 3 .email()), so the widget never sends an address the server drops.
+const EMAIL_PATTERN = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9-]*\.)+[A-Z]{2,}$/i;
 
 let typedReporterEmail = '';
 

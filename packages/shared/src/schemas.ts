@@ -49,7 +49,8 @@ export const submitPayloadSchema = z.object({
   turnstileToken: z.string().min(1).max(2048).optional(),
   grant: z.string().min(1).max(200).optional(),
   hp: z.string().max(200).optional(),
-  reporter: reporterContactSchema.optional()
+  // An invalid reporter block is dropped, never the report: losing a bug report is worse than losing the contact.
+  reporter: reporterContactSchema.optional().catch(undefined)
 });
 
 export const ATTACHMENT_KINDS = ['screenshot', 'replay'] as const;

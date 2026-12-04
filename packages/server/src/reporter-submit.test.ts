@@ -85,11 +85,18 @@ describe('POST /api/submit with a reporter', () => {
     expect(new Set(shapes).size).toBe(1);
   });
 
-  it('refuses an invalid reporter block as an invalid payload', async () => {
+  it.each([
+    ['a bad address', { email: 'not-an-email', consent: true, consentVersion: 1 }],
+    ['no consent', { email: REPORTER_EMAIL, consent: false, consentVersion: 1 }],
+    ['an unknown field', { email: REPORTER_EMAIL, consent: true, consentVersion: 1, name: 'Ada' }],
+    ['a string', 'reporter@person.test']
+  ])('keeps the report and drops a reporter block with %s', async (_name, reporter) => {
     const f = await reporterFixture();
-    const res = await submitReport(f, { reporter: { email: 'not-an-email', consent: true, consentVersion: 1 } });
-    expect(res.status).toBe(400);
-    expect(await countRows(f.db, 'SELECT COUNT(*) AS c FROM submissions')).toBe(0);
+    const res = await submitReport(f, { reporter });
+    expect(res.status).toBe(201);
+    expect(await countRows(f.db, 'SELECT COUNT(*) AS c FROM submissions')).toBe(1);
+    expect(await countRows(f.db, 'SELECT COUNT(*) AS c FROM reporter_contacts')).toBe(0);
+    expect(f.env.sent).toHaveLength(0);
   });
 
   it('still accepts the report when the acknowledgement mail fails', async () => {
