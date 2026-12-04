@@ -7,7 +7,7 @@ import type { DistillOutcomeResult, FailedCallRecorder, LlmUsage } from './disti
 import { findDistillSettings, findSubmissionOwner, type DistillSettings } from './db/submissions';
 import { reconcileReferralQualifications } from './db/referrals';
 import { recordActivationOnce } from './db/activation';
-import { deliverDistillFailedWebhook, deliverFailedAnalysisWebhooks, deliverWebhook, sendHighSeverityAlert } from './notify';
+import { announceNewReport, deliverDistillFailedWebhook, deliverFailedAnalysisWebhooks, sendHighSeverityAlert } from './notify';
 import { logError, logFailure } from './log';
 import { aiMicrosSince, currentPeriod, unbilledAiMicrosSince } from './db/usage';
 import { startAutomaticCodingRuns } from './coding-runs';
@@ -641,7 +641,7 @@ async function analyzeAndNotify(queued: DistillMessage, env: Env, run: AnalysisR
     }
   }
   if (unusableAnswer) await deliverDistillFailedWebhook(env, queued.id, issue.id);
-  if (queued.reason !== 'refresh') await deliverWebhook(env, message.id, issue.id, report);
+  if (queued.reason !== 'refresh') await announceNewReport(env, message.id, issue.id, report);
   return outcome;
 }
 

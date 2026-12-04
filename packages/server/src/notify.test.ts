@@ -247,7 +247,7 @@ describe('sendHighSeverityAlert', () => {
           bind() {
             return {
               async first() {
-                return { owner_email: ownerEmail, project_id: 'proj-demo', project_name: 'Demo', notify_high_severity: notifyHighSeverity };
+                return { owner_email: ownerEmail, project_id: 'proj-demo', project_name: 'Demo', notify_high_severity: notifyHighSeverity, notify_every_report: 0 };
               },
               async run() {
                 return { meta: { changes: 1 } };
@@ -334,7 +334,7 @@ describe('sendHighSeverityAlert', () => {
           bind() {
             return {
               async first() {
-                return { owner_email: 'owner@example.com', project_id: 'proj-demo', project_name: 'Demo', notify_high_severity: 1 };
+                return { owner_email: 'owner@example.com', project_id: 'proj-demo', project_name: 'Demo', notify_high_severity: 1, notify_every_report: 0 };
               },
               async run() {
                 if (sql.includes('email_sends')) throw new Error('D1_ERROR: no such table: email_sends');
@@ -372,7 +372,7 @@ describe('sendHighSeverityAlert', () => {
     const ownerId = await seedUser(db, 'cap-owner@x.test', 'password123', 'Cap');
     const now = new Date().toISOString();
     for (const project of ['proj-busy', 'proj-quiet']) {
-      await db.prepare('INSERT INTO projects (id, owner_id, name, created_at) VALUES (?, ?, ?, ?)').bind(project, ownerId, project, now).run();
+      await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, notify_every_report) VALUES (?, ?, ?, ?, 0)').bind(project, ownerId, project, now).run();
     }
     const submissions = ['s1', 's2', 's3', 's4'].map((id) => ({ id, project: 'proj-busy' })).concat([{ id: 's5', project: 'proj-quiet' }]);
     for (const sub of submissions) {
@@ -406,7 +406,7 @@ describe('sendHighSeverityAlert content safety', () => {
           bind() {
             return {
               async first() {
-                return { owner_email: 'owner@example.com', project_id: 'proj-demo', project_name: projectName, notify_high_severity: 1 };
+                return { owner_email: 'owner@example.com', project_id: 'proj-demo', project_name: projectName, notify_high_severity: 1, notify_every_report: 0 };
               },
               async run() {
                 return { meta: { changes: 1 } };
@@ -522,7 +522,7 @@ describe('sendHighSeverityAlert content safety', () => {
     const db = await createTestD1();
     const ownerId = await seedUser(db, 'count-owner@x.test', 'password123', 'Owner');
     const now = new Date().toISOString();
-    await db.prepare('INSERT INTO projects (id, owner_id, name, created_at) VALUES (?, ?, ?, ?)').bind('p-count', ownerId, 'Demo', now).run();
+    await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, notify_every_report) VALUES (?, ?, ?, ?, 0)').bind('p-count', ownerId, 'Demo', now).run();
     await db.prepare("INSERT INTO issue_groups (id, project_id, distill_state, created_at, last_seen_at) VALUES ('issue-count', 'p-count', 'done', ?, ?)").bind(now, now).run();
     for (const id of ['c1', 'c2', 'c3']) {
       await db.prepare('INSERT INTO submissions (id, project, client_key, raw, context, created_at, issue_id) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, 'p-count', 'tok', 'raw', '{}', now, 'issue-count').run();
@@ -542,7 +542,7 @@ describe('sendHighSeverityAlert content safety', () => {
     const db = await createTestD1();
     const ownerId = await seedUser(db, 'unverified-owner@x.test', 'password123', 'Owner', { verified: false });
     const now = new Date().toISOString();
-    await db.prepare('INSERT INTO projects (id, owner_id, name, created_at) VALUES (?, ?, ?, ?)').bind('p-unverified', ownerId, 'Demo', now).run();
+    await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, notify_every_report) VALUES (?, ?, ?, ?, 0)').bind('p-unverified', ownerId, 'Demo', now).run();
     await db.prepare('INSERT INTO submissions (id, project, client_key, raw, context, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind('s-unverified', 'p-unverified', 'tok', 'raw', '{}', now).run();
     const send = vi.fn().mockResolvedValue({ messageId: 'm1' });
     const env = { DB: db, EMAIL: { send }, APP_BASE_URL: 'https://testosaurus.dev' } as unknown as Env;
@@ -673,7 +673,7 @@ describe('mail on a self-hosted domain', () => {
           bind() {
             return {
               async first() {
-                return { owner_email: 'owner@example.com', project_id: 'proj-demo', project_name: 'Demo', notify_high_severity: 1 };
+                return { owner_email: 'owner@example.com', project_id: 'proj-demo', project_name: 'Demo', notify_high_severity: 1, notify_every_report: 0 };
               },
               async run() {
                 return { meta: { changes: 1 } };

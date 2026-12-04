@@ -42,6 +42,7 @@ interface SeedOptions {
   webhookUrl?: string;
   webhookSecret?: string;
   notifyFailedDistill?: number;
+  notifyEveryReport?: number;
   distillError?: string;
   aiSettings?: Record<string, unknown>;
 }
@@ -57,8 +58,8 @@ async function seedSubmission(db: D1Database, options: SeedOptions = {}): Promis
   const projectId = options.projectId ?? 'p1';
   const ownerId = await seedUser(db, `owner-${projectId}@example.com`, 'password123', 'Owner');
   const now = new Date().toISOString();
-  await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, webhook_url, webhook_secret, notify_failed_distill, ai_settings) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(projectId, ownerId, 'Demo', now, options.webhookUrl ?? null, options.webhookSecret ?? null, options.notifyFailedDistill ?? 1, options.aiSettings ? JSON.stringify(options.aiSettings) : null)
+  await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, webhook_url, webhook_secret, notify_failed_distill, ai_settings, notify_every_report) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(projectId, ownerId, 'Demo', now, options.webhookUrl ?? null, options.webhookSecret ?? null, options.notifyFailedDistill ?? 1, options.aiSettings ? JSON.stringify(options.aiSettings) : null, options.notifyEveryReport ?? 0)
     .run();
   await seedReport(db, { submissionId, projectId, context: options.context, distillError: options.distillError });
   return ownerId;
@@ -248,6 +249,18 @@ describe('runDistillation', () => {
     const [input] = send.mock.calls[0] as [{ to: string; subject: string }];
     expect(input.to).toBe('owner-p1@example.com');
     expect(input.subject).toContain('[High]');
+  });
+
+  it('sends the new-report email instead of the high-severity one when every-report is on', async () => {
+    const db = await createTestD1();
+    await seedSubmission(db, { notifyEveryReport: 1 });
+    okFetch();
+    const send = vi.fn().mockResolvedValue({ messageId: 'm1' });
+    await runDistillation({ id: 's1', raw: 'feedback', context }, makeEnv(db, { EMAIL: { send } as unknown as Env['EMAIL'] }));
+    expect(send).toHaveBeenCalledTimes(1);
+    const [input] = send.mock.calls[0] as [{ to: string; subject: string }];
+    expect(input.to).toBe('owner-p1@example.com');
+    expect(input.subject).toMatch(/^\[high\] New report on Demo: /);
   });
 });
 
