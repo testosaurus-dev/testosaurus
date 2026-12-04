@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contextSnapshotSchema, distilledReportSchema, reportGrantRequestSchema, reportGrantSchema, submitPayloadSchema, widgetThemeSchema } from './schemas';
+import { contextSnapshotSchema, distilledReportSchema, REPORTER_CONSENT_VERSION, reporterContactSchema, reportGrantRequestSchema, reportGrantSchema, submitPayloadSchema, widgetThemeSchema } from './schemas';
 import { defaultWidgetTheme } from './widget-theme';
 
 const validPayload = {
@@ -207,5 +207,36 @@ describe('widgetThemeSchema wording', () => {
     expect(widgetThemeSchema.safeParse({ ...defaultWidgetTheme, buttonLabel: ' ' }).success).toBe(false);
     const parsed = widgetThemeSchema.parse({ ...defaultWidgetTheme, title: '  Report a bug  ', placeholder: ' Tell us ', welcomeMessage: ' Hi ', buttonLabel: ' Go ' });
     expect([parsed.title, parsed.placeholder, parsed.welcomeMessage, parsed.buttonLabel]).toEqual(['Report a bug', 'Tell us', 'Hi', 'Go']);
+  });
+});
+
+describe('reporterContactSchema', () => {
+  const contact = { email: 'ada@example.com', consent: true, consentVersion: REPORTER_CONSENT_VERSION };
+
+  it('accepts a valid reporter on the submit payload', () => {
+    const parsed = submitPayloadSchema.parse({ ...validPayload, reporter: contact });
+    expect(parsed.reporter).toEqual(contact);
+  });
+
+  it('keeps the reporter optional', () => {
+    expect(submitPayloadSchema.parse(validPayload).reporter).toBeUndefined();
+  });
+
+  it('trims and lowercases the address', () => {
+    expect(reporterContactSchema.parse({ ...contact, email: '  Ada@Example.COM ' }).email).toBe('ada@example.com');
+  });
+
+  it('rejects missing consent, consent false, a wrong version and extra keys', () => {
+    expect(reporterContactSchema.safeParse({ email: contact.email, consentVersion: 1 }).success).toBe(false);
+    expect(reporterContactSchema.safeParse({ ...contact, consent: false }).success).toBe(false);
+    expect(reporterContactSchema.safeParse({ ...contact, consentVersion: 2 }).success).toBe(false);
+    expect(reporterContactSchema.safeParse({ ...contact, name: 'Ada' }).success).toBe(false);
+  });
+
+  it('rejects an invalid address and one longer than 254 characters', () => {
+    expect(reporterContactSchema.safeParse({ ...contact, email: 'not-an-email' }).success).toBe(false);
+    const long = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(58)}.com`;
+    expect(long).toHaveLength(255);
+    expect(reporterContactSchema.safeParse({ ...contact, email: long }).success).toBe(false);
   });
 });
