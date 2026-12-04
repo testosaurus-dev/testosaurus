@@ -1467,11 +1467,8 @@ svg {
     line-height: 1.04;
     max-width: 100%;
   }
-  .mk-hero h1 > span:first-child {
+  .mk-hero h1 > span {
     white-space: nowrap;
-  }
-  .mk-hero h1 > span:last-child {
-    max-width: 360px;
   }
   .mk-hero-eyebrow {
     margin-bottom: 20px;
@@ -1971,7 +1968,8 @@ svg {
 }
 @media (max-width: 600px) {
   .mk-hero h1 {
-    font-size: clamp(46px, 12vw, 62px);
+    /* line 1 ("The report-a-problem") is ~9em wide and must fit the content box */
+    font-size: min(62px, calc((100vw - 40px) / 9.3));
     line-height: 1.035;
   }
   .mk-hero-description {
@@ -2054,7 +2052,7 @@ svg {
 }
 @media (max-width: 374px) {
   .mk-hero h1 {
-    font-size: 44px;
+    font-size: calc((100vw - 32px) / 9.3);
   }
   .mk-hero-testo {
     width: 214px;
