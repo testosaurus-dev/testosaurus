@@ -112,7 +112,7 @@ test('3. a beta visitor invites a teammate, copies the link and revokes the invi
   try {
     await gotoConsole(page, { view: 'settings', section: 'team', project: visitor.projectId });
     await expect(page.getByText('Invite teammates. Each member uses one seat.')).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
-    await expect(page.getByRole('meter', { name: 'seats' })).toBeVisible();
+    await expect(page.getByRole('meter', { name: 'seats' })).toHaveCount(0);
     await page.locator('#cxu-invite-email').fill('not an address');
     await page.getByRole('button', { name: 'invite', exact: true }).click();
     await expect(page.getByText('Enter a valid email address, like you@example.com.')).toBeVisible();

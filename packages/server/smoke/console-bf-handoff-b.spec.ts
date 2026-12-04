@@ -54,12 +54,12 @@ test('a beta invitation while signed out: landing with the three lines, sign up,
     const token = await createInvitation(operator, address);
     await page.goto(invitationUrl(token));
     await expect(frontHeading(page)).toHaveText("›you're invited to the beta", { timeout: CHROME_TIMEOUT_MS });
-    await expect(page.locator('.cxl-promise')).toHaveText(/^Beta: Pro until .+\. No card, no automatic charge\.$/);
+    await expect(page.locator('.cxl-promise')).toHaveText(/^Founder beta: Pro-level access free until .+\. No card needed\.$/);
     const checks = page.locator('.cxl-checks li');
     await expect(checks).toHaveCount(3);
-    await expect(checks.nth(0)).toHaveText(/^✓\s*\d+ apps? and \d+ seats?$/);
-    await expect(checks.nth(1)).toHaveText(/^✓\s*[\d,]+ reports a month$/);
-    await expect(checks.nth(2)).toHaveText(/^✓\s*.+ of included AI analysis a month, plus a .+ AI grant$/);
+    await expect(checks.nth(0)).toHaveText(/^✓\s*10 apps and unlimited teammates$/);
+    await expect(checks.nth(1)).toHaveText(/^✓\s*1,000 AI-sorted reports a month, up to 10,000 stored$/);
+    await expect(checks.nth(2)).toHaveText(/^✓\s*A .+ grant for managed coding runs$/);
 
     const signedUpAt = Date.now();
     await fillSignUpCanvas(page, 'Beta Hand Off', address, PASSWORD);

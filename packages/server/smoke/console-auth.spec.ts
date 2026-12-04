@@ -20,7 +20,10 @@ test('1. signs up through the canvas with labelled fields and leaves the sign-up
     await openFrontDoor(page, { auth: 'signup' });
     await expect(frontHeading(page)).toHaveText('›start free');
     await expect(page.getByLabel('name', { exact: true })).toBeVisible();
-    await expect(page.locator('.cxc-paper .cxl-promise')).toHaveText(/^One app, \d+ reports? a month, no card\.$/);
+    await expect(page.locator('.cxc-paper .cxl-promise')).toHaveText([
+      'One app, you + 1 teammate, 100 reports a month, all AI-sorted, no card.',
+      'Pro is EUR 9 a month, VAT included: 10 apps, unlimited teammates, 1,000 AI-sorted reports a month.'
+    ]);
     const sent = page.waitForRequest((request) => request.url().includes(SIGN_UP) && request.method() === 'POST');
     await fillSignUpCanvas(page, 'Front Door Smoke', address, PASSWORD);
     const request = await sent;

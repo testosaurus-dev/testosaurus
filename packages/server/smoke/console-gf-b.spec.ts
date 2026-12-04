@@ -78,9 +78,10 @@ test('billing and data: the same storage numbers, aligned meter cards and a visi
     const tops = await meterTrackTops(page);
     expect(tops).toHaveLength(3);
     expect(new Set(tops).size).toBe(1);
-    const ai = await usageSummary(page, 'AI analysis');
-    expect(ai).toMatch(/^(€\d+\.\d{2}|<€0\.01) of €\d+\.\d{2} · /);
-    const storage = await usageSummary(page, 'storage');
+    expect(await usageSummary(page, 'Reports this month')).toMatch(/^[\d,]+ of [\d,]+ · /);
+    expect(await usageSummary(page, 'AI-sorted this month')).toMatch(/^[\d,]+ of 1,000 · /);
+    await expect(page.locator('.cxu-bill .ui-meter-label', { hasText: /^AI analysis$/ })).toHaveCount(0);
+    const storage = await usageSummary(page, 'Storage');
     await gotoConsole(page, { view: 'settings', section: 'data', project: visitor.projectId });
     const usage = page.locator('.cxa-data-usage');
     await expect(usage).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
@@ -171,7 +172,7 @@ test('billing: every usage card uses one layout at each width', async ({ browser
     await gotoConsole(page, { view: 'settings', section: 'billing', project: visitor.projectId });
     await expect(page.locator('.cxu-bill .ui-meter').first()).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
     const desktop = await meterHeads(page);
-    expect(desktop.length).toBeGreaterThanOrEqual(5);
+    expect(desktop.map((card) => card.label)).toEqual(['Reports this month', 'AI-sorted this month', 'Storage', 'Apps']);
     expect(new Set(desktop.map((card) => card.stacked)).size, JSON.stringify(desktop)).toBe(1);
     expect(desktop[0].stacked).toBe(true);
     for (const width of [390, 520, 640]) {

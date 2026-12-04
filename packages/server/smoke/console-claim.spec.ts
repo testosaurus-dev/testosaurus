@@ -14,7 +14,7 @@ test('1. a verified visitor with no app claims a beta invitation on the canvas a
     await expect(page.locator('.cxc-canvas[data-ink="auth"]')).toBeVisible();
     await expect(page.locator('.cxc-paper h1')).toHaveText(/claim beta access/);
     await expect(page.locator('#claim-logout')).toHaveCount(0);
-    await expect(page.locator('.cxb-promise')).toContainText('Beta: Pro until');
+    await expect(page.locator('.cxb-promise')).toContainText('Founder beta: Pro-level access free until');
     await expect(page.locator('.cxb-check')).toHaveCount(3);
     expect(await noHorizontalOverflow(page)).toBe(true);
     const claim = page.getByRole('button', { name: 'Claim beta access' });

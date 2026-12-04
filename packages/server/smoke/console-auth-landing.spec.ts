@@ -28,7 +28,7 @@ test('a beta invitation opened signed out shows the landing with the masked addr
     await expect(page.locator('.cxc-switch a')).toHaveText('already have an account? sign in to claim →');
     expect(new URL(page.url()).searchParams.has('betaInvite')).toBe(false);
     if (!LINES_ARE_STUB) {
-      await expect(page.locator('.cxc-paper .cxl-promise')).toContainText('Pro until');
+      await expect(page.locator('.cxc-paper .cxl-promise')).toHaveText(/^Founder beta: Pro-level access free until .+\. No card needed\.$/);
       await expect(page.locator('.cxc-paper .cxl-checks li')).toHaveCount(3);
     }
   } finally {

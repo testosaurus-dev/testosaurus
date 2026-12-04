@@ -274,8 +274,13 @@ test('11. the AI analysis page has the same width as general, the advanced tag s
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await noHorizontalOverflow(page)).toBe(true);
     for (const id of ['#cxa-ai-fixes']) {
-      const label = await boxOf(page.locator(`${id} .cxk-disclosure-label`));
-      const tag = await boxOf(page.locator(`${id} summary .tag`));
+      const measure = () => page.locator(id).evaluate((node) => {
+        const label = node.querySelector('.cxk-disclosure-label')!.getBoundingClientRect();
+        const tag = node.querySelector('summary .tag')!.getBoundingClientRect();
+        return { label: { top: label.top, right: label.right, height: label.height, width: label.width }, tag: { top: tag.top, left: tag.left } };
+      });
+      await expect.poll(async () => (await measure()).label.width, { message: `${id} laid out at 390 px` }).toBeGreaterThan(0);
+      const { label, tag } = await measure();
       expect(Math.abs(tag.top - label.top), `${id} tag on the label's line`).toBeLessThan(label.height);
       expect(tag.left - label.right, `${id} tag follows the text`).toBeLessThan(24);
       expect(tag.left).toBeGreaterThanOrEqual(label.right - 1);
