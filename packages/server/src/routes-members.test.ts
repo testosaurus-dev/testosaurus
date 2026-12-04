@@ -5,9 +5,7 @@ import { createApp } from './index';
 import type { AppContext } from './index';
 import { createTestD1, SANDBOX_BILLING_ENV, seedUser } from './test-members';
 import { applyPlanSync } from './db/billing';
-import { countOccupiedSeats, putSample, setResourceSettings } from './db/metering';
-import { currentPeriod } from './db/usage';
-import { daysInMonth, previousPeriod } from './monetization';
+import { countOccupiedSeats, setResourceSettings } from './db/metering';
 import type { Env } from './types';
 
 const SESSION_SECRET = 'members-test-secret-0123456789abcdefghijklmnop';
@@ -79,24 +77,11 @@ async function seedInvitedMember(db: D1Database, ownerId: string, email: string)
   return id;
 }
 
-async function seedPreviousMonthSeatSamples(db: D1Database, ownerId: string, seatsPerDay: number): Promise<void> {
-  const period = previousPeriod(currentPeriod());
-  for (let day = 1; day <= daysInMonth(period); day += 1) {
-    await putSample(db, ownerId, 'seats', `${period}-${String(day).padStart(2, '0')}`, seatsPerDay);
-  }
-}
-
 async function seedActiveMember(db: D1Database, ownerId: string, email: string): Promise<void> {
   await db.prepare(
     "INSERT INTO workspace_members (id, owner_id, email, role, status, invited_at, accepted_at) VALUES (?, ?, ?, 'member', 'active', ?, ?)"
   )
     .bind(crypto.randomUUID(), ownerId, email, new Date().toISOString(), new Date().toISOString())
-    .run();
-}
-
-async function seedBalance(db: D1Database, userId: string, micros: number): Promise<void> {
-  await db.prepare('INSERT INTO billing_state (user_id, balance_micros, status, updated_at) VALUES (?, ?, ?, ?)')
-    .bind(userId, micros, 'active', new Date().toISOString())
     .run();
 }
 
@@ -123,22 +108,18 @@ describe('members API', () => {
     const body = (await res.json()) as { items: MemberDoc[]; seats: SeatsSummary };
     expect(body.items).toHaveLength(1);
     expect(body.items[0]).toMatchObject({ ownerId: uid, email: 'pending@x.test', role: 'member', status: 'invited' });
-    expect(body.seats).toEqual({ included: 1, occupied: 2, rateMicros: 5_000_000, overageAllowed: false, overagePaused: false, plan: 'free' });
+    expect(body.seats).toEqual({ included: 2, occupied: 2, rateMicros: null, overageAllowed: false, overagePaused: false, plan: 'free' });
   });
 
-  it('blocks a free owner from inviting with a clear stop-at-limit message', async () => {
+  it('lets a free owner invite one teammate and then blocks with the upgrade message', async () => {
     const db = await createTestD1();
     const { app, cookie } = await signInUser(db, 'free-owner@x.test');
+    const first = await inviteMember(app, cookie, db, 'mate@x.test');
+    expect(first.status).toBe(201);
     const { status, body } = await inviteMember(app, cookie, db, 'anyone@x.test');
     expect(status).toBe(402);
-    expect(body).toMatchObject({
-      rateMicros: 5_000_000,
-      rate: '€5 / seat-month',
-      included: 1,
-      occupied: 1
-    });
-    expect(String(body.error)).toContain('includes 1 seat');
-    expect(String(body.error)).toContain('stops at the limit');
+    expect(body).toMatchObject({ rateMicros: null, rate: '', included: 2, occupied: 2 });
+    expect(body.error).toBe('Your plan includes 2 people. Remove a member or upgrade to Pro for unlimited teammates.');
   });
 
   it('invites within the pro included seats without a cost warning', async () => {
@@ -153,80 +134,17 @@ describe('members API', () => {
     expect(await countOccupiedSeats(db, uid)).toBe(1);
   });
 
-  it('allows an over-included pro invite with prepaid balance and returns the cost warning', async () => {
+  it('never blocks a pro owner, however many people are in the workspace', async () => {
     const db = await createTestD1();
     const { app, cookie, uid } = await signInUser(db, 'pro-over@x.test');
-    await seedBalance(db, uid, 5_000_000);
     await applyPlanSync(db, uid, 'pro', 'sub_over');
     await setResourceSettings(db, uid, 'seats', { overageAllowed: true });
-    for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, uid, `filler${i}@x.test`);
+    for (let i = 0; i < 8; i += 1) await seedInvitedMember(db, uid, `filler${i}@x.test`);
     const { status, body } = await inviteMember(app, cookie, db, 'extra@x.test');
     expect(status).toBe(201);
-    expect(body.costWarning).toBe('This seat exceeds your included 5 seats and bills €5 / seat-month from your prepaid balance.');
-  });
-
-  it('refuses an over-included invite unless credit covers the month so far plus one more seat', async () => {
-    const owner = async (email: string, balance: number) => {
-      const db = await createTestD1();
-      const { app, cookie, uid } = await signInUser(db, email);
-      await seedBalance(db, uid, balance);
-      await applyPlanSync(db, uid, 'pro', `sub_${email}`);
-      await setResourceSettings(db, uid, 'seats', { overageAllowed: true });
-      await seedPreviousMonthSeatSamples(db, uid, 8);
-      for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, uid, `gate${i}@x.test`);
-      return inviteMember(app, cookie, db, 'gated@x.test');
-    };
-    expect((await owner('gate-ok@x.test', 20_000_000)).status).toBe(201);
-    const short = await owner('gate-short@x.test', 19_999_999);
-    expect(short.status).toBe(402);
-    expect(short.body.error).toBe(
-      "Adding a seat beyond your included 5 seats costs €5 / seat-month from your credit, which does not cover this month's extra usage plus another seat. Add credit to keep accepting new members over your plan."
-    );
-  });
-
-  it('refuses a negative balance for an over-included invite', async () => {
-    const db = await createTestD1();
-    const { app, cookie, uid } = await signInUser(db, 'gate-negative@x.test');
-    await seedBalance(db, uid, -1_000_000);
-    await applyPlanSync(db, uid, 'pro', 'sub_gate_negative');
-    await setResourceSettings(db, uid, 'seats', { overageAllowed: true });
-    for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, uid, `neg${i}@x.test`);
-    expect((await inviteMember(app, cookie, db, 'neg@x.test')).status).toBe(402);
-  });
-
-  it('accepts an over-included invite only while credit covers one more seat', async () => {
-    const accept = async (email: string, balance: number) => {
-      const db = await createTestD1();
-      const owner = await signInUser(db, `owner-${email}`);
-      await seedBalance(db, owner.uid, balance);
-      await applyPlanSync(db, owner.uid, 'pro', `sub_${email}`);
-      await setResourceSettings(db, owner.uid, 'seats', { overageAllowed: true });
-      for (let i = 0; i < 4; i += 1) await seedActiveMember(db, owner.uid, `active${i}-${email}`);
-      const inviteId = await seedInvitedMember(db, owner.uid, email);
-      await db.prepare('UPDATE workspace_members SET invite_token = ? WHERE id = ?').bind('c'.repeat(32), inviteId).run();
-      const joiner = await signInUser(db, email);
-      return joiner.app.request('/api/members/accept', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', cookie: joiner.cookie },
-        body: JSON.stringify({ inviteToken: 'c'.repeat(32) })
-      }, sessionEnv(db));
-    };
-    expect((await accept('accept-short@x.test', 4_999_999)).status).toBe(402);
-    expect((await accept('accept-ok@x.test', 5_000_000)).status).toBe(200);
-  });
-
-  it('reports paused seat overage in the seats summary when credit cannot cover another seat', async () => {
-    const db = await createTestD1();
-    const { app, cookie, uid } = await signInUser(db, 'paused-seats@x.test');
-    await applyPlanSync(db, uid, 'pro', 'sub_paused_seats');
-    await setResourceSettings(db, uid, 'seats', { overageAllowed: true });
-    for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, uid, `paused${i}@x.test`);
+    expect(body.costWarning).toBeUndefined();
     const res = await app.request('/api/members', { headers: { cookie } }, sessionEnv(db));
-    const body = (await res.json()) as { seats: SeatsSummary };
-    expect(body.seats.overagePaused).toBe(true);
-    await db.prepare('UPDATE billing_state SET balance_micros = 5000000 WHERE user_id = ?').bind(uid).run();
-    const covered = await app.request('/api/members', { headers: { cookie } }, sessionEnv(db));
-    expect(((await covered.json()) as { seats: SeatsSummary }).seats.overagePaused).toBe(false);
+    expect(((await res.json()) as { seats: SeatsSummary }).seats).toMatchObject({ included: -1, rateMicros: null, overageAllowed: false, overagePaused: false, plan: 'pro' });
   });
 
   it('mails the invite with the owner name and the single app, or their team when the workspace holds several apps', async () => {
@@ -262,29 +180,6 @@ describe('members API', () => {
     const res = await app.request('/api/members', { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ email: 'one-live@x.test' }) }, env);
     expect(res.status).toBe(201);
     expect(sent[0].subject).toContain('invited you to Live App on Testosaurus');
-  });
-
-  it('blocks an over-included invite when the workspace disables seat overage', async () => {
-    const db = await createTestD1();
-    const { app, cookie, uid } = await signInUser(db, 'pro-nolimit@x.test');
-    await applyPlanSync(db, uid, 'pro', 'sub_nolimit');
-    await setResourceSettings(db, uid, 'seats', { overageAllowed: false });
-    for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, uid, `cap${i}@x.test`);
-    const { status, body } = await inviteMember(app, cookie, db, 'blocked@x.test');
-    expect(status).toBe(402);
-    expect(body).toMatchObject({ rateMicros: 5_000_000, rate: '€5 / seat-month', included: 5, occupied: 5 });
-    expect(String(body.error)).toContain('stops at the limit');
-  });
-
-  it('blocks an over-included invite when the balance cannot cover the seat rate', async () => {
-    const db = await createTestD1();
-    const { app, cookie, uid } = await signInUser(db, 'pro-broke@x.test');
-    await applyPlanSync(db, uid, 'pro', 'sub_broke');
-    await setResourceSettings(db, uid, 'seats', { overageAllowed: true });
-    for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, uid, `poor${i}@x.test`);
-    const { status, body } = await inviteMember(app, cookie, db, 'poor@x.test');
-    expect(status).toBe(402);
-    expect(String(body.error)).toContain('€5 / seat-month');
   });
 
   it('lets an enterprise owner invite and accept members beyond five seats with zero balance', async () => {
@@ -333,12 +228,10 @@ describe('members API', () => {
   it('blocks acceptance when the target workspace is at its seat limit', async () => {
     const db = await createTestD1();
     const { app, cookie, uid } = await signInUser(db, 'capped-owner@x.test');
-    await applyPlanSync(db, uid, 'pro', 'sub_capped');
-    await setResourceSettings(db, uid, 'seats', { overageAllowed: false });
     const stale = await inviteMember(app, cookie, db, 'late-joiner@x.test');
     expect(stale.status).toBe(201);
     const staleToken = stale.body.inviteToken as string;
-    for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, uid, `capper${i}@x.test`);
+    await seedActiveMember(db, uid, 'capper0@x.test');
     const joiner = await signInUser(db, 'late-joiner@x.test');
     const late = await joiner.app.request('/api/members/accept', {
       method: 'POST',
@@ -347,8 +240,8 @@ describe('members API', () => {
     }, sessionEnv(db));
     expect(late.status).toBe(402);
     const body = (await late.json()) as { error: string; included: number; occupied: number };
-    expect(body.included).toBe(5);
-    expect(body.occupied).toBe(6);
+    expect(body.included).toBe(2);
+    expect(body.occupied).toBe(3);
     expect(body.error).toBe('This workspace has no free seat; ask the owner to free one.');
     expect(await findActiveMembershipCount(db, joiner.uid)).toBe(0);
   });
@@ -760,67 +653,32 @@ describe('invite preview without a session', () => {
   });
 });
 
-describe('seats: owner plus four members', () => {
-  async function fillAndAccept(db: D1Database, owner: { app: Hono<AppContext>; cookie: string }, prefix: string): Promise<void> {
-    const invites: Array<{ email: string; token: string }> = [];
-    for (let i = 0; i < 4; i += 1) {
-      const email = `${prefix}-mate${i}@x.test`;
-      const invited = await inviteMember(owner.app, owner.cookie, db, email);
+describe('seats: you plus one teammate on Free, unlimited on Pro', () => {
+  it('fits one invited teammate on a free workspace and refuses a second invite', async () => {
+    const db = await createTestD1();
+    const owner = await signInUser(db, 'two-free@x.test');
+    const invited = await inviteMember(owner.app, owner.cookie, db, 'free-mate@x.test');
+    expect(invited.status).toBe(201);
+    const mate = await signInUser(db, 'free-mate@x.test');
+    expect((await acceptAs(mate, db, invited.body.inviteToken as string)).status).toBe(200);
+    const second = await inviteMember(owner.app, owner.cookie, db, 'free-second@x.test');
+    expect(second.status).toBe(402);
+    expect(second.body.error).toBe('Your plan includes 2 people. Remove a member or upgrade to Pro for unlimited teammates.');
+    expect(await countOccupiedSeats(db, owner.uid)).toBe(1);
+  });
+
+  it.each([
+    ['pro', async (db: D1Database, uid: string) => { await applyPlanSync(db, uid, 'pro', 'sub_unl_pro'); }],
+    ['an active beta', async (db: D1Database, uid: string) => { await seedBetaAccess(db, uid); }]
+  ])('never refuses an invite on %s workspace', async (_name, upgrade) => {
+    const db = await createTestD1();
+    const owner = await signInUser(db, `unl-${_name.replace(/\W/g, '')}@x.test`);
+    await upgrade(db, owner.uid);
+    for (let i = 0; i < 7; i += 1) {
+      const invited = await inviteMember(owner.app, owner.cookie, db, `unl-${_name.replace(/\W/g, '')}-mate${i}@x.test`);
       expect(invited.status).toBe(201);
-      invites.push({ email, token: invited.body.inviteToken as string });
     }
-    for (const invite of invites) {
-      const mate = await signInUser(db, invite.email);
-      expect((await acceptAs(mate, db, invite.token)).status).toBe(200);
-    }
-    const fifth = await inviteMember(owner.app, owner.cookie, db, `${prefix}-fifth@x.test`);
-    expect(fifth.status).toBe(402);
-  }
-
-  it('fits four invited members on a pro workspace and refuses a fifth invite', async () => {
-    const db = await createTestD1();
-    const owner = await signInUser(db, 'five-pro@x.test');
-    await applyPlanSync(db, owner.uid, 'pro', 'sub_five_pro');
-    await fillAndAccept(db, owner, 'pro');
-    expect(await countOccupiedSeats(db, owner.uid)).toBe(4);
-  });
-
-  it('fits four invited members on an active beta workspace and refuses a fifth invite', async () => {
-    const db = await createTestD1();
-    const owner = await signInUser(db, 'five-beta@x.test');
-    await seedBetaAccess(db, owner.uid);
-    await fillAndAccept(db, owner, 'beta');
-    expect(await countOccupiedSeats(db, owner.uid)).toBe(4);
-  });
-
-  it('lets a pro workspace with overage on and no balance accept its fourth member', async () => {
-    const db = await createTestD1();
-    const owner = await signInUser(db, 'five-overage@x.test');
-    await applyPlanSync(db, owner.uid, 'pro', 'sub_five_overage');
-    await setResourceSettings(db, owner.uid, 'seats', { overageAllowed: true });
-    const tokens: Array<{ email: string; token: string }> = [];
-    for (let i = 0; i < 4; i += 1) {
-      const email = `overage-mate${i}@x.test`;
-      const invited = await inviteMember(owner.app, owner.cookie, db, email);
-      expect(invited.status).toBe(201);
-      tokens.push({ email, token: invited.body.inviteToken as string });
-    }
-    for (const invite of tokens) {
-      const mate = await signInUser(db, invite.email);
-      expect((await acceptAs(mate, db, invite.token)).status).toBe(200);
-    }
-    expect(await countOccupiedSeats(db, owner.uid)).toBe(4);
-  });
-
-  it('words the pro stop-at-limit message without telling a pro owner to upgrade', async () => {
-    const db = await createTestD1();
-    const owner = await signInUser(db, 'copy-pro@x.test');
-    await applyPlanSync(db, owner.uid, 'pro', 'sub_copy_pro');
-    for (let i = 0; i < 4; i += 1) await seedInvitedMember(db, owner.uid, `copy-fill${i}@x.test`);
-    const blocked = await inviteMember(owner.app, owner.cookie, db, 'copy-extra@x.test');
-    expect(blocked.status).toBe(402);
-    expect(String(blocked.body.error)).toContain('stops at the limit');
-    expect(String(blocked.body.error)).not.toContain('Upgrade to a paid plan');
+    expect(await countOccupiedSeats(db, owner.uid)).toBe(7);
   });
 });
 

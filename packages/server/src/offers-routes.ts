@@ -5,7 +5,7 @@ import type { Env, SessionVars } from './types';
 import type { Auth } from './auth';
 import { sessionGuard } from './dashboard';
 import { AccountAccessError } from './db/account-access';
-import { claimDiscountInvitation, createDiscountInvitation, inspectDiscountInvitation, revokeDiscountInvitation, setOfferAdmissionCap } from './db/offers';
+import { setOfferAdmissionCap } from './db/offers';
 import { claimReferral, createReferralLink, getOperatorOffers, getOwnerOffers, inspectReferralLink, reviewReferral } from './db/referrals';
 import { getPromotionalCreditSummary } from './db/promotional-grants';
 import { isPlatformOperator } from './account-access';
@@ -14,7 +14,6 @@ import { requireOperatorStepUp } from './operator-step-up';
 
 type OfferApp = { Bindings: Env; Variables: SessionVars };
 
-const tokenSchema = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).strict();
 const mutation = z.object({ reason: z.string().trim().min(1).max(500), idempotencyKey: z.string().regex(/^[a-zA-Z0-9_-]{6,100}$/) });
 
 export function offerRoutes(auth?: Auth): Hono<OfferApp> {
@@ -35,7 +34,6 @@ export function offerRoutes(auth?: Auth): Hono<OfferApp> {
     });
   }
   r.use('/offers', guard);
-  r.use('/offers/discount/claim', guard);
   r.use('/referrals/link', guard);
   r.use('/referrals/claim', guard);
   for (const path of ['/operator/offers', '/operator/offers/*']) {
@@ -59,15 +57,7 @@ export function offerRoutes(auth?: Auth): Hono<OfferApp> {
     return c.json({ ownerId, ...offers, workspace: { ownerId: workspaceId, promotionalCredit: workspaceId === ownerId ? offers.promotionalCredit : await getPromotionalCreditSummary(c.env.DB, workspaceId) } });
   });
 
-  r.post('/offers/discount/inspect', async (c) => {
-    const { token } = tokenSchema.parse(await c.req.json());
-    return c.json(await inspectDiscountInvitation(c.env.DB, token));
-  });
-
-  r.post('/offers/discount/claim', async (c) => {
-    const { token } = tokenSchema.parse(await c.req.json());
-    return c.json(await claimDiscountInvitation(c.env.DB, c.get('session').user.id, token));
-  });
+  r.all('/offers/discount/*', (c) => c.json({ error: 'not found' }, 404));
 
   r.post('/referrals/inspect', async (c) => {
     const { code } = z.object({ code: z.string().regex(/^[a-f0-9]{64}$/) }).strict().parse(await c.req.json());
@@ -94,19 +84,8 @@ export function offerRoutes(auth?: Auth): Hono<OfferApp> {
     return c.json({ program: await setOfferAdmissionCap(c.env.DB, c.get('session').user.id, body.admissionCap, body.reason, body.idempotencyKey) });
   });
 
-  r.post('/operator/offers/discount-invites', async (c) => {
-    const body = z.object({ email: z.string().email().max(254), expiresInDays: z.number().int().min(1).max(30).optional() }).strict().parse(await c.req.json());
-    const created = await createDiscountInvitation(c.env.DB, c.get('session').user.id, body.email, body.expiresInDays);
-    const url = new URL('/dashboard/', c.env.APP_BASE_URL ?? c.req.url);
-    url.hash = `discountInvite=${created.token}`;
-    return c.json({ invite: created.invite, claimUrl: url.toString() }, 201);
-  });
-
-  r.post('/operator/offers/discount-invites/:id/revoke', async (c) => {
-    z.object({}).strict().parse(await c.req.json());
-    await revokeDiscountInvitation(c.env.DB, c.get('session').user.id, c.req.param('id'));
-    return c.json({ revoked: true });
-  });
+  r.all('/operator/offers/discount-invites', (c) => c.json({ error: 'not found' }, 404));
+  r.all('/operator/offers/discount-invites/*', (c) => c.json({ error: 'not found' }, 404));
 
   r.post('/operator/offers/referrals/:ownerId/review', async (c) => {
     const body = mutation.extend({ decision: z.enum(['approve', 'deny']) }).strict().parse(await c.req.json());

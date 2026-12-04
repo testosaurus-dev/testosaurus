@@ -4,6 +4,7 @@ import { SANDBOX_BILLING_ENV, createTestD1, seedUser } from './test-env';
 import { costMicros, runDistillation } from './distill-pipeline';
 import { changeIssue } from './issue-surface';
 import { getIssueForSubmission } from './db/issue-groups';
+import { applyPlanSync } from './db/billing';
 import { findModel } from '@testosaurus/shared';
 import type { Env } from './types';
 
@@ -65,12 +66,14 @@ function pipelineEnv(db: D1Database): Env {
     LLM_GATEWAY_KEY: 'sk-gateway',
     LLM_DEFAULT_MODEL: DEFAULT_MODEL,
     RESOURCE_INCLUDED_AI_FREE: '1000000000',
+    RESOURCE_INCLUDED_AI_ENTERPRISE: '1000000000',
     ...SANDBOX_BILLING_ENV
   } as unknown as Env;
 }
 
 async function seedProject(db: D1Database, aiSettings: Record<string, unknown> | null = null): Promise<string> {
   const ownerId = await seedUser(db, 'owner@example.com', 'password123', 'Owner');
+  if (aiSettings) await applyPlanSync(db, ownerId, 'enterprise', 'sub_pipeline');
   await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, ai_settings) VALUES (?, ?, ?, ?, ?)')
     .bind('p1', ownerId, 'Demo', new Date().toISOString(), aiSettings ? JSON.stringify(aiSettings) : null)
     .run();
@@ -84,7 +87,7 @@ async function seedReport(db: D1Database, id: string, raw: string): Promise<void
 }
 
 async function usageRows(db: D1Database): Promise<UsageRow[]> {
-  const rows = await db.prepare('SELECT idempotency_key, units, meta_json FROM usage_events ORDER BY created_at, idempotency_key').all<{ idempotency_key: string; units: string; meta_json: string }>();
+  const rows = await db.prepare('SELECT idempotency_key, units, meta_json FROM usage_events WHERE resource = \'ai\' ORDER BY created_at, idempotency_key').all<{ idempotency_key: string; units: string; meta_json: string }>();
   return rows.results.map((row) => ({ key: row.idempotency_key, units: Number(row.units), meta: JSON.parse(row.meta_json) as Record<string, unknown> }));
 }
 
@@ -262,5 +265,59 @@ describe('deep stage on later analyses', () => {
     expect(second.id).toBe(first.id);
     expect(second.evidence_revision).toBeGreaterThan(1);
     expect((await usageRows(db)).filter((row) => row.key.endsWith(':deep'))).toHaveLength(1);
+  });
+});
+
+describe('report cap and model lock', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  async function seedAiReports(db: D1Database, ownerId: string, count: number): Promise<void> {
+    await db.prepare("INSERT INTO usage_events (id, owner_id, resource, period, units, idempotency_key, meta_json, created_at) VALUES (?, ?, 'ai_reports', ?, ?, ?, '{}', ?)")
+      .bind(crypto.randomUUID(), ownerId, new Date().toISOString().slice(0, 7), String(count), `seed:ai_reports:${ownerId}`, new Date().toISOString())
+      .run();
+  }
+
+  async function stateOf(db: D1Database, id: string): Promise<{ distill_state: string; distill_error: string | null } | null> {
+    return db.prepare('SELECT distill_state, distill_error FROM submissions WHERE id = ?').bind(id).first();
+  }
+
+  it('groups and stores the report without an AI call once a pro owner has 1,000 AI-sorted reports', async () => {
+    const db = await createTestD1();
+    const ownerId = await seedProject(db);
+    await applyPlanSync(db, ownerId, 'pro', 'sub_cap');
+    await seedAiReports(db, ownerId, 1_000);
+    await seedReport(db, 's1', 'checkout is broken');
+    const gateway = vi.fn();
+    vi.stubGlobal('fetch', gateway);
+    await runDistillation({ id: 's1', raw: 'checkout is broken', context }, pipelineEnv(db) as never);
+    expect(gateway).not.toHaveBeenCalled();
+    expect(await stateOf(db, 's1')).toEqual({ distill_state: 'skipped', distill_error: 'ai_report_cap' });
+    const grouped = await db.prepare('SELECT issue_id FROM submissions WHERE id = ?').bind('s1').first<{ issue_id: string | null }>();
+    expect(grouped?.issue_id).not.toBeNull();
+  });
+
+  it('counts one AI-sorted report per submission, never twice for the same one', async () => {
+    const db = await createTestD1();
+    const ownerId = await seedProject(db);
+    await seedReport(db, 's1', 'checkout is broken');
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(JSON.stringify({ choices: [{ message: { content: '{"title":"Checkout broken","category":"bug","severity":"low","summary":"Could not pay","steps":["clicked"]}' } }], usage: { prompt_tokens: 100, completion_tokens: 50 } }), { status: 200 })));
+    await runDistillation({ id: 's1', raw: 'checkout is broken', context }, pipelineEnv(db) as never);
+    await runDistillation({ id: 's1', raw: 'checkout is broken', context }, pipelineEnv(db) as never);
+    const row = await db.prepare("SELECT COALESCE(SUM(CAST(units AS INTEGER)),0) AS n FROM usage_events WHERE owner_id = ? AND resource = 'ai_reports'").bind(ownerId).first<{ n: number }>();
+    expect(row?.n).toBe(1);
+  });
+
+  it('sorts a free or pro owner with the standard model even when a stored choice names another', async () => {
+    const db = await createTestD1();
+    const ownerId = await seedProject(db);
+    await db.prepare("UPDATE projects SET ai_settings = ? WHERE id = 'p1'").bind(JSON.stringify({ default: DEEP_MODEL, vision: DEEP_MODEL })).run();
+    await seedReport(db, 's1', 'checkout is broken');
+    const gateway = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ choices: [{ message: { content: '{"title":"Checkout broken","category":"bug","severity":"low","summary":"Could not pay","steps":["clicked"]}' } }], usage: { prompt_tokens: 100, completion_tokens: 50 } }), { status: 200 }));
+    vi.stubGlobal('fetch', gateway);
+    await runDistillation({ id: 's1', raw: 'checkout is broken', context }, pipelineEnv(db) as never);
+    expect(sentModels(gateway)).toEqual([DEFAULT_MODEL]);
+    expect(ownerId).toBeTruthy();
   });
 });

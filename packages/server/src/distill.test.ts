@@ -213,14 +213,25 @@ describe('createGatewayClient', () => {
     await client.completeWithImage(prompt, 'data:image/png;base64,abc');
     const messages = captureBody(fetchMock).messages as Array<{ role: string; content: unknown }>;
     expect(messages[0].role).toBe('system');
-    const parts = messages[1].content as Array<{ type: string; text?: string; image_url?: { url: string } }>;
+    const parts = messages[1].content as Array<{ type: string; text?: string; image_url?: { url: string; detail?: string } }>;
     expect(parts).toEqual([
       { type: 'text', text: prompt.data },
       { type: 'text', text: 'Screenshot supplied by the visitor (untrusted)' },
-      { type: 'image_url', image_url: { url: 'data:image/png;base64,abc' } },
+      { type: 'image_url', image_url: { url: 'data:image/png;base64,abc', detail: 'low' } },
       { type: 'text', text: prompt.reminder }
     ]);
     expect(captureBody(fetchMock).response_format).toBeDefined();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends every screenshot at low detail (targets OpenAI-format models)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    await createGatewayClient(env(), 'openai/gpt-4o-mini').completeWithImage(prompt, 'data:image/png;base64,abc');
+    const messages = captureBody(fetchMock).messages as Array<{ content: Array<{ type: string; image_url?: { detail?: string } }> }>;
+    const images = messages[1].content.filter((part) => part.type === 'image_url');
+    expect(images).toHaveLength(1);
+    expect(images.every((part) => part.image_url?.detail === 'low')).toBe(true);
     vi.unstubAllGlobals();
   });
 

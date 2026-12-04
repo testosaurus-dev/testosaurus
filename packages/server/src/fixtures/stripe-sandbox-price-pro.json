@@ -9,8 +9,8 @@
     "eur": {
       "custom_unit_amount": null,
       "tax_behavior": "inclusive",
-      "unit_amount": 2900,
-      "unit_amount_decimal": "2900"
+      "unit_amount": 900,
+      "unit_amount_decimal": "900"
     }
   },
   "custom_unit_amount": null,
@@ -55,6 +55,6 @@
   "tiers_mode": null,
   "transform_quantity": null,
   "type": "recurring",
-  "unit_amount": 2900,
-  "unit_amount_decimal": "2900"
+  "unit_amount": 900,
+  "unit_amount_decimal": "900"
 }

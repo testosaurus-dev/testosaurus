@@ -1,7 +1,10 @@
 import { findModel, widgetThemePatchSchema } from '@testosaurus/shared';
 import type { WidgetThemePatch } from '@testosaurus/shared';
 import { SITEKEY_RE } from './provision';
-import { DOMAIN_LIMIT, InvalidDomainError, normalizeDomainEntry } from './config';
+import { DOMAIN_LIMIT, InvalidDomainError, defaultModelId, normalizeDomainEntry } from './config';
+import { resolveAccountAccess } from './account-access';
+import type { AccountAccess } from './account-access';
+import type { Env } from './types';
 import type { TurnstileMode } from './provision';
 
 export type AiCategory = 'bug' | 'confusing' | 'idea' | 'other';
@@ -48,6 +51,36 @@ export interface ProjectSettingsPatch {
 }
 
 export class InvalidProjectSettingsError extends Error {}
+
+export const SORTING_MODEL_LOCK_MESSAGE = 'AI sorting uses the standard model on Free and Pro.';
+
+export function sortingModelLocked(access: AccountAccess): boolean {
+  return !access.internal && (access.effectivePlan === 'free' || access.effectivePlan === 'pro');
+}
+
+function nonStandardModel(model: string | null | undefined, standard: string): boolean {
+  return typeof model === 'string' && model.trim() !== '' && model !== standard;
+}
+
+export function choosesNonStandardSortingModel(env: Env, aiSettings: AiSettings | null | undefined): boolean {
+  if (!aiSettings) return false;
+  const standard = defaultModelId(env);
+  return nonStandardModel(aiSettings.default, standard)
+    || nonStandardModel(aiSettings.vision, standard)
+    || (aiSettings.roles ?? []).some((role) => role.kind !== 'coding' && nonStandardModel(role.model, standard));
+}
+
+export async function sortingModelLockViolation(env: Env, ownerId: string, aiSettings: AiSettings | null | undefined): Promise<string | null> {
+  if (!choosesNonStandardSortingModel(env, aiSettings)) return null;
+  return sortingModelLocked(await resolveAccountAccess(env.DB, ownerId)) ? SORTING_MODEL_LOCK_MESSAGE : null;
+}
+
+export function standardSortingSettings(env: Env, aiSettings: AiSettings | null): AiSettings | null {
+  if (!aiSettings) return null;
+  const standard = defaultModelId(env);
+  const { default: _default, vision: _vision, ...rest } = aiSettings;
+  return { ...rest, ...(aiSettings.roles ? { roles: aiSettings.roles.map((role) => (role.kind === 'coding' ? role : { ...role, model: standard })) } : {}) };
+}
 
 function normalizeDomainSetting(entry: string): string {
   try {

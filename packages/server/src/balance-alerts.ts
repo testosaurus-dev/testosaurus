@@ -26,24 +26,24 @@ export function balanceWarnMicros(env: Env): number {
 function balanceEmail(env: Pick<Env, 'APP_BASE_URL'>, kind: BalanceAlertKind, balanceMicros: number, dashboardUrl: string): { subject: string; text: string; html: string } {
   const owed = balanceMicros < 0 ? ` You owe ${formatEuroCents(-balanceMicros)} from a refunded or disputed payment; your next credit covers it first.` : '';
   const body = kind === 'zero'
-    ? `Your prepaid credit is used up. Coding runs and extra usage beyond your plan are paused until you add credit; your plan allowance keeps working.${owed}`
-    : `Your prepaid credit is down to ${formatEuroCents(balanceMicros)}. Add credit so coding runs and any extra usage keep running.`;
+    ? `Your managed-run credit is used up. Managed coding runs are paused until credit is granted; write to ${mailboxAddress(env, 'support')}. Your plan allowance keeps working.${owed}`
+    : `Your managed-run credit is down to ${formatEuroCents(balanceMicros)}. Managed coding runs use credit granted by the Testosaurus team; write to ${mailboxAddress(env, 'support')} for more.`;
   const branded = brandedEmail(env, {
     preheader: body,
     mascot: kind === 'low'
       ? { file: 'testo-loading.png', alt: 'Testo walking calmly' }
       : { file: 'testo-empty-outlined.png', alt: 'Testo standing with a blank, serious face' },
     eyebrow: { text: 'billing' },
-    heading: kind === 'zero' ? 'Prepaid balance empty' : 'Prepaid balance low',
+    heading: kind === 'zero' ? 'Managed-run credit empty' : 'Managed-run credit low',
     bodyHtml: `<p style="margin:0 0 12px 0;">${body}</p>`,
     bodyText: body,
-    button: { label: 'add credit', href: `${dashboardUrl}?billing=1` },
+    button: { label: 'open usage', href: `${dashboardUrl}?view=usage` },
     ignoreLine: 'You get this because balance alerts are on.',
     footerNote: 'You get one notice per balance level and month.',
     manageAlertsUrl: `${dashboardUrl}?view=usage`
   });
   return {
-    subject: kind === 'zero' ? 'Testosaurus: prepaid balance is empty' : 'Testosaurus: prepaid balance is running low',
+    subject: kind === 'zero' ? 'Testosaurus: managed-run credit is empty' : 'Testosaurus: managed-run credit is running low',
     text: branded.text,
     html: branded.html
   };

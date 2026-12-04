@@ -109,7 +109,7 @@ describe('aiPriceMultiplier', () => {
 describe('aiDailyCapMicros', () => {
   it('defaults to 2 euros per day in micros', () => {
     expect(aiDailyCapMicros(envOf())).toBe(DEFAULT_AI_DAILY_CAP_MICROS);
-    expect(DEFAULT_AI_DAILY_CAP_MICROS).toBe(2_000_000);
+    expect(DEFAULT_AI_DAILY_CAP_MICROS).toBe(250_000);
   });
 
   it('honors a valid override', () => {
@@ -127,7 +127,7 @@ describe('aiDailyCapMicros', () => {
 describe('aiUnbilledDailyCapMicros', () => {
   it('defaults to 50 cents per day in micros', () => {
     expect(aiUnbilledDailyCapMicros(envOf())).toBe(DEFAULT_AI_UNBILLED_DAILY_CAP_MICROS);
-    expect(DEFAULT_AI_UNBILLED_DAILY_CAP_MICROS).toBe(500_000);
+    expect(DEFAULT_AI_UNBILLED_DAILY_CAP_MICROS).toBe(100_000);
   });
 
   it('honors a valid override and floors fractions', () => {

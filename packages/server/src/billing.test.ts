@@ -231,46 +231,13 @@ describe('checkout and portal helpers', () => {
     expect(body).toContain('subscription_data%5Bmetadata%5D%5BuserId%5D=u_1');
   });
 
-  it('createCheckoutSession builds a payment top-up in EUR cents from micro-EUR', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ id: 'cs_top', url: 'https://checkout.stripe.com/c/pay/cs_top' }));
-    vi.stubGlobal('fetch', fetchMock);
-    await createCheckoutSession(envWithKey, {
-      mode: 'payment',
-      amountMicros: 5000000,
-      successUrl: 'https://app.example/success',
-      cancelUrl: 'https://app.example/cancel',
-      metadata: { kind: 'topup', micros: '5000000', userId: 'u_1' }
-    });
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    const body = String(init.body);
-    expect(body).toContain('mode=payment');
-    expect(body).toContain('line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=eur');
-    expect(body).toContain('line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=500');
-    expect(body).toContain('metadata%5Bmicros%5D=5000000');
-    expect(body).toContain('line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Bname%5D=Testosaurus+prepaid+usage+credits');
-    expect(body).toContain('line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Btax_code%5D=txcd_10103001');
-    expect(body).toContain('payment_intent_data%5Bmetadata%5D%5Bkind%5D=topup');
-    expect(body).toContain('payment_intent_data%5Bmetadata%5D%5Bmicros%5D=5000000');
-    expect(body).not.toContain('subscription_data');
-  });
-
-  it('createCheckoutSession turns Managed Payments on in both modes', async () => {
+  it('createCheckoutSession turns Managed Payments on', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ id: 'cs_mp', url: 'https://checkout.stripe.com/c/pay/cs_mp', managed_payments: { enabled: true } }));
     vi.stubGlobal('fetch', fetchMock);
     await createCheckoutSession(envWithKey, { mode: 'subscription', priceId: 'price_pro', successUrl: 'https://app.example/success', cancelUrl: 'https://app.example/cancel' });
-    await createCheckoutSession(envWithKey, { mode: 'payment', amountMicros: 10_000_000, successUrl: 'https://app.example/success', cancelUrl: 'https://app.example/cancel' });
     for (const [, init] of fetchMock.mock.calls as Array<[string, RequestInit]>) {
       expect(new URLSearchParams(String(init.body)).get('managed_payments[enabled]')).toBe('true');
     }
-  });
-
-  it('createCheckoutSession states the top-up tax behaviour and tax code explicitly', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ id: 'cs_top', url: 'https://checkout.stripe.com/c/pay/cs_top' }));
-    vi.stubGlobal('fetch', fetchMock);
-    await createCheckoutSession(envWithKey, { mode: 'payment', amountMicros: 10_000_000, successUrl: 'https://app.example/success', cancelUrl: 'https://app.example/cancel' });
-    const body = new URLSearchParams(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body));
-    expect(body.get('line_items[0][price_data][tax_behavior]')).toBe('exclusive');
-    expect(body.get('line_items[0][price_data][product_data][tax_code]')).toBe('txcd_10103001');
   });
 
   it('createCheckoutSession never sends a key Managed Payments cannot run or an accounting id', async () => {
@@ -278,16 +245,12 @@ describe('checkout and portal helpers', () => {
     vi.stubGlobal('fetch', fetchMock);
     await createCheckoutSession(envWithKey, {
       mode: 'subscription', priceId: 'price_pro', successUrl: 'https://app.example/success', cancelUrl: 'https://app.example/cancel', customer: 'cus_1', clientReferenceId: 'u_1',
-      couponId: 'coupon_1', expiresAt: 1_800_000_000, metadata: { userId: 'u_1', kind: 'subscription' }, subscriptionMetadata: { userId: 'u_1' }, idempotencyKey: 'ik_1'
-    });
-    await createCheckoutSession(envWithKey, {
-      mode: 'payment', amountMicros: 10_000_000, successUrl: 'https://app.example/success', cancelUrl: 'https://app.example/cancel', customer: 'cus_1',
-      metadata: { userId: 'u_1', kind: 'topup', micros: '10000000' }, idempotencyKey: 'ik_2'
+      expiresAt: 1_800_000_000, metadata: { userId: 'u_1', kind: 'subscription' }, subscriptionMetadata: { userId: 'u_1' }, idempotencyKey: 'ik_1'
     });
     const forbiddenPrefixes = [
       'automatic_tax', 'tax_id_collection', 'adaptive_pricing', 'payment_method_types', 'payment_method_configuration', 'excluded_payment_method_types',
       'customer_update', 'shipping_address_collection', 'shipping_options', 'invoice_creation', 'subscription_data[default_tax_rates]',
-      'subscription_data[invoice_settings]', 'payment_intent_data[statement_descriptor]', 'payment_intent_data[statement_descriptor_suffix]',
+      'subscription_data[invoice_settings]', 'discounts', 'payment_intent_data[statement_descriptor]', 'payment_intent_data[statement_descriptor_suffix]',
       'payment_intent_data[receipt_email]', 'payment_intent_data[setup_future_usage]'
     ];
     for (const [, init] of fetchMock.mock.calls as Array<[string, RequestInit]>) {

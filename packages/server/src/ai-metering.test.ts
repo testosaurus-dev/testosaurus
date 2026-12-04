@@ -68,7 +68,8 @@ function distillEnv(db: D1Database, overrides: Record<string, unknown> = {}): Re
 
 async function seedOwner(db: D1Database, email: string, plan: 'free' | 'pro', balanceMicros = 0, webhook = false, aiSettings: Record<string, unknown> | null = null): Promise<string> {
   const ownerId = await seedUser(db, email, 'password123', 'Owner');
-  if (plan === 'pro') await applyPlanSync(db, ownerId, 'pro', 'sub_distill');
+  if (aiSettings) await applyPlanSync(db, ownerId, 'enterprise', 'sub_distill');
+  else if (plan === 'pro') await applyPlanSync(db, ownerId, 'pro', 'sub_distill');
   if (balanceMicros > 0) await addTopupCredit(db, ownerId, balanceMicros, `cs_${email}`);
   await db.prepare('INSERT INTO projects (id, owner_id, name, created_at, webhook_url, webhook_secret, ai_settings) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind('p1', ownerId, 'P', new Date().toISOString(), webhook ? WEBHOOK_URL : null, webhook ? 'a2V5' : null, aiSettings ? JSON.stringify(aiSettings) : null)
@@ -193,27 +194,19 @@ describe('ai usage metering', () => {
     vi.unstubAllGlobals();
   });
 
-  it('draws the actual cost from the prepaid balance in real time past the included credit', async () => {
+  it('never draws a prepaid balance for sorting: past the included credit the report is skipped and the balance is untouched', async () => {
     const db = await createTestD1();
     const ownerId = await seedOwner(db, 'meter-over@x.test', 'pro', 50_000);
     await setResourceSettings(db, ownerId, 'ai', { overageAllowed: true });
     await seedDistillTarget(db, 's1');
-    await seedDistillTarget(db, 's2');
     const llm = vi.fn().mockImplementation(async () => okLlmResponse());
-    const webhook = vi.fn().mockImplementation(async () => new Response(null, { status: 200 }));
-    stubFetch(llm, webhook);
+    stubFetch(llm, vi.fn().mockImplementation(async () => new Response(null, { status: 200 })));
     const env = distillEnv(db, { RESOURCE_INCLUDED_AI_PRO: '1' });
     await runDistillation({ id: 's1', raw: 'feedback', context }, env as never);
-    expect(await distillState(db, 's1')).toBe('done');
-    expect(await balanceOf(db, ownerId)).toBe(50_000 - (cost - 1));
-    await runDistillation({ id: 's2', raw: 'feedback', context }, env as never);
     vi.unstubAllGlobals();
-    expect(await distillState(db, 's2')).toBe('done');
-    expect(llm).toHaveBeenCalledTimes(2);
-    expect(await balanceOf(db, ownerId)).toBe(50_000 - (cost * 2 - 1));
-    const period = currentPeriod();
-    expect(await countUsageEvents(db, ownerId, period, 'ai')).toBe(cost * 2);
-    expect(await getRollup(db, ownerId, period, 'ai')).toMatchObject({ units: cost * 2, chargedMicros: cost * 2 - 1 });
+    expect(await distillState(db, 's1')).toBe('skipped');
+    expect(llm).not.toHaveBeenCalled();
+    expect(await balanceOf(db, ownerId)).toBe(50_000);
   });
 
   it('applies AI_PRICE_MULTIPLIER to the recorded cost', async () => {
@@ -286,29 +279,6 @@ describe('ai usage metering', () => {
     expect(await distillState(db, 's3')).toBe('skipped');
     expect(llm).toHaveBeenCalledTimes(1);
     expect(await countUsageEvents(db, ownerId, currentPeriod(), 'ai')).toBe(expectedCostMicros(DEFAULT_MODEL));
-  });
-
-  it('never draws twice when a queue retry redelivers a billed distill', async () => {
-    const db = await createTestD1();
-    const ownerId = await seedOwner(db, 'meter-retry@x.test', 'pro', 50_000);
-    await setResourceSettings(db, ownerId, 'ai', { overageAllowed: true });
-    await seedDistillTarget(db, 's1');
-    await seedDistillTarget(db, 's2');
-    const llm = vi.fn().mockImplementation(async () => okLlmResponse());
-    const webhook = vi.fn().mockImplementation(async () => new Response(null, { status: 200 }));
-    stubFetch(llm, webhook);
-    const env = distillEnv(db, { RESOURCE_INCLUDED_AI_PRO: '1' });
-    await runDistillation({ id: 's1', raw: 'feedback', context }, env as never);
-    await runDistillation({ id: 's2', raw: 'feedback', context }, env as never);
-    expect(await balanceOf(db, ownerId)).toBe(50_000 - (cost * 2 - 1));
-    await runDistillation({ id: 's2', raw: 'feedback', context }, env as never);
-    await runDistillation({ id: 's1', raw: 'feedback', context }, env as never);
-    vi.unstubAllGlobals();
-    expect(llm).toHaveBeenCalledTimes(2);
-    expect(await balanceOf(db, ownerId)).toBe(50_000 - (cost * 2 - 1));
-    expect(await countUsageEvents(db, ownerId, currentPeriod(), 'ai')).toBe(cost * 2);
-    expect(await distillState(db, 's1')).toBe('done');
-    expect(await distillState(db, 's2')).toBe('done');
   });
 
   it('distills enterprise submissions within the included credit while recording events', async () => {
@@ -560,22 +530,18 @@ describe('semantic routing', () => {
     expect(await storedReport(db, 's1')).toMatchObject({ severity: 'low', provider: DEFAULT_MODEL });
   });
 
-  it('skips stage 2 and delivers the stage-1 report when the prepaid balance is drained', async () => {
+  it('skips stage 2 and delivers the stage-1 report when the included AI credit cannot cover it', async () => {
     const db = await createTestD1();
-    const ownerId = await seedOwner(db, 'route-broke@x.test', 'pro', stage1Ceiling('s1', { roles: ROLE_SETTINGS.roles }), false, ROLE_SETTINGS);
-    await setResourceSettings(db, ownerId, 'ai', { overageAllowed: true });
-    await db.prepare("INSERT INTO usage_events (id, owner_id, resource, period, units, idempotency_key, meta_json, created_at) VALUES (?, ?, 'ai', ?, '1', 'seed:prior', '{}', ?)")
-      .bind(crypto.randomUUID(), ownerId, currentPeriod(), new Date().toISOString())
-      .run();
+    const ownerId = await seedOwner(db, 'route-broke@x.test', 'pro', 0, false, ROLE_SETTINGS);
     await seedDistillTarget(db, 's1');
     const llm = llmByModel({ [DEFAULT_MODEL]: routedContent('bug-investigator'), [DEEP_MODEL]: DEEP_CONTENT });
     stubFetch(llm, webhookOk());
-    const env = distillEnv(db, { RESOURCE_INCLUDED_AI_PRO: '1' });
+    const env = distillEnv(db, { RESOURCE_INCLUDED_AI_ENTERPRISE: String(stage1Ceiling('s1', { roles: ROLE_SETTINGS.roles })) });
     await runDistillation({ id: 's1', raw: 'feedback', context }, env as never);
     vi.unstubAllGlobals();
     expect(await distillState(db, 's1')).toBe('done');
     expect(llm).toHaveBeenCalledTimes(1);
-    expect(await balanceOf(db, ownerId)).toBe(stage1Ceiling('s1', { roles: ROLE_SETTINGS.roles }) - cost);
+    expect(await balanceOf(db, ownerId)).toBe(0);
     expect(await eventMeta(db, 's1')).toMatchObject({ route: 'bug-investigator' });
     expect(await deepMeta(db, 's1')).toEqual({});
     expect(await storedReport(db, 's1')).toMatchObject({ severity: 'low', provider: DEFAULT_MODEL });
@@ -677,7 +643,7 @@ interface UsageRow {
 }
 
 async function usageRows(db: D1Database, ownerId: string): Promise<UsageRow[]> {
-  const rows = await db.prepare('SELECT idempotency_key, units, meta_json FROM usage_events WHERE owner_id = ? ORDER BY created_at, idempotency_key').bind(ownerId).all<{ idempotency_key: string; units: string; meta_json: string }>();
+  const rows = await db.prepare('SELECT idempotency_key, units, meta_json FROM usage_events WHERE owner_id = ? AND resource = \'ai\' ORDER BY created_at, idempotency_key').bind(ownerId).all<{ idempotency_key: string; units: string; meta_json: string }>();
   return rows.results.map((row) => ({ key: row.idempotency_key, units: Number(row.units), meta: JSON.parse(row.meta_json) as Record<string, unknown> }));
 }
 
@@ -720,12 +686,11 @@ describe('metering every answered AI call', () => {
 
   it('fails an unusable stage-1 answer with a clear message and charges every answered call, the retry and Re-analyze included', async () => {
     const db = await createTestD1();
-    const ownerId = await seedOwner(db, 'stage1-unusable@x.test', 'pro', 50_000);
-    await setResourceSettings(db, ownerId, 'ai', { overageAllowed: true });
+    const ownerId = await seedOwner(db, 'stage1-unusable@x.test', 'pro');
     await seedDistillTarget(db, 's1');
     const llm = answers(UNUSABLE_ANSWER, UNUSABLE_ANSWER, UNUSABLE_ANSWER, UNUSABLE_ANSWER, distillOkContent);
     stubFetch(llm, webhookAnswer());
-    const env = distillEnv(db, { RESOURCE_INCLUDED_AI_PRO: '1' });
+    const env = distillEnv(db);
     const reanalyze = async (): Promise<void> => {
       const issue = (await getIssueForSubmission(db, 's1'))!;
       await changeIssue(env as never, ownerId, issue.id, issue.revision, { refresh: true });
@@ -744,15 +709,15 @@ describe('metering every answered AI call', () => {
       expect(row.meta).toMatchObject({ parseFailed: true, providerCostMicros: expectedCostMicros(DEFAULT_MODEL, 1500, 300, 1) });
       expect(row.meta.unbilled).toBeUndefined();
     }
-    expect(await balanceOf(db, ownerId)).toBe(50_000 - (cost * 4 - 1));
-    expect(await getRollup(db, ownerId, currentPeriod(), 'ai')).toMatchObject({ units: cost * 4, chargedMicros: cost * 4 - 1 });
+    expect(await balanceOf(db, ownerId)).toBe(0);
+    expect(await getRollup(db, ownerId, currentPeriod(), 'ai')).toMatchObject({ units: cost * 4, chargedMicros: 0 });
     await reanalyze();
     await runDistillation({ id: 's1', raw: 'feedback', context }, env as never);
     vi.unstubAllGlobals();
     expect(llm).toHaveBeenCalledTimes(5);
     expect(await analysisOutcome(db, 's1')).toMatchObject({ state: 'done', error: null });
     expect(await countUsageEvents(db, ownerId, currentPeriod(), 'ai')).toBe(cost * 5);
-    expect(await balanceOf(db, ownerId)).toBe(50_000 - (cost * 5 - 1));
+    expect(await balanceOf(db, ownerId)).toBe(0);
     expect((await usageRows(db, ownerId)).filter((row) => row.units > 0)).toHaveLength(5);
   });
 
@@ -991,7 +956,7 @@ describe('upper-bound prechecks', () => {
     await seedDistillTarget(db, 's1');
     const llm = vi.fn().mockImplementation(async () => okLlmResponse());
     stubFetch(llm, webhookAnswer());
-    const env = distillEnv(db, { LLM_DEFAULT_MODEL: DEEP_MODEL, RESOURCE_INCLUDED_AI_FREE: String(stage1Ceiling('s1', { model: DEEP_MODEL }) - 1000) });
+    const env = distillEnv(db, { LLM_DEFAULT_MODEL: DEEP_MODEL, RESOURCE_INCLUDED_AI_ENTERPRISE: String(stage1Ceiling('s1', { model: DEEP_MODEL }) - 1000) });
     await runDistillation({ id: 's1', raw: 'feedback', context }, env as never);
     vi.unstubAllGlobals();
     expect(llm).not.toHaveBeenCalled();

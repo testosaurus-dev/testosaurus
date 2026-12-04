@@ -1,7 +1,5 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import type { Env } from './types';
-import { loadOverageBudget, nextUnitMicros, overageCovered } from './overage-budget';
-import type { OverageBudget } from './overage-budget';
 import { aiDailyCapMicros } from './config';
 import { getBillingState } from './db/billing';
 import { countOccupiedSeats, countUsageEvents, getRollup, getResourceSettings, getSamples } from './db/metering';
@@ -14,12 +12,8 @@ import {
   daysInMonth,
   entitlementFor,
   formatEuros,
-  formatRate,
   gbMonthsFromDailyBytes,
-  isPostPaidResource,
-  overageCostMicros,
   overageUnits,
-  planAllowsOverage,
   resourceDef,
   seatMonthsFromDailyCounts
 } from './monetization';
@@ -34,7 +28,6 @@ export interface WorkspaceContext {
   plan: PlanId;
   access?: AccountAccess;
   promotionalMicros?: number;
-  overageBudget?: OverageBudget;
 }
 
 export interface ResourceUsage {
@@ -101,7 +94,6 @@ export interface ModelUsageBreakdown {
 }
 
 const DEFAULT_ALERT_THRESHOLD_PCT = 80;
-const GB_BYTES = 1024 * 1024 * 1024;
 
 function includedOf(ctx: WorkspaceContext, resourceId: string): number {
   if (ctx.access?.internal) return UNLIMITED;
@@ -152,6 +144,10 @@ export async function getResourceUsage(ctx: WorkspaceContext, resourceId: string
       chargedMicros: rollup?.chargedMicros ?? 0
     };
   }
+  if (resourceId === 'ai_reports') {
+    const usage = await countUsageEvents(ctx.db, ctx.ownerId, period, 'ai_reports');
+    return { usage, overageUnits: overageUnits(usage, includedOf(ctx, 'ai_reports')), chargedMicros: 0 };
+  }
   if (resourceId === 'seats') {
     const [occupied, samples, rollup] = await Promise.all([
       countOccupiedSeats(ctx.db, ctx.ownerId),
@@ -178,18 +174,9 @@ async function dailyAiCap(ctx: WorkspaceContext, now = new Date()): Promise<Dail
   };
 }
 
-function atAllowance(resourceId: string, included: number, info: ResourceUsage): boolean {
-  if (included === UNLIMITED) return false;
-  if (resourceId === 'storage') return (info.currentBytes ?? 0) >= included * GB_BYTES;
-  if (resourceId === 'seats') return (info.currentUnits ?? 0) >= included;
-  return info.usage >= included;
-}
-
 async function meteredRow(ctx: WorkspaceContext, period: string, base: ResourceDef): Promise<ResourceUsageRow> {
   const def = resourceDef(ctx.env, base.id);
   const included = includedOf(ctx, base.id);
-  const commercialOverage = ctx.access?.purchasesAllowed !== false && (ctx.env.BILLING_MODE === 'live' || ctx.env.BILLING_MODE === 'sandbox');
-  const rateMicros = commercialOverage ? def.overageRateMicros : null;
   const [settings, info, dailyCap] = await Promise.all([
     getResourceSettings(ctx.db, ctx.ownerId, base.id),
     getResourceUsage(ctx, base.id, period),
@@ -198,26 +185,11 @@ async function meteredRow(ctx: WorkspaceContext, period: string, base: ResourceD
   const unlimited = included === UNLIMITED;
   const remaining = unlimited ? null : Math.max(0, included - info.usage);
   const money = base.hasNumericValue;
-  const overageAvailable = commercialOverage && planAllowsOverage(ctx.env, def, ctx.plan);
-  const overagePermitted = overageAvailable && settings.overageAllowed;
-  const overageBlocked = isPostPaidResource(base.id) && overagePermitted && atAllowance(base.id, included, info)
-    ? !overageCovered(ctx.overageBudget ?? (await loadOverageBudget(ctx.db, ctx.env, ctx.ownerId, ctx.plan)), nextUnitMicros(ctx.env, base.id))
-    : false;
   const promotionalMicros = base.id === 'ai' && !ctx.access?.internal
     ? ctx.promotionalMicros ?? (await getPromotionalCreditSummary(ctx.db, ctx.ownerId)).availableMicros
     : 0;
   const grantedFunding = base.id === 'ai' && (promotionalMicros > 0 || (ctx.access?.kind === 'beta' && ctx.access.sponsoredBalanceMicros > 0));
-  const policy: UsagePolicy = unlimited ? 'included' : overagePermitted || grantedFunding ? 'overage' : 'stop';
-  const allowanceBehavior = base.id === 'storage'
-    ? 'Storage capacity stays occupied until uploads are removed.'
-    : base.id === 'seats'
-      ? 'Seats remain occupied until members are removed.'
-      : 'Included usage resets monthly.';
-  const stopBehavior = base.id === 'storage'
-    ? 'At capacity, new uploads stop. Free up space, upgrade or enable paid overage where available.'
-    : base.id === 'seats'
-      ? 'At capacity, new invitations stop. Remove members, upgrade or enable paid overage where available.'
-      : `Beyond the allowance, new ${money ? 'AI processing stops' : 'submissions stop'}. Upgrade or enable paid overage where available to continue before the reset.`;
+  const policy: UsagePolicy = unlimited ? 'included' : grantedFunding ? 'overage' : 'stop';
   const behavior = ctx.access?.internal
     ? base.id === 'ai'
       ? 'Company-funded AI. Actual model cost is tracked; configured agent budgets still apply.'
@@ -229,16 +201,10 @@ async function meteredRow(ctx: WorkspaceContext, period: string, base: ResourceD
           ? ctx.access.sponsoredBalanceMicros > 0
             ? 'Pro monthly report analysis is included. Further analysis uses your separate sponsored AI grant; no card or automatic charge.'
             : 'Pro monthly report analysis is included and renews each month. Your sponsored AI grant is used up, so analysis beyond that allowance is paused until an operator adds credit; no card or automatic charge.'
-          : `${allowanceBehavior} Included Pro capacity applies during your beta; no automatic charge.`
-        : !commercialOverage
-          ? `${allowanceBehavior} Your included capacity applies. Purchases and paid overage are unavailable during the beta.`
-          : policy === 'overage'
-            ? money
-              ? `${allowanceBehavior} Beyond included credit, current catalog base-token rates plus the platform fee are drawn from your prepaid balance in real time.`
-              : `${allowanceBehavior} Overage is billed at ${formatRate(def, ctx.env)} and drawn from your prepaid balance.`
-            : policy === 'stop'
-              ? `${allowanceBehavior} ${stopBehavior}`
-              : 'Unlimited on your plan.';
+          : `${stopBehaviorFor(base.id, ctx.plan, included, money)} Included Pro capacity applies during your beta; no automatic charge.`
+        : unlimited
+          ? 'Unlimited on your plan.'
+          : stopBehaviorFor(base.id, ctx.plan, included, money);
   return {
     id: base.id,
     kind: 'metered',
@@ -252,13 +218,13 @@ async function meteredRow(ctx: WorkspaceContext, period: string, base: ResourceD
     included,
     remaining,
     overageUnits: info.overageUnits,
-    rateMicros,
-    estimatedOverageMicros: commercialOverage ? overageCostMicros(info.overageUnits, rateMicros) : 0,
-    chargedMicros: commercialOverage ? info.chargedMicros : 0,
+    rateMicros: null,
+    estimatedOverageMicros: 0,
+    chargedMicros: 0,
     period,
-    overageAllowed: commercialOverage && settings.overageAllowed,
-    overageAvailable,
-    overageBlocked,
+    overageAllowed: false,
+    overageAvailable: false,
+    overageBlocked: false,
     policy,
     alertThresholdPct: settings.alertThresholdPct,
     alertable: !ctx.access?.internal && def.alertable,
@@ -266,6 +232,18 @@ async function meteredRow(ctx: WorkspaceContext, period: string, base: ResourceD
     requiredPlan: null,
     ...(dailyCap ? { dailyCap } : {})
   };
+}
+
+function stopBehaviorFor(resourceId: string, plan: PlanId, included: number, money: boolean): string {
+  if (resourceId === 'storage') return 'Storage capacity stays occupied until uploads are removed. At capacity, new uploads stop; free up space or upgrade.';
+  if (resourceId === 'seats') return 'At capacity, new invitations stop. Remove a member or upgrade to Pro for unlimited teammates.';
+  if (resourceId === 'ai_reports') {
+    return plan === 'free'
+      ? `Included usage resets monthly. Free stops accepting reports at ${included} a month; upgrade to Pro for 1,000 AI-sorted reports.`
+      : 'Included usage resets monthly. Reports past the allowance are still stored; the rest are sorted from the 1st of next month.';
+  }
+  if (money) return 'Internal safety limit. Sorting pauses at the limit and resumes next month.';
+  return 'Included usage resets monthly. Reports past the allowance are refused until the 1st of next month.';
 }
 
 function entitlementRow(ctx: WorkspaceContext, period: string, def: ResourceDef): ResourceUsageRow {
@@ -330,11 +308,8 @@ export async function buildModelBreakdown(db: D1Database, ownerId: string, perio
 export async function buildUsageReport(ctx: WorkspaceContext, period: string): Promise<UsageReport> {
   const promotional = await getPromotionalCreditSummary(ctx.db, ctx.ownerId);
   const commercialAllowed = ctx.access?.purchasesAllowed !== false && (ctx.env.BILLING_MODE === 'live' || ctx.env.BILLING_MODE === 'sandbox');
-  const overageBudget = commercialAllowed && !ctx.access?.internal
-    ? await loadOverageBudget(ctx.db, ctx.env, ctx.ownerId, ctx.plan)
-    : undefined;
   const [resources, billing, modelBreakdown] = await Promise.all([
-    Promise.all(RESOURCES.map((def) => buildResourceRow({ ...ctx, promotionalMicros: promotional.availableMicros, overageBudget }, period, def.id))),
+    Promise.all(RESOURCES.map((def) => buildResourceRow({ ...ctx, promotionalMicros: promotional.availableMicros }, period, def.id))),
     getBillingState(ctx.db, ctx.ownerId),
     buildModelBreakdown(ctx.db, ctx.ownerId, period)
   ]);

@@ -108,7 +108,7 @@ const RETRY_NOTE = 'Your previous answer to this request could not be parsed as 
 
 type ChatContent =
   | string
-  | Array<{ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }>;
+  | Array<{ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string; detail: 'low' } }>;
 
 type ResponseFormatMode = 'json_schema' | 'json_object' | 'none';
 
@@ -151,7 +151,7 @@ function userContent(prompt: LlmPrompt, dataUrl: string | null): ChatContent {
   return [
     { type: 'text', text: prompt.data },
     { type: 'text', text: SCREENSHOT_LABEL },
-    { type: 'image_url', image_url: { url: dataUrl } },
+    { type: 'image_url', image_url: { url: dataUrl, detail: 'low' } },
     { type: 'text', text: prompt.reminder }
   ];
 }

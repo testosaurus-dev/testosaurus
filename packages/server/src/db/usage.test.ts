@@ -222,9 +222,9 @@ describe('period close cron', () => {
     await seedUsageRow(db, currentUser, current, 10);
     const results = await closeYesterdayPeriods(env);
     expect(results).toHaveLength(1);
-    expect(results[0]).toMatchObject({ closed: true, overageSubmissions: 20, chargeMicros: 20_000, chargedMicros: 20_000 });
+    expect(results[0]).toMatchObject({ closed: true, overageSubmissions: 20, chargeMicros: 0, chargedMicros: 0 });
     const state = (await db.prepare('SELECT balance_micros FROM billing_state WHERE user_id = ?').bind(user).first()) as { balance_micros: number };
-    expect(Number(state.balance_micros)).toBe(4_980_000);
+    expect(Number(state.balance_micros)).toBe(5_000_000);
     expect((await getPeriodUsage(db, user, prior))?.closedAt).not.toBeNull();
     expect((await getPeriodUsage(db, currentUser, current))?.closedAt).toBeNull();
     expect(await closeYesterdayPeriods(env)).toEqual([]);
@@ -232,7 +232,7 @@ describe('period close cron', () => {
     expect(Number(audits.c)).toBe(1);
   });
 
-  it('uses the plan allowance and env overage rates from the worker env', async () => {
+  it('uses the plan allowance from the worker env and charges nothing even with legacy overage rates set', async () => {
     const db = await createTestD1();
     const prior = previousPeriod();
     const pro = await seedUser(db, 'cron3@x.test', 'password123', 'Cron');
@@ -246,11 +246,11 @@ describe('period close cron', () => {
     await closeYesterdayPeriods(env);
     const proState = (await db.prepare('SELECT balance_micros FROM billing_state WHERE user_id = ?').bind(pro).first()) as { balance_micros: number };
     const freeState = (await db.prepare('SELECT balance_micros FROM billing_state WHERE user_id = ?').bind(free).first()) as { balance_micros: number };
-    expect(Number(proState.balance_micros)).toBe(5_000_000 - 5 * 2000);
-    expect(Number(freeState.balance_micros)).toBe(5_000_000 - 5 * 2000);
+    expect(Number(proState.balance_micros)).toBe(5_000_000);
+    expect(Number(freeState.balance_micros)).toBe(5_000_000);
   });
 
-  it('takes the submissions rate from the catalog and prefers it over the legacy alias', async () => {
+  it('charges nothing for a month over the allowance even when rate overrides are configured', async () => {
     const db = await createTestD1();
     const prior = previousPeriod();
     const user = await seedUser(db, 'cron7@x.test', 'password123', 'Cron');
@@ -259,9 +259,9 @@ describe('period close cron', () => {
     const env = { DB: db, ...SANDBOX_BILLING_ENV, RESOURCE_RATE_MICROS_SUBMISSIONS: '3000', OVERAGE_MICROS_PER_SUBMISSION: '9000' } as unknown as Env;
     const results = await closeYesterdayPeriods(env);
     expect(results).toHaveLength(1);
-    expect(results[0]).toMatchObject({ closed: true, overageSubmissions: 5, chargeMicros: 15_000, chargedMicros: 15_000 });
+    expect(results[0]).toMatchObject({ closed: true, overageSubmissions: 5, chargeMicros: 0, chargedMicros: 0 });
     const state = (await db.prepare('SELECT balance_micros FROM billing_state WHERE user_id = ?').bind(user).first()) as { balance_micros: number };
-    expect(Number(state.balance_micros)).toBe(5_000_000 - 15_000);
+    expect(Number(state.balance_micros)).toBe(5_000_000);
   });
 
   it('closes a pro-metered prior month at the pro allowance after the user downgrades before the cron runs', async () => {
@@ -291,8 +291,8 @@ describe('period close cron', () => {
     await applyPlanSync(db, free, 'pro', 'sub_cron_up');
     const results = await closeYesterdayPeriods(env);
     expect(results).toHaveLength(1);
-    expect(results[0]).toMatchObject({ closed: true, overageSubmissions: 50, chargeMicros: 50_000, chargedMicros: 50_000 });
+    expect(results[0]).toMatchObject({ closed: true, overageSubmissions: 50, chargeMicros: 0, chargedMicros: 0 });
     const state = (await db.prepare('SELECT balance_micros FROM billing_state WHERE user_id = ?').bind(free).first()) as { balance_micros: number };
-    expect(Number(state.balance_micros)).toBe(4_950_000);
+    expect(Number(state.balance_micros)).toBe(5_000_000);
   });
 });

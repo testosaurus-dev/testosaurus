@@ -1043,7 +1043,6 @@ describe('billing session routes', () => {
     const db = await createTestD1();
     const cases: Array<{ method: 'GET' | 'POST'; path: string }> = [
       { method: 'POST', path: '/api/billing/checkout' },
-      { method: 'POST', path: '/api/billing/topup' },
       { method: 'POST', path: '/api/billing/portal' },
       { method: 'GET', path: '/api/billing/state' }
     ];
@@ -1056,6 +1055,17 @@ describe('billing session routes', () => {
       expect(res.status).toBe(401);
       expect(await res.json()).toEqual({ error: 'unauthorized' });
     }
+  });
+
+  it('no longer serves the top-up route, with or without a session', async () => {
+    const db = await createTestD1();
+    const { app, cookie } = await signInUser(db);
+    const calls = stripeStub();
+    for (const headers of [{ 'content-type': 'application/json' }, { 'content-type': 'application/json', cookie }] as Array<Record<string, string>>) {
+      const res = await app.request('/api/billing/topup', { method: 'POST', headers, body: JSON.stringify({ micros: 10_000_000, attemptId: crypto.randomUUID() }) }, sessionEnv(db));
+      expect(res.status).toBe(404);
+    }
+    expect(calls).toHaveLength(0);
   });
 
   it('rejects enterprise with 422 sales-assisted and free with 422 not purchasable', async () => {
@@ -1160,30 +1170,25 @@ describe('billing session routes', () => {
     expect(calls.find((c) => c.path === '/v1/customers')?.headers['idempotency-key']).toBe(`customer:${uid}`);
   });
 
-  it('derives idempotency keys from the purchase kind and attempt, never sharing one between top-ups and subscriptions', async () => {
+  it('derives the idempotency key from the purchase kind and attempt', async () => {
     const db = await createTestD1();
     const { app, cookie, uid } = await signInUser(db);
     const calls = stripeStub();
-    const post = (path: string, body: Record<string, unknown>) =>
-      app.request(path, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) }, sessionEnv(db));
+    const post = (body: Record<string, unknown>) =>
+      app.request('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) }, sessionEnv(db));
     const first = crypto.randomUUID();
     const second = crypto.randomUUID();
-    expect((await post('/api/billing/topup', { micros: 10000000, attemptId: first })).status).toBe(200);
-    expect((await post('/api/billing/topup', { micros: 10000000, attemptId: first })).status).toBe(200);
-    expect((await post('/api/billing/topup', { micros: 25000000, attemptId: second })).status).toBe(200);
-    expect((await post('/api/billing/checkout', { plan: 'pro', attemptId: first })).status).toBe(200);
-    const sessions = calls.filter((c) => c.path === '/v1/checkout/sessions');
-    expect(sessions).toHaveLength(4);
-    const [fiveA, fiveB, twentyFive, subscription] = sessions.map((c) => c.headers['idempotency-key']);
-    expect(fiveA).toBe(fiveB);
-    expect(fiveA).toBe(await checkoutKey(uid, 'topup', first));
-    expect(twentyFive).toBe(await checkoutKey(uid, 'topup', second));
-    expect(subscription).toBe(await checkoutKey(uid, 'subscription', first));
-    expect(fiveA).not.toBe(twentyFive);
-    expect(fiveA).not.toBe(subscription);
+    expect((await post({ plan: 'pro', attemptId: first })).status).toBe(200);
+    expect((await post({ plan: 'pro', attemptId: first })).status).toBe(200);
+    expect((await post({ plan: 'pro', attemptId: second })).status).toBe(200);
+    const keys = calls.filter((c) => c.path === '/v1/checkout/sessions').map((c) => c.headers['idempotency-key']);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[0]).toBe(await checkoutKey(uid, 'subscription', first));
+    expect(keys[2]).toBe(await checkoutKey(uid, 'subscription', second));
+    expect(keys[0]).not.toBe(keys[2]);
   });
 
-  it('rejects checkout and top-up requests without a valid checkout attempt id', async () => {
+  it('rejects checkout requests without a valid checkout attempt id', async () => {
     const db = await createTestD1();
     const { app, cookie } = await signInUser(db);
     const calls = stripeStub();
@@ -1193,49 +1198,8 @@ describe('billing session routes', () => {
       const checkout = await post('/api/billing/checkout', { plan: 'pro', attemptId });
       expect(checkout.status).toBe(422);
       expect(await checkout.json()).toEqual({ error: 'invalid checkout attempt' });
-      const topup = await post('/api/billing/topup', { micros: 10000000, attemptId });
-      expect(topup.status).toBe(422);
-      expect(await topup.json()).toEqual({ error: 'invalid checkout attempt' });
     }
     expect(calls).toHaveLength(0);
-  });
-
-  it('validates topup bounds and starts a payment checkout in EUR cents with the right metadata', async () => {
-    const db = await createTestD1();
-    const { app, cookie, uid } = await signInUser(db);
-    const calls = stripeStub();
-    const ok = await app.request('/api/billing/topup', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', cookie },
-      body: JSON.stringify({ micros: 10000000, attemptId: crypto.randomUUID() })
-    }, sessionEnv(db));
-    expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ url: 'https://checkout.stripe.com/c/pay/cs_1' });
-    expect(calls.map((c) => c.path)).toEqual([`/v1/prices/${PRO_PRICE}`, '/v1/customers', '/v1/checkout/sessions']);
-    const session = calls[2].body;
-    expect(session.get('mode')).toBe('payment');
-    expect(session.get('customer')).toBe('cus_new');
-    expect(session.get('line_items[0][price_data][currency]')).toBe('eur');
-    expect(session.get('line_items[0][price_data][unit_amount]')).toBe('1000');
-    expect(session.get('line_items[0][price_data][product_data][name]')).toBe('Testosaurus prepaid usage credits');
-    expect(session.get('line_items[0][price_data][product_data][tax_code]')).toBe('txcd_10103001');
-    expect(session.get('payment_intent_data[metadata][micros]')).toBe('10000000');
-    expect(session.get('metadata[kind]')).toBe('topup');
-    expect(session.get('metadata[micros]')).toBe('10000000');
-    expect(session.get('metadata[userId]')).toBe(uid);
-
-    const invalid: unknown[] = [undefined, 0, 999999, 1000000, 4999999, 5000000, 9990000, 10000001, 10000000001, -1, 'abc', 1.5];
-    for (const micros of invalid) {
-      const body = micros === undefined ? { attemptId: crypto.randomUUID() } : { micros, attemptId: crypto.randomUUID() };
-      const res = await app.request('/api/billing/topup', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', cookie },
-        body: JSON.stringify(body)
-      }, sessionEnv(db));
-      expect(res.status).toBe(422);
-      expect(await res.json()).toEqual({ error: 'invalid topup amount' });
-    }
-    expect(calls.filter((c) => c.path === '/v1/checkout/sessions')).toHaveLength(1);
   });
 
   it('needs no billing profile and sends exactly the Pro parameters of the design', async () => {
@@ -1256,42 +1220,6 @@ describe('billing session routes', () => {
     expect(session.get('metadata[userId]')).toBe(uid);
   });
 
-  it('needs no billing profile and sends exactly the top-up parameters of the design', async () => {
-    const db = await createTestD1();
-    const { app, cookie, uid } = await signInUser(db);
-    const calls = stripeStub();
-    const res = await app.request('/api/billing/topup', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', cookie },
-      body: JSON.stringify({ micros: 10_000_000, attemptId: crypto.randomUUID() })
-    }, sessionEnv(db));
-    expect(res.status).toBe(200);
-    const session = calls.find((call) => call.path === '/v1/checkout/sessions')!.body;
-    expect([...session.keys()].sort()).toEqual([
-      'cancel_url', 'customer', 'integration_identifier', 'line_items[0][price_data][currency]', 'line_items[0][price_data][product_data][name]',
-      'line_items[0][price_data][product_data][tax_code]', 'line_items[0][price_data][tax_behavior]', 'line_items[0][price_data][unit_amount]', 'line_items[0][quantity]',
-      'managed_payments[enabled]', 'metadata[kind]', 'metadata[micros]', 'metadata[userId]', 'mode', 'payment_intent_data[metadata][kind]',
-      'payment_intent_data[metadata][micros]', 'payment_intent_data[metadata][userId]', 'success_url'
-    ]);
-    expect(session.get('metadata[userId]')).toBe(uid);
-  });
-
-  it('refuses a top-up of EUR 9.99 and accepts EUR 10', async () => {
-    const db = await createTestD1();
-    const { app, cookie } = await signInUser(db);
-    const calls = stripeStub();
-    const post = (micros: number) => app.request('/api/billing/topup', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', cookie },
-      body: JSON.stringify({ micros, attemptId: crypto.randomUUID() })
-    }, sessionEnv(db));
-    const tooSmall = await post(9_990_000);
-    expect(tooSmall.status).toBe(422);
-    expect(await tooSmall.json()).toEqual({ error: 'invalid topup amount' });
-    expect(calls).toHaveLength(0);
-    expect((await post(10_000_000)).status).toBe(200);
-  });
-
   it.each([
     ['GET', '/api/billing/funding'],
     ['POST', '/api/billing/funding/settings'],
@@ -1305,8 +1233,7 @@ describe('billing session routes', () => {
   });
 
   it.each([
-    ['pro', '/api/billing/checkout', { plan: 'pro' }],
-    ['top-up', '/api/billing/topup', { micros: 10_000_000 }]
+    ['pro', '/api/billing/checkout', { plan: 'pro' }]
   ])('expires a %s session Stripe created without Managed Payments and never returns its url', async (_name, path, payload) => {
     for (const managedPayments of [undefined, { enabled: false }]) {
       const db = await createTestD1();
@@ -1325,8 +1252,7 @@ describe('billing session routes', () => {
   });
 
   it.each([
-    ['pro', '/api/billing/checkout', { plan: 'pro' }],
-    ['top-up', '/api/billing/topup', { micros: 10_000_000 }]
+    ['pro', '/api/billing/checkout', { plan: 'pro' }]
   ])('returns the url of a %s session created with Managed Payments and expires nothing', async (_name, path, payload) => {
     const db = await createTestD1();
     const { app, cookie } = await signInUser(db);
@@ -1376,7 +1302,7 @@ describe('billing session routes', () => {
     const { app, cookie, uid } = await signInUser(db);
     const fresh = await app.request('/api/billing/state', { headers: { cookie } }, sessionEnv(db));
     expect(fresh.status).toBe(200);
-    expect(await fresh.json()).toMatchObject({ plan: 'free', balanceMicros: 0, hasCustomer: false, billingMode: 'sandbox', purchasesAllowed: true, communityDiscount: null });
+    expect(await fresh.json()).toMatchObject({ plan: 'free', balanceMicros: 0, hasCustomer: false, billingMode: 'sandbox', purchasesAllowed: true });
     await upsertStripeCustomer(db, uid, 'cus_1');
     await applyPlanSync(db, uid, 'pro', 'sub_1');
     const upgraded = await app.request('/api/billing/state', { headers: { cookie } }, sessionEnv(db));
@@ -1392,8 +1318,7 @@ describe('billing session routes', () => {
     const post = (path: string, body: Record<string, unknown>) =>
       app.request(path, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) }, betaEnv);
     for (const res of [
-      await post('/api/billing/checkout', { plan: 'pro', attemptId: crypto.randomUUID() }),
-      await post('/api/billing/topup', { micros: 10000000, attemptId: crypto.randomUUID() })
+      await post('/api/billing/checkout', { plan: 'pro', attemptId: crypto.randomUUID() })
     ]) {
       expect(res.status).toBe(503);
       expect(await res.json()).toEqual({ error: 'Purchases are unavailable during beta. No payment is required.' });
@@ -1470,15 +1395,15 @@ describe('billing session routes', () => {
 });
 
 const PRICE_GUARD_ROUTES: Array<[string, string, Record<string, unknown>]> = [
-  ['pro checkout', '/api/billing/checkout', { plan: 'pro' }],
-  ['top-up', '/api/billing/topup', { micros: 10_000_000 }]
+  ['pro checkout', '/api/billing/checkout', { plan: 'pro' }]
 ];
 
 type PriceFixture = Record<string, any>;
 
 const PRICE_GUARD_REFUSALS: Array<[string, (price: PriceFixture) => void]> = [
   ['tax_behavior is exclusive', (price) => { price.tax_behavior = 'exclusive'; }],
-  ['unit_amount is 2899', (price) => { price.unit_amount = 2899; }],
+  ['unit_amount is the old 2900', (price) => { price.unit_amount = 2900; }],
+  ['unit_amount is 899', (price) => { price.unit_amount = 899; }],
   ['the currency is usd', (price) => { price.currency = 'usd'; }],
   ['currency_options lists gbp', (price) => { price.currency_options.gbp = { unit_amount: 2500, tax_behavior: 'inclusive' }; }],
   ['the product tax code is txcd_10000000', (price) => { price.product.tax_code = 'txcd_10000000'; }],
@@ -1579,82 +1504,47 @@ describe('price guard', () => {
   });
 });
 
-describe('community checkout', () => {
-  const COMMUNITY_COUPON = 'coupon_community';
-
-  async function eligibleCommunityEnv(db: D1Database): Promise<{ app: Hono<AppContext>; cookie: string; env: Env }> {
+describe('checkout without the community discount', () => {
+  it('reads the Pro price exactly once and never applies a coupon, even for an owner who was eligible', async () => {
+    const db = await createTestD1();
     const { app, cookie, uid } = await signInUser(db, 'community-checkout@x.test');
     const dayMs = 86_400_000;
     await db.prepare("INSERT INTO community_discount_eligibility (owner_id, invitation_id, terms_version, percent_off, duration_months, claimed_at, beta_ends_at) VALUES (?, 'inv-1', 'v1', 30, 12, ?, ?)")
       .bind(uid, new Date(Date.now() - 30 * dayMs).toISOString(), new Date(Date.now() - 10 * dayMs).toISOString())
       .run();
-    const env = sessionEnv(db, { STRIPE_COMMUNITY_COUPON_ID: COMMUNITY_COUPON, BILLING_LIVE_AVAILABLE_AT: new Date(Date.now() - dayMs).toISOString() });
-    return { app, cookie, env };
-  }
-
-  async function checkout(app: Hono<AppContext>, cookie: string, env: Env): Promise<Response> {
-    return app.request('/api/billing/checkout', {
+    const calls = stripeStub();
+    const res = await app.request('/api/billing/checkout', {
       method: 'POST',
       headers: { 'content-type': 'application/json', cookie },
       body: JSON.stringify({ plan: 'pro', attemptId: crypto.randomUUID() })
-    }, env);
-  }
-
-  it('reads the Pro price exactly once and applies the community coupon', async () => {
-    const db = await createTestD1();
-    const { app, cookie, env } = await eligibleCommunityEnv(db);
-    const calls = stripeStub();
-    const res = await checkout(app, cookie, env);
+    }, sessionEnv(db, { STRIPE_COMMUNITY_COUPON_ID: 'coupon_community', BILLING_LIVE_AVAILABLE_AT: new Date(Date.now() - dayMs).toISOString() }));
     expect(res.status).toBe(200);
     expect(calls.filter((call) => call.path.startsWith('/v1/prices/'))).toHaveLength(1);
-    expect(calls.some((call) => call.path.startsWith(`/v1/coupons/${COMMUNITY_COUPON}`))).toBe(true);
+    expect(calls.some((call) => call.path.startsWith('/v1/coupons/'))).toBe(false);
     const session = calls.find((call) => call.path === '/v1/checkout/sessions');
-    expect(session?.body.get('discounts[0][coupon]')).toBe(COMMUNITY_COUPON);
+    expect([...(session?.body.keys() ?? [])].filter((key) => key.startsWith('discounts'))).toEqual([]);
   });
 
   it('answers 503 after one price read and creates nothing when the price fails the guard', async () => {
     const db = await createTestD1();
-    const { app, cookie, env } = await eligibleCommunityEnv(db);
+    const { app, cookie } = await signInUser(db, 'community-guard@x.test');
     const price = loadStripeFixture('pricePro');
     price.tax_behavior = 'exclusive';
     const calls = stripeStub({ price });
-    const res = await checkout(app, cookie, env);
+    const res = await app.request('/api/billing/checkout', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie },
+      body: JSON.stringify({ plan: 'pro', attemptId: crypto.randomUUID() })
+    }, sessionEnv(db));
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: 'billing not configured' });
     expect(calls.filter((call) => call.path.startsWith('/v1/prices/'))).toHaveLength(1);
     expect(stripeWrites(calls)).toEqual([]);
   });
-});
 
-describe('community discount deadline', () => {
-  async function seedCommunityOwner(db: D1Database, storedRedeemBy: string | null): Promise<{ app: Hono<AppContext>; cookie: string }> {
-    const { app, cookie, uid } = await signInUser(db, 'community@x.test');
-    await db.prepare("INSERT INTO community_discount_eligibility (owner_id, invitation_id, terms_version, percent_off, duration_months, claimed_at, beta_ends_at) VALUES (?, 'inv-1', 'v1', 30, 12, '2026-06-01T00:00:00.000Z', '2026-06-15T00:00:00.000Z')").bind(uid).run();
-    if (storedRedeemBy) await db.prepare("INSERT INTO community_discount_redemptions (owner_id, environment, redeem_by) VALUES (?, 'sandbox', ?)").bind(uid, storedRedeemBy).run();
-    return { app, cookie };
-  }
-
-  async function redeemBy(app: Hono<AppContext>, cookie: string, db: D1Database, availableAt: string): Promise<string | null> {
-    const res = await app.request('/api/billing/state', { headers: { cookie } }, sessionEnv(db, { BILLING_LIVE_AVAILABLE_AT: availableAt }));
-    return ((await res.json()) as { communityDiscount: { redeemBy: string | null } }).communityDiscount.redeemBy;
-  }
-
-  it('raises a stored 2026-12-14 deadline to the later availability plus 90 days', async () => {
-    const db = await createTestD1();
-    const { app, cookie } = await seedCommunityOwner(db, '2026-12-14T00:00:00.000Z');
-    expect(await redeemBy(app, cookie, db, '2026-12-20T00:00:00.000Z')).toBe('2027-03-20T00:00:00.000Z');
-  });
-
-  it('stores availability plus 90 days on the first read when billing opens after the beta ended', async () => {
-    const db = await createTestD1();
-    const { app, cookie } = await seedCommunityOwner(db, null);
-    expect(await redeemBy(app, cookie, db, '2026-12-20T00:00:00.000Z')).toBe('2027-03-20T00:00:00.000Z');
-  });
-
-  it('never shortens a stored deadline', async () => {
-    const db = await createTestD1();
-    const { app, cookie } = await seedCommunityOwner(db, '2027-06-01T00:00:00.000Z');
-    expect(await redeemBy(app, cookie, db, '2026-12-20T00:00:00.000Z')).toBe('2027-06-01T00:00:00.000Z');
+  it('accepts the EUR 9 inclusive monthly price fixtures', async () => {
+    expect(loadStripeFixture('pricePro').unit_amount).toBe(900);
+    expect(loadStripeFixture('livePricePro').unit_amount).toBe(900);
   });
 });
 
@@ -1686,27 +1576,6 @@ describe('billing money-route to webhook flow', () => {
       stripeCustomerId: 'cus_new',
       stripeSubscriptionId: 'sub_flow'
     });
-  });
-
-  it('credits a route top-up exactly once even across duplicate webhook deliveries', async () => {
-    const db = await createTestD1();
-    const { app, cookie, uid } = await signInUser(db, 'flow2@x.test');
-    const calls = stripeStub();
-    const topup = await app.request('/api/billing/topup', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', cookie },
-      body: JSON.stringify({ micros: 10000000, attemptId: crypto.randomUUID() })
-    }, sessionEnv(db));
-    expect(topup.status).toBe(200);
-    expect(calls.some((c) => c.path === '/v1/checkout/sessions')).toBe(true);
-    const first = topupEvent(uid);
-    const duplicate = topupEvent(uid);
-    const webhookEnv = sessionEnv(db);
-    await postWebhook(webhookEnv, first);
-    await postWebhook(webhookEnv, duplicate);
-    expect((await getBillingState(db, uid))?.balanceMicros).toBe(TOPUP_MICROS);
-    const topups = (await db.prepare('SELECT COUNT(*) AS c FROM billing_topups').bind().first()) as { c: number };
-    expect(Number(topups.c)).toBe(1);
   });
 });
 

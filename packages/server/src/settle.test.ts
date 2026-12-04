@@ -54,7 +54,7 @@ function chargesOf(result: SettlementResult | undefined): Array<{ resource: stri
 }
 
 describe('settleResourcePeriods', () => {
-  it('charges sample-derived overage once per owner, closes rows idempotently, and audits', async () => {
+  it('counts sample-derived units but charges nothing, closes rows idempotently, and audits', async () => {
     const db = await createTestD1();
     const period = previousPeriod();
     const days = daysInPeriod(period);
@@ -79,40 +79,39 @@ describe('settleResourcePeriods', () => {
     const byOwner = new Map(results.map((result) => [result.ownerId, result]));
 
     expect(chargesOf(byOwner.get(ownerA)).sort((a, b) => a.resource.localeCompare(b.resource))).toEqual([
-      { resource: 'seats', overageUnits: 3, chargeMicros: 15_000_000 },
-      { resource: 'storage', overageUnits: 1, chargeMicros: 200_000 }
+      { resource: 'seats', overageUnits: 0, chargeMicros: 0 },
+      { resource: 'storage', overageUnits: 1, chargeMicros: 0 }
     ]);
-    expect(byOwner.get(ownerA)?.drawnMicros).toBe(15_200_000);
+    expect(byOwner.get(ownerA)?.drawnMicros).toBe(0);
     expect(byOwner.get(ownerA)?.unpaidMicros).toBe(0);
-    expect(await balanceOf(db, ownerA)).toBe(20_000_000 - 15_200_000);
+    expect(await balanceOf(db, ownerA)).toBe(20_000_000);
 
     const aStorage = await rollupOf(db, ownerA, period, 'storage');
     const aSeats = await rollupOf(db, ownerA, period, 'seats');
     const aAi = await rollupOf(db, ownerA, period, 'ai');
-    expect(aStorage).toMatchObject({ units: String(2), chargedMicros: 200_000 });
-    expect(aSeats).toMatchObject({ units: String(8), chargedMicros: 15_000_000 });
+    expect(aStorage).toMatchObject({ units: String(2), chargedMicros: 0 });
+    expect(aSeats).toMatchObject({ units: String(8), chargedMicros: 0 });
     expect(aAi).toMatchObject({ chargedMicros: 0 });
     expect(aStorage?.closedAt).not.toBeNull();
     expect(aSeats?.closedAt).not.toBeNull();
     expect(aAi?.closedAt).not.toBeNull();
 
-    expect(byOwner.get(ownerB)?.drawnMicros).toBe(5_000_000);
-    expect(byOwner.get(ownerB)?.unpaidMicros).toBe(10_000_000);
-    expect(await balanceOf(db, ownerB)).toBe(0);
+    expect(byOwner.get(ownerB)?.drawnMicros).toBe(0);
+    expect(byOwner.get(ownerB)?.unpaidMicros).toBe(0);
+    expect(await balanceOf(db, ownerB)).toBe(5_000_000);
     expect((await rollupOf(db, ownerB, period, 'seats'))?.closedAt).not.toBeNull();
 
     const audits = await settlementAudits(db);
     const aAudit = audits.find((audit) => (audit.payload.charges as unknown[] | undefined)?.length === 2);
     expect(aAudit?.action).toBe('resource.settlement');
-    expect(aAudit?.payload.drawn).toBe(15_200_000);
+    expect(aAudit?.payload.drawn).toBe(0);
     expect(aAudit?.payload.period).toBe(period);
-    const bUnpaid = audits.find((audit) => audit.action === 'resource.settlement.unpaid');
-    expect(bUnpaid?.payload.micros).toBe(10_000_000);
+    expect(audits.find((audit) => audit.action === 'resource.settlement.unpaid')).toBeUndefined();
 
     const auditsBefore = await settlementAudits(db);
     expect(await settleResourcePeriods({ ...SANDBOX_BILLING_ENV, DB: db } as unknown as Env)).toEqual([]);
-    expect(await balanceOf(db, ownerA)).toBe(20_000_000 - 15_200_000);
-    expect(await balanceOf(db, ownerB)).toBe(0);
+    expect(await balanceOf(db, ownerA)).toBe(20_000_000);
+    expect(await balanceOf(db, ownerB)).toBe(5_000_000);
     expect(await settlementAudits(db)).toEqual(auditsBefore);
   });
 

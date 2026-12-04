@@ -169,10 +169,10 @@ describe('getResourceUsage', () => {
 });
 
 describe('buildUsageReport rows', () => {
-  it('computes submissions overage, estimate, charged micros, and the overage policy on pro', async () => {
+  it('reports submissions at their allowance with no rate, charge or overage on pro', async () => {
     const db = await createTestD1();
     const uid = await seedUser(db, 'report-sub@x.test', 'password123', 'Svc');
-    await seedUsagePeriod(db, uid, PERIOD, 10_050, 50, 50_000);
+    await seedUsagePeriod(db, uid, PERIOD, 10_050, 50, 0);
     await setResourceSettings(db, uid, 'submissions', { overageAllowed: true });
     const report = await buildUsageReport(await contextFor(db, uid, 'pro'), PERIOD);
     expect(findRow(report, 'submissions')).toMatchObject({
@@ -184,21 +184,33 @@ describe('buildUsageReport rows', () => {
       usageLabel: '10050 submissions',
       included: 10_000,
       remaining: 0,
-      overageUnits: 50,
-      rateMicros: 1_000,
-      estimatedOverageMicros: 50_000,
-      chargedMicros: 50_000,
+      rateMicros: null,
+      estimatedOverageMicros: 0,
+      chargedMicros: 0,
       period: PERIOD,
-      overageAllowed: true,
-      overageAvailable: true,
-      policy: 'overage',
+      overageAllowed: false,
+      overageAvailable: false,
+      overageBlocked: false,
+      policy: 'stop',
       alertThresholdPct: 80,
       alertable: true
     });
-    expect(findRow(report, 'submissions').behavior).toContain('€0.001 / submission');
+    expect(findRow(report, 'submissions').behavior).not.toMatch(/overage|top up|prepaid|extra usage/i);
   });
 
-  it('stops free plan ai usage at the credit and caps enterprise ai at its included credit', async () => {
+  it('counts AI-sorted reports against the plan and stops them at the allowance', async () => {
+    const db = await createTestD1();
+    const uid = await seedUser(db, 'report-ai-reports@x.test', 'password123', 'Svc');
+    await seedEvent(db, uid, 'ai_reports', PERIOD, '1000');
+    const pro = await buildUsageReport(await contextFor(db, uid, 'pro'), PERIOD);
+    expect(findRow(pro, 'ai_reports')).toMatchObject({ label: 'AI-sorted reports', unit: 'report', usage: 1000, included: 1000, remaining: 0, policy: 'stop', alertable: true, rateMicros: null });
+    expect(findRow(pro, 'ai_reports').behavior).toContain('sorted from the 1st of next month');
+    const free = await buildUsageReport(await contextFor(db, uid, 'free'), PERIOD);
+    expect(findRow(free, 'ai_reports')).toMatchObject({ included: 100, remaining: 0 });
+    expect(findRow(free, 'ai_reports').behavior).toContain('upgrade to Pro for 1,000 AI-sorted reports');
+  });
+
+  it('keeps the AI cost row as an internal safety limit that never offers overage', async () => {
     const db = await createTestD1();
     const uid = await seedUser(db, 'report-ai@x.test', 'password123', 'Svc');
     await seedEvent(db, uid, 'ai', PERIOD, '1500000');
@@ -208,27 +220,18 @@ describe('buildUsageReport rows', () => {
       usageLabel: '€1.50',
       included: 1_000_000,
       remaining: 0,
-      overageUnits: 500_000,
-      rateMicros: 1,
-      estimatedOverageMicros: 500_000,
+      rateMicros: null,
+      estimatedOverageMicros: 0,
       overageAllowed: false,
       overageAvailable: false,
-      policy: 'stop'
+      policy: 'stop',
+      alertable: false
     });
-    expect(findRow(free, 'ai').behavior).toContain('Beyond the allowance, new AI processing stops.');
     const enterprise = await buildUsageReport(await contextFor(db, uid, 'enterprise'), PERIOD);
-    expect(findRow(enterprise, 'ai')).toMatchObject({
-      usage: 1_500_000,
-      included: 20_000_000,
-      remaining: 18_500_000,
-      overageUnits: 0,
-      estimatedOverageMicros: 0,
-      overageAvailable: true,
-      policy: 'stop'
-    });
+    expect(findRow(enterprise, 'ai')).toMatchObject({ usage: 1_500_000, included: 20_000_000, remaining: 18_500_000, overageAvailable: false, policy: 'stop' });
   });
 
-  it('reports storage in GB-months with raw current bytes and rounds fractional overage estimates', async () => {
+  it('reports storage in GB-months with raw current bytes and no overage estimate', async () => {
     const db = await createTestD1();
     const uid = await seedUser(db, 'report-storage@x.test', 'password123', 'Svc');
     await seedProjectWithUpload(db, uid, 'p-storage', 'shots/storage/a.png', 2048);
@@ -242,26 +245,23 @@ describe('buildUsageReport rows', () => {
       included: 0.05,
       remaining: 0,
       overageUnits: 2 / DAYS - 0.05,
-      rateMicros: 200_000,
-      estimatedOverageMicros: 3333,
+      rateMicros: null,
+      estimatedOverageMicros: 0,
       chargedMicros: 0,
       policy: 'stop'
     });
     const pro = await buildUsageReport(await contextFor(db, uid, 'pro'), PERIOD);
     const row = findRow(pro, 'storage');
     expect(row.included).toBe(25);
-    expect(row.remaining).not.toBeNull();
     expect(row.remaining ?? 0).toBeCloseTo(25 - 2 / DAYS, 12);
     expect(row.overageUnits).toBe(0);
-    expect(row.estimatedOverageMicros).toBe(0);
     expect(row.policy).toBe('stop');
     await setResourceSettings(db, uid, 'storage', { overageAllowed: true });
-    const withOverage = findRow(await buildUsageReport(await contextFor(db, uid, 'pro'), PERIOD), 'storage');
-    expect(withOverage.policy).toBe('overage');
-    expect(withOverage.behavior).toContain('€0.20 / GB-month');
+    const stillStopped = findRow(await buildUsageReport(await contextFor(db, uid, 'pro'), PERIOD), 'storage');
+    expect(stillStopped).toMatchObject({ policy: 'stop', overageAllowed: false });
   });
 
-  it('counts seats including the owner and reports charged seat-month micros', async () => {
+  it('counts seats including the owner and shows pro as unlimited', async () => {
     const db = await createTestD1();
     const uid = await seedUser(db, 'report-seats@x.test', 'password123', 'Svc');
     await seedMember(db, uid, 'a@x.test', 'active');
@@ -269,43 +269,22 @@ describe('buildUsageReport rows', () => {
     await seedMember(db, uid, 'c@x.test', 'removed');
     await seedSample(db, uid, 'seats', `${PERIOD}-01`, 3);
     await seedSample(db, uid, 'seats', `${PERIOD}-02`, 3);
-    await seedRollup(db, uid, 'seats', PERIOD, 5_000_000);
-    const report = await buildUsageReport(await contextFor(db, uid, 'pro'), PERIOD);
-    expect(findRow(report, 'seats')).toMatchObject({
-      usage: 6 / DAYS,
-      usageLabel: '0.2 seat-months',
-      currentUnits: 3,
-      included: 5,
-      remaining: 5 - 6 / DAYS,
-      overageUnits: 0,
-      estimatedOverageMicros: 0,
-      chargedMicros: 5_000_000,
-      policy: 'stop'
-    });
+    const pro = await buildUsageReport(await contextFor(db, uid, 'pro'), PERIOD);
+    expect(findRow(pro, 'seats')).toMatchObject({ usage: 6 / DAYS, usageLabel: '0.2 seat-months', currentUnits: 3, included: -1, remaining: null, chargedMicros: 0, policy: 'included' });
+    const free = await buildUsageReport(await contextFor(db, uid, 'free'), PERIOD);
+    expect(findRow(free, 'seats')).toMatchObject({ currentUnits: 3, included: 2, policy: 'stop', label: 'People' });
+    expect(findRow(free, 'seats').behavior).toContain('upgrade to Pro for unlimited teammates');
   });
 
-  it('honors env overrides for included amounts and rates', async () => {
+  it('honors env overrides for included amounts', async () => {
     const db = await createTestD1();
     const uid = await seedUser(db, 'report-env@x.test', 'password123', 'Svc');
     await seedSample(db, uid, 'seats', `${PERIOD}-01`, 3);
-    await seedSample(db, uid, 'seats', `${PERIOD}-02`, 3);
     await seedEvent(db, uid, 'ai', PERIOD, '300');
-    const ctx = await contextFor(db, uid, 'pro', {
-      RESOURCE_INCLUDED_SEATS_PRO: '0.1',
-      RESOURCE_RATE_MICROS_AI: '30000'
-    });
+    const ctx = await contextFor(db, uid, 'pro', { RESOURCE_INCLUDED_SEATS_PRO: '2', RESOURCE_INCLUDED_AI_PRO: '3000000' });
     const report = await buildUsageReport(ctx, PERIOD);
-    expect(findRow(report, 'seats')).toMatchObject({
-      included: 0.1,
-      overageUnits: 6 / DAYS - 0.1,
-      estimatedOverageMicros: Math.round((6 / DAYS - 0.1) * 5_000_000)
-    });
-    expect(findRow(report, 'ai')).toMatchObject({
-      included: 3_000_000,
-      usage: 300,
-      overageUnits: 0,
-      rateMicros: 30_000
-    });
+    expect(findRow(report, 'seats')).toMatchObject({ included: 2 });
+    expect(findRow(report, 'ai')).toMatchObject({ included: 3_000_000, usage: 300, overageUnits: 0, rateMicros: null });
   });
 
   it('builds a per-model breakdown from ai usage event meta', async () => {
@@ -346,7 +325,7 @@ describe('buildUsageReport rows', () => {
     await seedEvent(db, uid, 'ai', period, '0', { model: 'openai/gpt-4o-mini', failed: true, unbilled: true, providerCostMicros: 50_000 }, now.toISOString());
     const report = await buildUsageReport(await contextFor(db, uid, 'pro'), period);
     const resetsAt = new Date(Date.parse(`${today}T00:00:00.000Z`) + 86_400_000).toISOString();
-    expect(findRow(report, 'ai').dailyCap).toEqual({ usedMicros: 600_000, capMicros: 2_000_000, resetsAt });
+    expect(findRow(report, 'ai').dailyCap).toEqual({ usedMicros: 600_000, capMicros: 250_000, resetsAt });
     const tuned = await buildUsageReport(await contextFor(db, uid, 'pro', { AI_DAILY_CAP_MICROS: '5000000' }), period);
     expect(findRow(tuned, 'ai').dailyCap?.capMicros).toBe(5_000_000);
     expect(findRow(report, 'submissions').dailyCap).toBeUndefined();
@@ -446,6 +425,7 @@ describe('buildUsageReport document', () => {
     expect(findRow(report, 'storage')).toMatchObject({ usage: 0, currentBytes: 0, remaining: 1 });
     expect(findRow(report, 'seats')).toMatchObject({ usage: 0, currentUnits: 1 });
     expect(findRow(report, 'ai')).toMatchObject({ usage: 0, remaining: 1_000_000, usageLabel: '€0' });
+    expect(findRow(report, 'ai_reports')).toMatchObject({ usage: 0, remaining: 100 });
     expect(report.modelBreakdown).toEqual([]);
   });
 });
@@ -484,89 +464,18 @@ describe('buildUsageReport funding sources', () => {
   });
 });
 
-describe('buildUsageReport overage pause', () => {
-  async function paidOwner(email: string, balance: number, overage = true): Promise<{ db: D1Database; uid: string }> {
+describe('buildUsageReport without overage', () => {
+  it('never blocks or offers overage on any row, whatever the balance or the stored settings', async () => {
     const db = await createTestD1();
-    const uid = await seedUser(db, email, 'password123', 'Svc');
-    await seedBalance(db, uid, balance);
-    await seedUsagePeriod(db, uid, currentPeriod(), 10_050, 50, 0);
-    if (overage) await setResourceSettings(db, uid, 'submissions', { overageAllowed: true });
-    return { db, uid };
-  }
-
-  it('blocks a report overage row until credit covers the month so far plus one more report', async () => {
-    const short = await paidOwner('pause-short@x.test', 50_999);
-    expect(findRow(await buildUsageReport(await contextFor(short.db, short.uid, 'pro'), currentPeriod()), 'submissions').overageBlocked).toBe(true);
-    const covered = await paidOwner('pause-covered@x.test', 51_000);
-    expect(findRow(await buildUsageReport(await contextFor(covered.db, covered.uid, 'pro'), currentPeriod()), 'submissions').overageBlocked).toBe(false);
-  });
-
-  async function lowCreditRow(resource: 'submissions' | 'storage' | 'seats', prepare: (db: D1Database, uid: string) => Promise<void>): Promise<ResourceUsageRow> {
-    const db = await createTestD1();
-    const uid = await seedUser(db, `pause-${resource}-${crypto.randomUUID()}@x.test`, 'password123', 'Svc');
+    const uid = await seedUser(db, 'pause-none@x.test', 'password123', 'Svc');
     await seedBalance(db, uid, 0);
-    await setResourceSettings(db, uid, resource, { overageAllowed: true });
-    await prepare(db, uid);
-    return findRow(await buildUsageReport(await contextFor(db, uid, 'pro'), currentPeriod()), resource);
-  }
-
-  it('does not block a submissions row under its allowance even with low credit', async () => {
-    expect((await lowCreditRow('submissions', (db, uid) => seedUsagePeriod(db, uid, currentPeriod(), 9_999, 0, 0))).overageBlocked).toBe(false);
-  });
-
-  it('blocks a submissions row at its allowance with low credit', async () => {
-    expect((await lowCreditRow('submissions', (db, uid) => seedUsagePeriod(db, uid, currentPeriod(), 10_000, 0, 0))).overageBlocked).toBe(true);
-  });
-
-  it('does not block a storage row under its allowance even with low credit', async () => {
-    const row = await lowCreditRow('storage', (db, uid) => seedProjectWithUpload(db, uid, 'p-under', 'shots/under/a.png', 25 * GB - 1));
-    expect(row.overageBlocked).toBe(false);
-  });
-
-  it('blocks a storage row at its allowance with low credit', async () => {
-    const row = await lowCreditRow('storage', (db, uid) => seedProjectWithUpload(db, uid, 'p-at', 'shots/at/a.png', 25 * GB));
-    expect(row.overageBlocked).toBe(true);
-  });
-
-  it('does not block a seats row under its allowance even with low credit', async () => {
-    const row = await lowCreditRow('seats', async (db, uid) => {
-      for (const email of ['a@x.test', 'b@x.test', 'c@x.test']) await seedMember(db, uid, email, 'active');
-    });
-    expect(row).toMatchObject({ currentUnits: 4, overageBlocked: false });
-  });
-
-  it('blocks a seats row at its allowance with low credit', async () => {
-    const row = await lowCreditRow('seats', async (db, uid) => {
-      for (const email of ['a@x.test', 'b@x.test', 'c@x.test', 'd@x.test']) await seedMember(db, uid, email, 'active');
-    });
-    expect(row).toMatchObject({ currentUnits: 5, overageBlocked: true });
-  });
-
-  it('blocks overage that is on when the balance is empty or negative', async () => {
-    for (const [index, balance] of [0, -1_000].entries()) {
-      const owner = await paidOwner(`pause-empty${index}@x.test`, balance);
-      expect(findRow(await buildUsageReport(await contextFor(owner.db, owner.uid, 'pro'), currentPeriod()), 'submissions').overageBlocked).toBe(true);
+    await seedUsagePeriod(db, uid, currentPeriod(), 10_050, 50, 0);
+    for (const resource of ['submissions', 'storage', 'seats', 'ai', 'ai_reports']) await setResourceSettings(db, uid, resource, { overageAllowed: true });
+    for (const plan of ['free', 'pro', 'enterprise'] as const) {
+      const report = await buildUsageReport(await contextFor(db, uid, plan), currentPeriod());
+      for (const row of report.resources) {
+        expect(row, `${plan} ${row.id}`).toMatchObject({ overageBlocked: false, overageAllowed: false, overageAvailable: false, estimatedOverageMicros: 0, chargedMicros: 0 });
+      }
     }
-  });
-
-  it('never blocks a resource with overage off, the ai row, entitlements, beta or internal workspaces', async () => {
-    const off = await paidOwner('pause-off@x.test', 0, false);
-    const offReport = await buildUsageReport(await contextFor(off.db, off.uid, 'pro'), currentPeriod());
-    expect(offReport.resources.every((row) => row.overageBlocked === false)).toBe(true);
-
-    const on = await paidOwner('pause-on@x.test', 0);
-    await setResourceSettings(on.db, on.uid, 'ai', { overageAllowed: true });
-    const onReport = await buildUsageReport(await contextFor(on.db, on.uid, 'pro'), currentPeriod());
-    expect(findRow(onReport, 'ai').overageBlocked).toBe(false);
-    expect(findRow(onReport, 'retention').overageBlocked).toBe(false);
-    expect(findRow(onReport, 'branding.removal').overageBlocked).toBe(false);
-
-    const beta = await buildUsageReport(await contextFor(on.db, on.uid, 'pro', { BILLING_MODE: 'beta' }), currentPeriod());
-    expect(beta.resources.every((row) => row.overageBlocked === false)).toBe(true);
-
-    await seedInternalAccess(on.db, on.uid);
-    const internalCtx = { ...(await contextFor(on.db, on.uid, 'enterprise')), access: await resolveAccountAccess(on.db, on.uid) };
-    const internal = await buildUsageReport(internalCtx, currentPeriod());
-    expect(internal.resources.every((row) => row.overageBlocked === false)).toBe(true);
   });
 });

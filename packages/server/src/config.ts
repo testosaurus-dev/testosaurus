@@ -8,8 +8,8 @@ export interface Config {
 
 export const DEFAULT_GATEWAY_BASE_URL = 'https://ai-gateway.vercel.sh/v1';
 export const DEFAULT_AI_PRICE_MULTIPLIER = 1.05;
-export const DEFAULT_AI_DAILY_CAP_MICROS = 2_000_000;
-export const DEFAULT_AI_UNBILLED_DAILY_CAP_MICROS = 500_000;
+export const DEFAULT_AI_DAILY_CAP_MICROS = 250_000;
+export const DEFAULT_AI_UNBILLED_DAILY_CAP_MICROS = 100_000;
 const LOCAL_APP_BASE_URL = 'http://localhost:8787';
 export const DOMAIN_LIMIT = 20;
 export const TURNSTILE_TEST_KEYS: TurnstileKeyPair = { sitekey: '1x00000000000000000000AA', secret: '1x0000000000000000000000000000000AA' };

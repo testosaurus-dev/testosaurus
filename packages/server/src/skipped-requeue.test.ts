@@ -245,6 +245,60 @@ describe('requeueRolledOverSkippedIssues', () => {
   });
 });
 
+describe('ai_report_cap skips', () => {
+  async function seedCrowd(db: D1Database, ownerIndex: number, count: number, error: string): Promise<void> {
+    const projectId = `cap-p${ownerIndex}`;
+    const statements = Array.from({ length: count }, (_, index) => [
+      db.prepare("INSERT INTO issue_groups (id, project_id, representative_submission_id, distill_state, distill_error, status, created_at, last_seen_at) VALUES (?, ?, ?, 'skipped', ?, 'new', '2026-09-01T00:00:00.000Z', ?)")
+        .bind(`cap-${ownerIndex}-${index}`, projectId, `sub-cap-${ownerIndex}-${index}`, error, `2026-09-02T00:${String(index % 60).padStart(2, '0')}:00.000Z`),
+      db.prepare("INSERT INTO submissions (id, project, client_key, raw, context, distill_state, distill_error, issue_id, created_at) VALUES (?, ?, 'client', 'raw', ?, 'skipped', ?, ?, '2026-09-01T00:00:00.000Z')")
+        .bind(`sub-cap-${ownerIndex}-${index}`, projectId, CONTEXT, error, `cap-${ownerIndex}-${index}`)
+    ]).flat();
+    await db.batch(statements);
+  }
+
+  it('requeues 450 skipped reports across three owners within three daily runs, starting on the 1st', async () => {
+    const db = await createTestD1();
+    for (let owner = 0; owner < 3; owner += 1) {
+      const ownerId = await seedUser(db, `cap${owner}@x.test`, 'password123', `Cap ${owner}`);
+      await seedProject(db, ownerId, `cap-p${owner}`);
+      await seedCrowd(db, owner, 150, 'ai_report_cap');
+    }
+    const queue = queueStub();
+    const counts: number[] = [];
+    for (const day of ['01', '02', '03']) counts.push(await requeueRolledOverSkippedIssues(envFor(db, queue), new Date(`2026-10-${day}T03:00:00.000Z`)));
+    expect(counts).toEqual([200, 200, 50]);
+    expect(new Set(sentIds(queue)).size).toBe(450);
+    const left = await db.prepare("SELECT COUNT(*) AS n FROM issue_groups WHERE distill_state = 'skipped'").first<{ n: number }>();
+    expect(left?.n).toBe(0);
+  });
+
+  it('spreads the first batch across the owners', async () => {
+    const db = await createTestD1();
+    for (let owner = 0; owner < 3; owner += 1) {
+      const ownerId = await seedUser(db, `fair${owner}@x.test`, 'password123', `Fair ${owner}`);
+      await seedProject(db, ownerId, `cap-p${owner}`);
+      await seedCrowd(db, owner, 150, 'ai_report_cap');
+    }
+    const queue = queueStub();
+    await requeueRolledOverSkippedIssues(envFor(db, queue), new Date('2026-10-01T03:00:00.000Z'));
+    const perOwner = [0, 1, 2].map((owner) => sentIds(queue).filter((id) => id.startsWith(`sub-cap-${owner}-`)).length);
+    expect(Math.min(...perOwner)).toBeGreaterThanOrEqual(66);
+  });
+
+  it('leaves the skips of an owner who is still at the report cap alone after the 1st', async () => {
+    const db = await createTestD1();
+    const ownerId = await seedUser(db, 'atcap@x.test', 'password123', 'At cap');
+    await seedProject(db, ownerId, 'cap-p0');
+    await seedCrowd(db, 0, 3, 'ai_report_cap');
+    await db.prepare("INSERT INTO usage_events (id, owner_id, resource, period, units, idempotency_key, meta_json, created_at) VALUES (?, ?, 'ai_reports', ?, '100', 'seed:cap', '{}', ?)")
+      .bind(crypto.randomUUID(), ownerId, currentPeriod(), new Date().toISOString()).run();
+    const queue = queueStub();
+    expect(await requeueRolledOverSkippedIssues(envFor(db, queue), new Date('2026-10-12T03:00:00.000Z'))).toBe(0);
+    expect(await requeueRolledOverSkippedIssues(envFor(db, queue), new Date('2026-10-01T03:00:00.000Z'))).toBe(3);
+  });
+});
+
 describe('ownerHasAiFunds', () => {
   it('is true only when the funding left covers the required amount', async () => {
     const db = await createTestD1();
