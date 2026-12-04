@@ -1,6 +1,6 @@
 import { AuthError } from './api';
 import { operatorPost, withOperatorStepUp } from './console-operator-step-up';
-import { el, formatEuros } from './dom';
+import { el, formatDate, formatEuros } from './dom';
 import { fetchOperatorOffers } from './offers';
 import type { OperatorOffers } from './offers';
 
