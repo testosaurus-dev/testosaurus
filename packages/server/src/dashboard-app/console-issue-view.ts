@@ -9,6 +9,8 @@ import type { IssueActions, IssueDetailHost, IssueRef, IssueView } from './conso
 import { footerSignature, renderFooterRow } from './console-issue-footer';
 import { rewordNotesPanel } from './console-issue-notes-copy';
 import { issueDisplayId, issueTitle } from './console-issue-model';
+import { mountIssueReporters } from './console-issue-reporters';
+import type { IssueReportersBlock } from './console-issue-reporters';
 import { mountEvidence, mountReports, moreMenuItems } from './console-issue-parts';
 import type { IssueEvidence, IssueReports, MoreMenuState } from './console-issue-parts';
 import { httpsUrl, issueStatePlan } from './console-issue-state';
@@ -54,7 +56,7 @@ export interface IssueViewController {
   destroy(): void;
 }
 
-type SectionKey = 'meta' | 'action' | 'summary' | 'analysis' | 'notes' | 'evidence' | 'reports';
+type SectionKey = 'meta' | 'action' | 'summary' | 'analysis' | 'notes' | 'reporters' | 'evidence' | 'reports';
 
 interface NotesState {
   issueId: string | null;
@@ -62,7 +64,7 @@ interface NotesState {
   unbind: () => void;
 }
 
-const ORDER: ReadonlyArray<SectionKey> = ['meta', 'action', 'summary', 'analysis', 'notes', 'evidence', 'reports'];
+const ORDER: ReadonlyArray<SectionKey> = ['meta', 'action', 'summary', 'analysis', 'notes', 'reporters', 'evidence', 'reports'];
 const COPY_ACTIONS: ReadonlySet<StateActionId> = new Set(['copy-line', 'copy-prompt']);
 const COMPACT_QUERIES: ReadonlyArray<string> = ['(max-width: 899px)', '(pointer: coarse)'];
 const LIVE_START_MS = 4000;
@@ -158,6 +160,7 @@ export function createIssueViewController(config: IssueViewConfig): IssueViewCon
   let evidence: IssueEvidence | null = null;
   let reports: IssueReports | null = null;
   let notes: NotesState | null = null;
+  let reporters: { issueId: string; block: IssueReportersBlock } | null = null;
   let liveTimer: number | undefined;
   let liveRunning = false;
   let liveToken = 0;
@@ -351,6 +354,27 @@ export function createIssueViewController(config: IssueViewConfig): IssueViewCon
       evidence = mountEvidence({ data, root: regions.content.getRootNode() as ShadowRoot, signal, onAuthError: () => host.onAuthError() });
       place('evidence', evidence.element);
     }
+    const reportersIssue = load.submission.issue?.id ?? null;
+    if (reportersIssue === null) {
+      reporters?.block.destroy();
+      reporters = null;
+      place('reporters', null);
+    } else if (!reporters || reporters.issueId !== reportersIssue) {
+      reporters?.block.destroy();
+      let element: HTMLElement | null = null;
+      const block = mountIssueReporters({
+        issueId: reportersIssue,
+        signal,
+        onAuthError: () => host.onAuthError(),
+        toast: (message, tone) => host.toast(message, tone),
+        onVisible: (visible) => {
+          if (destroyed || !element) return;
+          place('reporters', visible ? element : null);
+        }
+      });
+      element = block.element;
+      reporters = { issueId: reportersIssue, block };
+    }
     if (load.detail) {
       if (reports) reports.update(load.detail);
       else {
@@ -368,6 +392,10 @@ export function createIssueViewController(config: IssueViewConfig): IssueViewCon
     partsLife = null;
     evidence = null;
     reports = null;
+    reporters?.block.destroy();
+    reporters = null;
+    placed.get('reporters')?.remove();
+    placed.delete('reporters');
     notes?.unbind();
     notes = null;
   };

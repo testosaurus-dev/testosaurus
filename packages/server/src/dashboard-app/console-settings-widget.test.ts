@@ -789,3 +789,75 @@ describe('leave guard', () => {
     expect(calls.proceeded).toBe(1);
   });
 });
+
+describe('reporters can hear back', () => {
+  const sent = (fixture: Fixture): unknown[] => fixture.requests.filter((request) => request.url === '/api/projects/p1/reporter-contact' && request.method === 'PUT').map((request) => request.body);
+  const card = (test: ScreenTest): HTMLElement => byId(test, 'cxw-reporter-contact');
+  const urlInput = (test: ScreenTest): HTMLInputElement => byId<HTMLInputElement>(test, 'cxw-reporter-privacy');
+  const saveButton = (test: ScreenTest): HTMLButtonElement => Array.from(card(test).querySelectorAll<HTMLButtonElement>('button')).find((item) => text(item) === 'save')!;
+  function setUrl(test: ScreenTest, value: string): void {
+    urlInput(test).value = value;
+    urlInput(test).dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  it('shows the section for an owner with the helper text and the fixed-email toggle off while the main toggle is off', async () => {
+    const test = await mount(fixtureOf({ plan: 'pro' }));
+    expect(text(card(test).querySelector('h2'))).toBe('Reporters can hear back');
+    expect(text(card(test))).toContain('Reporters see this link next to the email field. You decide how their address is used; say so in your privacy policy. Testosaurus sends the emails for you and erases the address 30 days after the fixed email, or sooner if they stop emails.');
+    expect(byId<HTMLInputElement>(test, 'cxw-reporter-enabled').checked).toBe(false);
+    expect(byId<HTMLInputElement>(test, 'cxw-reporter-fixed').disabled).toBe(true);
+    byId<HTMLInputElement>(test, 'cxw-reporter-enabled').click();
+    expect(byId<HTMLInputElement>(test, 'cxw-reporter-fixed').disabled).toBe(false);
+    expect(byId<HTMLInputElement>(test, 'cxw-reporter-fixed').checked).toBe(true);
+  });
+
+  it('refuses to turn the toggle on without an address and sends nothing', async () => {
+    const fixture = fixtureOf({ plan: 'pro' });
+    const test = await mount(fixture);
+    byId<HTMLInputElement>(test, 'cxw-reporter-enabled').click();
+    saveButton(test).click();
+    await settle();
+    expect(sent(fixture)).toEqual([]);
+    expect(text(card(test))).toContain('Enter your privacy policy address to turn this on.');
+  });
+
+  it('saves the toggles and the address with a PUT and marks the card clean', async () => {
+    const fixture = fixtureOf({ plan: 'pro' });
+    const base = fixture.route;
+    fixture.route = (request) => (request.method === 'PUT' && request.url.pathname === '/api/projects/p1/reporter-contact' ? { status: 200, data: request.body } : base?.(request));
+    const test = await mount(fixture);
+    byId<HTMLInputElement>(test, 'cxw-reporter-enabled').click();
+    setUrl(test, 'https://example.com/privacy');
+    expect(card(test).getAttribute('data-dirty')).toBe('true');
+    saveButton(test).click();
+    await settle();
+    expect(sent(fixture)).toEqual([{ enabled: true, privacyUrl: 'https://example.com/privacy', fixedNotice: true }]);
+    expect(card(test).getAttribute('data-dirty')).toBe('false');
+  });
+
+  it('shows the 422 message from the server next to the field', async () => {
+    const fixture = fixtureOf({ plan: 'pro' });
+    const base = fixture.route;
+    fixture.route = (request) =>
+      request.method === 'PUT' && request.url.pathname === '/api/projects/p1/reporter-contact' ? { status: 422, data: { error: 'That address is not a public web page.' } } : base?.(request);
+    const test = await mount(fixture);
+    byId<HTMLInputElement>(test, 'cxw-reporter-enabled').click();
+    setUrl(test, 'https://example.com/privacy');
+    saveButton(test).click();
+    await settle();
+    expect(text(card(test))).toContain('That address is not a public web page.');
+    expect(card(test).getAttribute('data-dirty')).toBe('true');
+  });
+
+  it('reads the saved values and shows them read-only to a member', async () => {
+    const fixture = fixtureOf({ plan: 'pro', role: 'member' });
+    fixture.projects = [{ ...fixture.projects[0], reporter_contact_enabled: 1, reporter_privacy_url: 'https://example.com/privacy', reporter_fixed_notice: 0 }];
+    const test = await mount(fixture);
+    expect(byId<HTMLInputElement>(test, 'cxw-reporter-enabled').checked).toBe(true);
+    expect(byId<HTMLInputElement>(test, 'cxw-reporter-enabled').disabled).toBe(true);
+    expect(byId<HTMLInputElement>(test, 'cxw-reporter-fixed').checked).toBe(false);
+    expect(urlInput(test).value).toBe('https://example.com/privacy');
+    expect(urlInput(test).readOnly).toBe(true);
+    expect(Array.from(card(test).querySelectorAll('button'))).toEqual([]);
+  });
+});

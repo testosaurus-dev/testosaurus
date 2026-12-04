@@ -104,6 +104,7 @@ test('5. alerts saves the toggles', async ({ browser }) => {
     await expect(page.getByLabel('Send a webhook for new reports')).not.toBeChecked({ timeout: CHROME_TIMEOUT_MS });
     await expect(page.getByLabel('Send a webhook when analysis fails')).not.toBeChecked();
     await expect(page.getByLabel('Email me about critical and high issues')).toBeChecked();
+    await expect(page.getByLabel('Email me about every new report')).toBeChecked();
   } finally {
     await visitor.context.close();
   }
