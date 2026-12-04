@@ -103,6 +103,15 @@ describe('POST /api/issues/:id/reporter-replies', () => {
     expect(await res.json()).toEqual({ error: 'Nobody on this issue asked to hear back.' });
   });
 
+  it('answers 409 and sends nothing once reporter emails are off for the app', async () => {
+    const f = await reporterFixture();
+    const issue = await issueWithReporters(f, ['alice@person.test']);
+    await f.db.prepare('UPDATE projects SET reporter_contact_enabled = 0 WHERE id = ?').bind(f.projectId).run();
+    const res = await call(appFor(f, f.ownerId, f.ownerEmail), f, 'POST', `/api/issues/${issue}/reporter-replies`, { body: 'Hello' });
+    expect(res.status).toBe(409);
+    expect(f.env.sent).toHaveLength(0);
+  });
+
   it('rejects an empty or oversized message with 400', async () => {
     const f = await reporterFixture();
     const issue = await issueWithReporters(f, ['alice@person.test']);

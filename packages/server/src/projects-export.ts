@@ -4,6 +4,7 @@ import type { SessionVars } from './dashboard';
 import { findProjectForExport, listSubmissionsForExport, listUploadsForExport } from './db/export';
 import type { SubmissionExportRow, UploadExportRow } from './db/export';
 import { findReporterProject, listReporterContactsForExport, listReporterMessagesForExport } from './db/reporter-contacts';
+import { reporterMaskedEmail } from './reporter-email';
 
 function parseJsonOr<T>(raw: string | null, fallback: T): T {
   if (!raw) return fallback;
@@ -119,7 +120,7 @@ async function handleProjectExport(c: Context<{ Bindings: Env; Variables: Sessio
     submissions: submissions.map(exportSubmission),
     reporterContacts: reporterContacts.map((row) => ({
       submissionId: row.submission_id,
-      email: row.email,
+      email: c.get('workspaceRole') === 'owner' ? row.email : reporterMaskedEmail(row.email),
       consentVersion: row.consent_version,
       consentedAt: row.consented_at,
       ackSentAt: row.ack_sent_at,

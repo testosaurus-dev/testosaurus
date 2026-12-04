@@ -101,6 +101,7 @@ async function handleReply(c: ReporterContext): Promise<Response> {
   if (contacts.length === 0) return c.json({ error: 'Nobody on this issue asked to hear back.' }, 409);
   const project = await findReporterProject(c.env.DB, issue.project_id);
   if (!project) return c.json({ error: 'not found' }, 404);
+  if (Number(project.reporter_contact_enabled) !== 1) return c.json({ error: 'Reporter emails are off for this app. Turn them on in settings → widget to reply.' }, 409);
   const sentToday = await countReplyEmailsSince(c.env.DB, project.id, utcDayStart(new Date()));
   if (sentToday >= REPLY_PER_APP_DAY) return c.json({ error: 'Daily reply limit reached for this app.' }, 429);
   const user = c.get('session').user;
