@@ -380,7 +380,7 @@ describe('GET /api/usage', () => {
     await seedBalance(db, uid, 4_000_000);
     const doc = (await getUsage(app, cookie, sessionEnv(db))).body as UsageDoc;
     expect(doc).toMatchObject({ balanceMicros: 4_000_000, promotionalMicros: 0, sponsoredMicros: 0 });
-    expect(findResource(doc, 'ai').dailyCap).toMatchObject({ usedMicros: 0, capMicros: 2_000_000 });
+    expect(findResource(doc, 'ai').dailyCap).toMatchObject({ usedMicros: 0, capMicros: 250_000 });
   });
 });
 
@@ -396,7 +396,7 @@ describe('GET /api/usage resources report', () => {
     const { status, body } = await getUsage(app, cookie, sessionEnv(db));
     expect(status).toBe(200);
     const doc = body as UsageDoc;
-    expect(doc.resources.map((row) => row.id)).toEqual(['submissions', 'storage', 'ai', 'seats', 'retention', 'branding.removal']);
+    expect(doc.resources.map((row) => row.id)).toEqual(['submissions', 'ai_reports', 'storage', 'ai', 'seats', 'retention', 'branding.removal']);
     expect(findResource(doc, 'submissions')).toMatchObject({
       kind: 'metered',
       usage: doc.submissions,
@@ -404,20 +404,20 @@ describe('GET /api/usage resources report', () => {
       included: 10_000,
       remaining: 0,
       overageUnits: 50,
-      rateMicros: 1_000,
-      estimatedOverageMicros: 50_000,
-      chargedMicros: 50_000,
+      rateMicros: null,
+      estimatedOverageMicros: 0,
+      chargedMicros: 0,
       period: doc.period,
-      overageAllowed: true,
-      policy: 'overage',
+      overageAllowed: false,
+      policy: 'stop',
       alertThresholdPct: 80,
       alertable: true
     });
-    expect(findResource(doc, 'submissions').behavior).toContain('€0.001 / submission');
+    expect(findResource(doc, 'submissions').behavior).not.toMatch(/overage|top up|prepaid|extra usage/i);
     expect(findResource(doc, 'storage').currentBytes).toBe(doc.storage.usedBytes);
     expect(findResource(doc, 'seats').currentUnits).toBe(1);
-    expect(findResource(doc, 'seats').included).toBe(5);
-    expect(findResource(doc, 'ai').included).toBe(3_000_000);
+    expect(findResource(doc, 'seats').included).toBe(-1);
+    expect(findResource(doc, 'ai').included).toBe(5_000_000);
     expect(findResource(doc, 'branding.removal')).toMatchObject({ kind: 'entitlement', usage: 1, usageLabel: 'Enabled' });
     expect(doc.resources.some((row) => /^(integration\.|sso$|audit-log$|eu-residency$|custom-retention$)/.test(row.id))).toBe(false);
   });
@@ -487,23 +487,20 @@ describe('PATCH /api/usage/settings/:resource', () => {
     expect(findResource(doc, 'seats')).toMatchObject({ overageAllowed: false, alertThresholdPct: 50, policy: 'stop' });
   });
 
-  it('returns a paused row when turning on report overage with no credit, and an open one once credit covers it', async () => {
+  it('refuses to turn extra usage on for any plan and leaves the stored setting off', async () => {
     const db = await createTestD1();
     const { app, cookie, uid } = await signInUser(db, 'settings-pause@x.test');
     await applyPlanSync(db, uid, 'pro', 'sub_settings_pause');
-    await seedUsageRow(db, uid, currentPeriod(), 10_000);
-    const turnOn = async (): Promise<UsageResourceRow> => {
-      const res = await app.request('/api/usage/settings/submissions', {
+    for (const resource of ['submissions', 'storage', 'seats', 'ai']) {
+      const res = await app.request(`/api/usage/settings/${resource}`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', cookie },
         body: JSON.stringify({ overageAllowed: true })
       }, sessionEnv(db));
-      expect(res.status).toBe(200);
-      return (await res.json()) as UsageResourceRow;
-    };
-    expect(await turnOn()).toMatchObject({ id: 'submissions', overageAllowed: true, overageBlocked: true });
-    await addTopupCredit(db, uid, 1_000, 'cs_settings_pause');
-    expect(await turnOn()).toMatchObject({ overageAllowed: true, overageBlocked: false });
+      expect(res.status).toBe(422);
+      expect(await res.json()).toEqual({ error: 'Extra usage is not available; plans stop at their limits.' });
+      expect((await getResourceSettings(db, uid, resource)).overageAllowed).toBe(false);
+    }
   });
 
   it('rejects members with 403 and owners with 422 for unknown resources and invalid payloads', async () => {

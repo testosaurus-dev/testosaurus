@@ -199,7 +199,7 @@ export function usageRoutes(auth?: Auth): Hono<UsageApp> {
     if (body.overageAllowed !== undefined) {
       if (balanceAlerts) return c.json({ error: 'overageAllowed does not apply to balance alerts' }, 422);
       if (typeof body.overageAllowed !== 'boolean') return c.json({ error: 'overageAllowed must be a boolean' }, 422);
-      if (body.overageAllowed && (!access.purchasesAllowed || billingMode(c.env) === 'beta')) return c.json({ error: 'Commercial overage is unavailable for this account' }, 403);
+      if (body.overageAllowed) return c.json({ error: 'Extra usage is not available; plans stop at their limits.' }, 422);
       patch.overageAllowed = body.overageAllowed;
     }
     if (body.alertThresholdPct !== undefined) {

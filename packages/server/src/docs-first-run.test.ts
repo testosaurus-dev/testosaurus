@@ -175,10 +175,14 @@ describe('live demo page', () => {
 });
 
 describe('beta invitation section', () => {
-  const sections = [['quickstart', section(quickstart, 'beta-invitation')], ['pricing', section(pricing, 'beta-invitation')]] as const;
+  const sections = [['quickstart', section(quickstart, 'beta-invitation')]] as const;
 
   it.each(sections)('%s has the section', (_name, html) => {
     expect(html).toMatch(/^<h2 id="beta-invitation">Got a beta invitation\?<\/h2>/);
+  });
+
+  it('pricing has the founder beta section', () => {
+    expect(section(pricing, 'beta-invitation')).toMatch(/^<h2 id="beta-invitation">Founder beta<\/h2>/);
   });
 
   it.each(sections)('%s puts Free first and never calls it a trial that ends', (_name, html) => {
@@ -198,27 +202,13 @@ describe('beta invitation section', () => {
     expect(html).toContain('href="/docs/pricing#beta-invitation"');
   });
 
-  it('states the facts the code proves on the pricing page', () => {
+  it('states the founder beta on the pricing page without a card', () => {
     const text = plain(section(pricing, 'beta-invitation'));
-    const allowance = 'of AI credit a month';
-    expect(text).toContain('Open the invitation link while you are signed in with the address that was invited.');
-    expect(text).toContain('Your project, tokens and reports stay as they are.');
-    expect(text).toContain(`${PLANS.pro.projectLimit} projects, ${RESOURCES_BY_ID.seats.included.pro} seats, ${RESOURCES_BY_ID.submissions.included.pro.toLocaleString('en-US')} reports a month, €${RESOURCES_BY_ID.ai.included.pro / 1_000_000} ${allowance}, ${RESOURCES_BY_ID.retention.included.pro}-day retention and no Testosaurus badge`);
-    expect(text).toContain('a one-time €10 AI grant');
-    expect(text).toContain('No card is needed and nothing is charged automatically.');
-    expect(text).toContain('until the end of the UTC month that contains the day 60 days after you claim');
-    expect(text).toContain(`${PLANS.free.projectLimit} project, ${RESOURCES_BY_ID.submissions.included.free} reports a month, €${RESOURCES_BY_ID.ai.included.free / 1_000_000} ${allowance} and ${RESOURCES_BY_ID.retention.included.free}-day retention`);
-    expect(text).toContain(`Reports older than ${RESOURCES_BY_ID.retention.included.free} days are removed by the next daily purge`);
-    expect(text).toContain('tied to one email address');
-    expect(text).toContain('expires after 7 days unless the founder picks a different time, up to 30 days');
-    expect(text).toContain('cannot be claimed by an account with paid billing');
-    expect(text).toContain('We extend founder beta accounts to 2027-03-31.');
-    expect(text).not.toMatch(/Dec(ember)? 31|2026-12-31/);
+    expect(text).toContain('If we invited you to the founder beta, you keep the free Pro-level access you were promised until its end date, with no card.');
   });
 
-  it('is linked from the pricing page and the quickstart', () => {
+  it('is linked from the quickstart', () => {
     expect(quickstart).toContain('href="#beta-invitation"');
-    expect(pricing).toContain('href="#beta-invitation"');
   });
 });
 

@@ -157,44 +157,16 @@ describe('submission meter enforcement (D8)', () => {
     expect(await getPeriodUsage(db, userId, currentPeriod())).toMatchObject({ submissions: 1, overageSubmissions: 0 });
   });
 
-  it('accepts over-allowance submissions for a paid plan once overage is opted in and counts them as overage', async () => {
+  it('refuses over-allowance submissions for a paid plan even with a stored overage opt-in and a prepaid balance', async () => {
     const db = await createTestD1();
     const env = makeEnv(db, { PLAN_SUBMISSION_LIMIT_PRO: '1' });
     const { userId, token } = await seedSubmitOwner(db, 'pro', 1_000_000);
     await setResourceSettings(db, userId, 'submissions', { overageAllowed: true });
     expect((await submit(env, token, 'first')).status).toBe(201);
-    expect((await submit(env, token, 'second')).status).toBe(201);
-    expect((await submit(env, token, 'third')).status).toBe(201);
-    expect(await getPeriodUsage(db, userId, currentPeriod())).toMatchObject({ submissions: 3, overageSubmissions: 2 });
-  });
-
-  it('stops accepting overage once credit cannot cover the extra usage so far plus one more report', async () => {
-    const db = await createTestD1();
-    const env = makeEnv(db, { PLAN_SUBMISSION_LIMIT_PRO: '1' });
-    const { userId, token } = await seedSubmitOwner(db, 'pro', 2_000);
-    await setResourceSettings(db, userId, 'submissions', { overageAllowed: true });
-    expect((await submit(env, token, 'first')).status).toBe(201);
-    expect((await submit(env, token, 'second')).status).toBe(201);
-    expect((await submit(env, token, 'third')).status).toBe(201);
-    const refused = await submit(env, token, 'fourth');
-    expect(refused.status).toBe(429);
-    expect(await refused.json()).toMatchObject({ code: 'balance_exhausted' });
-    expect(await getPeriodUsage(db, userId, currentPeriod())).toMatchObject({ submissions: 3, overageSubmissions: 2 });
-  });
-
-  it('counts last month\'s unsettled seat overage against the credit before accepting report overage', async () => {
-    const db = await createTestD1();
-    const env = makeEnv(db, { PLAN_SUBMISSION_LIMIT_PRO: '1' });
-    const { userId, token } = await seedSubmitOwner(db, 'pro', 6_000_000);
-    await setResourceSettings(db, userId, 'submissions', { overageAllowed: true });
-    const previous = previousPeriod(currentPeriod());
-    for (let day = 1; day <= daysInMonth(previous); day += 1) {
-      await putSample(db, userId, 'seats', `${previous}-${String(day).padStart(2, '0')}`, 8);
-    }
-    expect((await submit(env, token, 'first')).status).toBe(201);
     const refused = await submit(env, token, 'second');
     expect(refused.status).toBe(429);
     expect(await refused.json()).toMatchObject({ code: 'balance_exhausted' });
+    expect(await getPeriodUsage(db, userId, currentPeriod())).toMatchObject({ submissions: 1, overageSubmissions: 0 });
   });
 
   it('refuses report overage when the balance is negative', async () => {
@@ -269,17 +241,15 @@ describe('submission meter enforcement (D8)', () => {
     expect(await getPeriodUsage(db, userId, currentPeriod())).toMatchObject({ submissions: 3, overageSubmissions: 0 });
   });
 
-  it('accepts every concurrent submit for a paid owner with overage opted in at allowance minus one and bills the extras as overage', async () => {
+  it('lets exactly one concurrent submit take the last unit for a paid owner with a stored overage opt-in and a balance', async () => {
     const db = await createTestD1();
     const env = makeEnv(db, { PLAN_SUBMISSION_LIMIT_PRO: '10', SPAM_BURST_LIMIT: '0' });
     const { userId, token } = await seedSubmitOwner(db, 'pro', 1_000_000);
     await setResourceSettings(db, userId, 'submissions', { overageAllowed: true });
     await seedUsage(db, userId, currentPeriod(), 9);
     const responses = await Promise.all(Array.from({ length: 5 }, (_, index) => submit(env, token, `overage concurrent ${index}`)));
-    expect(responses.map((response) => response.status)).toEqual([201, 201, 201, 201, 201]);
-    expect(await getPeriodUsage(db, userId, currentPeriod())).toMatchObject({ submissions: 14, overageSubmissions: 4 });
-    const stored = (await db.prepare('SELECT COUNT(*) AS c FROM submissions').bind().first()) as { c: number };
-    expect(Number(stored.c)).toBe(5);
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 429, 429, 429, 429]);
+    expect(await getPeriodUsage(db, userId, currentPeriod())).toMatchObject({ submissions: 10, overageSubmissions: 0 });
   });
 
   it('keeps the atomic allowance guard for an owner who opted in to overage but has no balance', async () => {
@@ -307,7 +277,7 @@ describe('submission meter enforcement (D8)', () => {
   });
 });
 
-describe('storage overage enforcement (D8)', () => {
+describe('storage quota enforcement (D8)', () => {
   async function seedUploadOwner(db: D1Database, plan: 'free' | 'pro', balanceMicros: number): Promise<SeededSubmit> {
     const owner = await seedSubmitOwner(db, plan, balanceMicros);
     await seedUpload(db, owner.projectId, 4);
@@ -329,33 +299,23 @@ describe('storage overage enforcement (D8)', () => {
     }, env);
   }
 
-  it('accepts an over-quota upload for a paid plan with balance and leaves the usage meter untouched', async () => {
+  it('refuses an over-quota upload for a paid plan even with a balance and a stored overage opt-in', async () => {
     const db = await createTestD1();
     const env = makeEnv(db, storageQuota('pro', 5));
     const { userId, token } = await seedUploadOwner(db, 'pro', 1_000_000);
     await setResourceSettings(db, userId, 'storage', { overageAllowed: true });
     const res = await upload(env, token, png(3));
-    expect(res.status).toBe(200);
-    expect(env.bucket.put).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: 'storage quota exceeded' });
+    expect(env.bucket.put).not.toHaveBeenCalled();
     expect(await getPeriodUsage(db, userId, currentPeriod())).toBeNull();
-  });
-
-  it('accepts an over-quota upload only while credit covers one more GB-month', async () => {
-    for (const [credit, status] of [[199_999, 413], [200_000, 200]] as const) {
-      const db = await createTestD1();
-      const env = makeEnv(db, storageQuota('pro', 5));
-      const { userId, token } = await seedUploadOwner(db, 'pro', credit);
-      await setResourceSettings(db, userId, 'storage', { overageAllowed: true });
-      expect((await upload(env, token, png(3))).status).toBe(status);
-    }
   });
 
   it('returns 500 and keeps only the pre-existing uploads when the object store write fails', async () => {
     const db = await createTestD1();
-    const env = makeEnv(db, storageQuota('pro', 5));
+    const env = makeEnv(db, storageQuota('pro', 1048576));
     env.bucket.put.mockRejectedValueOnce(new Error('bucket unavailable'));
-    const { userId, token } = await seedUploadOwner(db, 'pro', 1_000_000);
-    await setResourceSettings(db, userId, 'storage', { overageAllowed: true });
+    const { token } = await seedUploadOwner(db, 'pro', 1_000_000);
     const res = await upload(env, token, png(3));
     expect(res.status).toBe(500);
     expect(env.bucket.put).toHaveBeenCalledTimes(1);

@@ -36,13 +36,14 @@ describe('monetization catalog', () => {
   it('lists every gated resource exactly once', () => {
     expect(RESOURCES.map((def) => def.id)).toEqual([
       'submissions',
+      'ai_reports',
       'storage',
       'ai',
       'seats',
       'retention',
       'branding.removal'
     ]);
-    expect(RESOURCES_BY_ID.storage).toBe(RESOURCES[1]);
+    expect(RESOURCES_BY_ID.storage).toBe(RESOURCES[2]);
   });
 
   it('offers only the entitlements the product implements', () => {
@@ -52,15 +53,14 @@ describe('monetization catalog', () => {
     }
   });
 
-  it('defines metered allowances and rates per plan', () => {
-    expect(submissions).toMatchObject({ kind: 'metered', unit: 'submission', included: { free: 100, pro: 10_000, enterprise: 100_000 }, overageRateMicros: 1_000, alertable: true });
-    expect(storage).toMatchObject({ kind: 'metered', unit: 'GB-month', included: { free: 1, pro: 25, enterprise: 250 }, overageRateMicros: 200_000, alertable: true });
-    expect(ai).toMatchObject({ kind: 'metered', unit: '€', included: { free: 1_000_000, pro: 3_000_000, enterprise: 20_000_000 }, overageRateMicros: 1, alertable: true, hasNumericValue: true });
-    expect(seats).toMatchObject({ kind: 'metered', unit: 'seat-month', included: { free: 1, pro: 5, enterprise: UNLIMITED }, overageRateMicros: 5_000_000, alertable: true });
-    expect(submissions.overagePlans).toEqual(['pro', 'enterprise']);
-    expect(storage.overagePlans).toEqual(['pro', 'enterprise']);
-    expect(ai.overagePlans).toEqual(['pro', 'enterprise']);
-    expect(seats.overagePlans).toEqual(['pro', 'enterprise']);
+  it('defines the flat-price allowances with no overage on any plan', () => {
+    expect(submissions).toMatchObject({ kind: 'metered', unit: 'submission', included: { free: 100, pro: 10_000, enterprise: 100_000 }, overageRateMicros: null, alertable: true });
+    expect(RESOURCES_BY_ID.ai_reports).toMatchObject({ kind: 'metered', label: 'AI-sorted reports', unit: 'report', included: { free: 100, pro: 1_000, enterprise: 20_000 }, overageRateMicros: null, alertable: true });
+    expect(storage).toMatchObject({ kind: 'metered', unit: 'GB-month', included: { free: 1, pro: 25, enterprise: 250 }, overageRateMicros: null, alertable: true });
+    expect(ai).toMatchObject({ kind: 'metered', unit: '€', included: { free: 1_000_000, pro: 5_000_000, enterprise: 20_000_000 }, overageRateMicros: null, hasNumericValue: true });
+    expect(ai.description).toMatch(/internal safety limit/i);
+    expect(seats).toMatchObject({ kind: 'metered', unit: 'seat-month', included: { free: 2, pro: UNLIMITED, enterprise: UNLIMITED }, overageRateMicros: null, alertable: true });
+    for (const def of RESOURCES) expect(def.overagePlans, def.id).toEqual([]);
   });
 
   it('defines entitlement rows without overage', () => {
@@ -84,7 +84,7 @@ describe('monetization catalog', () => {
     expect(resolved.included.pro).toBe(5);
     expect(resolved.overageRateMicros).toBe(100);
     expect(storage.included.pro).toBe(25);
-    expect(storage.overageRateMicros).toBe(200_000);
+    expect(storage.overageRateMicros).toBeNull();
   });
 });
 
@@ -98,14 +98,14 @@ describe('monetization env overrides', () => {
   it('applies new rate overrides', () => {
     expect(rateMicrosFor({ RESOURCE_RATE_MICROS_SUBMISSIONS: '42' }, submissions)).toBe(42);
     expect(rateMicrosFor({ RESOURCE_RATE_MICROS_SEATS: '100' }, seats)).toBe(100);
-    expect(rateMicrosFor({}, ai)).toBe(1);
+    expect(rateMicrosFor({}, ai)).toBeNull();
     expect(rateMicrosFor({ RESOURCE_RATE_MICROS_AI: '2' }, ai)).toBe(2);
   });
 
   it('rejects invalid overrides and falls back to the catalog', () => {
     for (const bad of ['0', '-5', 'nope', '', '   ']) {
       expect(includedFor({ RESOURCE_INCLUDED_SUBMISSIONS_FREE: bad }, submissions, 'free')).toBe(100);
-      expect(rateMicrosFor({ RESOURCE_RATE_MICROS_SUBMISSIONS: bad }, submissions)).toBe(1_000);
+      expect(rateMicrosFor({ RESOURCE_RATE_MICROS_SUBMISSIONS: bad }, submissions)).toBeNull();
     }
     expect(includedFor({ RESOURCE_INCLUDED_SUBMISSIONS_FREE: undefined }, submissions, 'free')).toBe(100);
   });
@@ -120,7 +120,7 @@ describe('monetization env overrides', () => {
   it('keeps the legacy rate aliases working', () => {
     expect(rateMicrosFor({ OVERAGE_MICROS_PER_SUBMISSION: '2000' }, submissions)).toBe(2000);
     expect(rateMicrosFor({ OVERAGE_MICROS_PER_GB: '1073741824' }, storage)).toBe(1073741824);
-    expect(rateMicrosFor({ OVERAGE_MICROS_PER_GB: '2000' }, ai)).toBe(1);
+    expect(rateMicrosFor({ OVERAGE_MICROS_PER_GB: '2000' }, ai)).toBeNull();
   });
 
   it('maps the AI credit overrides to the ai resource', () => {
@@ -183,9 +183,9 @@ describe('monetization overage math', () => {
   });
 
   it('gates overage by plan', () => {
-    expect(planAllowsOverage({}, ai, 'pro')).toBe(true);
-    expect(planAllowsOverage({}, ai, 'enterprise')).toBe(true);
-    expect(planAllowsOverage({}, ai, 'free')).toBe(false);
+    for (const def of RESOURCES) {
+      for (const plan of ['free', 'pro', 'enterprise'] as const) expect(planAllowsOverage({}, def, plan), `${def.id} ${plan}`).toBe(false);
+    }
     expect(planAllowsOverage({}, RESOURCES_BY_ID.retention, 'enterprise')).toBe(false);
   });
 });
@@ -266,9 +266,9 @@ describe('monetization formatters', () => {
   });
 
   it('formats catalog rates with their unit', () => {
-    expect(formatRate(submissions, {})).toBe('€0.001 / submission');
-    expect(formatRate(storage, {})).toBe('€0.20 / GB-month');
-    expect(formatRate(seats, {})).toBe('€5 / seat-month');
+    expect(formatRate(submissions, {})).toBe('');
+    expect(formatRate(submissions, { RESOURCE_RATE_MICROS_SUBMISSIONS: '1000' })).toBe('€0.001 / submission');
+    expect(formatRate(seats, {})).toBe('');
     expect(formatRate(RESOURCES_BY_ID.retention, {})).toBe('');
     expect(formatRate(storage, { RESOURCE_RATE_MICROS_STORAGE: '150000' })).toBe('€0.15 / GB-month');
   });
@@ -284,11 +284,21 @@ describe('monetization settlement rates', () => {
   });
 
   it('builds the settlement rate per resource and plan', () => {
-    expect(settlementRate({}, 'submissions', 'pro')).toEqual({ included: 10_000, rateMicros: 1_000, allowsOverage: true });
-    expect(settlementRate({}, 'submissions', 'free').allowsOverage).toBe(true);
-    expect(settlementRate({}, 'storage', 'free').allowsOverage).toBe(false);
-    expect(settlementRate({}, 'seats', 'pro')).toEqual({ included: 5, rateMicros: 5_000_000, allowsOverage: true });
+    expect(settlementRate({}, 'submissions', 'pro')).toEqual({ included: 10_000, rateMicros: null, allowsOverage: false });
+    expect(settlementRate({}, 'seats', 'free')).toEqual({ included: 2, rateMicros: null, allowsOverage: false });
     expect(settlementRate({ RESOURCE_RATE_MICROS_SEATS: '7000000' }, 'seats', 'pro').rateMicros).toBe(7_000_000);
+  });
+
+  it('charges nothing for a settled month over every allowance on free, pro and enterprise, even with rates configured', () => {
+    const rates = { RESOURCE_RATE_MICROS_SUBMISSIONS: '1000', RESOURCE_RATE_MICROS_STORAGE: '200000', RESOURCE_RATE_MICROS_SEATS: '5000000' };
+    for (const plan of ['free', 'pro', 'enterprise'] as const) {
+      for (const resource of ['submissions', 'storage', 'seats'] as const) {
+        const rate = settlementRate(rates, resource, plan);
+        const over = rate.included < 0 ? 1_000_000 : rate.included * 3;
+        expect(periodOverageCharge(rate, over).chargeMicros, `${resource} ${plan}`).toBe(0);
+        expect(periodOverageCharge(settlementRate({}, resource, plan), over).chargeMicros).toBe(0);
+      }
+    }
   });
 
   it('charges whole and fractional overage units', () => {

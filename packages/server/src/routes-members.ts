@@ -16,17 +16,15 @@ import {
   removeMember
 } from './db/members';
 import type { MemberListing, WorkspaceMemberRow } from './db/members';
-import { countOccupiedSeats, getResourceSettings } from './db/metering';
+import { countOccupiedSeats } from './db/metering';
 import { countProjectsByOwner } from './db/projects';
 import { allowEmail } from './db/email-sends';
 import { dashboardUrlFor, sendMemberInviteEmail } from './notify';
 import type { InviteOwner } from './notify';
 import { logError } from './log';
-import { formatRate, includedFor, planAllowsOverage, rateMicrosFor, resourceDef } from './monetization';
+import { includedFor, resourceDef } from './monetization';
 import type { PlanId, ResourceDef } from './monetization';
-import { overageAffordable } from './overage-budget';
 import { resolveAccountAccess } from './account-access';
-import { billingMode } from './billing-mode';
 
 type MembersApp = { Bindings: Env; Variables: SessionVars };
 type MembersContext = Context<MembersApp>;
@@ -38,12 +36,7 @@ interface SeatPolicy {
   plan: PlanId;
   included: number;
   occupied: number;
-  rateMicros: number | null;
-  rate: string;
-  overageAllowed: boolean;
-  overagePermitted: boolean;
   blocked: boolean;
-  commercialOverage: boolean;
 }
 
 async function userEmail(db: Env['DB'], userId: string): Promise<string> {
@@ -73,43 +66,19 @@ async function seatPolicy(env: Env, db: Env['DB'], ownerId: string, pendingSeat 
   const plan = access.effectivePlan;
   const included = access.internal ? -1 : includedFor(secrets, def, plan);
   const occupied = (await countOccupiedSeats(db, ownerId)) + 1;
-  const commercialOverage = access.purchasesAllowed && billingMode(env) !== 'beta';
-  const rateMicros = commercialOverage ? rateMicrosFor(secrets, def) : null;
-  const settings = await getResourceSettings(db, ownerId, 'seats');
-  const overagePermitted = commercialOverage && planAllowsOverage(secrets, def, plan) && settings.overageAllowed;
   const counted = occupied - (pendingSeat ? 1 : 0);
-  const atLimit = included >= 0 && counted >= included;
-  const covered = atLimit && overagePermitted ? await overageAffordable(db, secrets, ownerId, plan, 'seats') : false;
-  const blocked = atLimit && !covered;
-  return {
-    plan,
-    included,
-    occupied,
-    rateMicros,
-    rate: commercialOverage ? formatRate(def, secrets) : '',
-    overageAllowed: commercialOverage && settings.overageAllowed,
-    overagePermitted,
-    blocked,
-    commercialOverage
-  };
+  return { plan, included, occupied, blocked: included >= 0 && counted >= included };
 }
 
-function blockedPayload(policy: SeatPolicy, forInvitee = false): { error: string; rateMicros: number | null; rate: string; included: number; occupied: number } {
-  const seats = policy.included === 1 ? 'seat' : 'seats';
+function blockedPayload(policy: SeatPolicy, forInvitee = false): { error: string; rateMicros: null; rate: string; included: number; occupied: number } {
   const error = forInvitee
     ? 'This workspace has no free seat; ask the owner to free one.'
-    : !policy.commercialOverage
-    ? `Your workspace includes ${policy.included} ${seats}. Remove an unused member or ask the operator about additional capacity; no automatic charges apply.`
-    : policy.overagePermitted && policy.rate
-    ? `Adding a seat beyond your included ${policy.included} ${seats} costs ${policy.rate} from your credit, which does not cover this month's extra usage plus another seat. Add credit to keep accepting new members over your plan.`
-    : policy.plan === 'free'
-    ? `Your plan includes ${policy.included} ${seats} and stops at the limit. Upgrade to a paid plan or enable seat overage billing to add more members.`
-    : `Your plan includes ${policy.included} ${seats} and stops at the limit. Remove a member or enable seat overage billing to add more members.`;
-  return { error, rateMicros: policy.rateMicros, rate: policy.rate, included: policy.included, occupied: policy.occupied };
+    : `Your plan includes ${policy.included} people. Remove a member or upgrade to Pro for unlimited teammates.`;
+  return { error, rateMicros: null, rate: '', included: policy.included, occupied: policy.occupied };
 }
 
 function seatCapFor(policy: SeatPolicy): number | null {
-  if (policy.overagePermitted || policy.included < 0) return null;
+  if (policy.included < 0) return null;
   return policy.included - 1;
 }
 
@@ -199,9 +168,9 @@ export function membersRoutes(auth?: Auth): Hono<MembersApp> {
       seats: {
         included: policy.included,
         occupied: policy.occupied,
-        rateMicros: policy.rateMicros,
-        overageAllowed: policy.overageAllowed,
-        overagePaused: policy.blocked && policy.overagePermitted,
+        rateMicros: null,
+        overageAllowed: false,
+        overagePaused: false,
         plan: policy.plan
       }
     });
@@ -227,11 +196,7 @@ export function membersRoutes(auth?: Auth): Hono<MembersApp> {
     }
     const { member, inviteToken } = created;
     const emailSent = await sendInviteMail(c.env, workspaceId, email, inviteToken);
-    const overIncluded = policy.included >= 0 && policy.occupied >= policy.included;
-    const costWarning = overIncluded && policy.rate
-      ? `This seat exceeds your included ${policy.included} seats and bills ${policy.rate} from your prepaid balance.`
-      : undefined;
-    return c.json({ member, inviteToken, inviteUrl: inviteUrlFor(c.env, inviteToken), emailSent, ...(costWarning ? { costWarning } : {}) }, 201);
+    return c.json({ member, inviteToken, inviteUrl: inviteUrlFor(c.env, inviteToken), emailSent }, 201);
   });
 
   r.post('/members/accept', async (c) => {

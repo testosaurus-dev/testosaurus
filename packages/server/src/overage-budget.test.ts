@@ -6,7 +6,7 @@ import { putSample } from './db/metering';
 import { insertUpload } from './db/storage';
 import { closeYesterdayPeriods, currentPeriod } from './db/usage';
 import { daysInMonth, previousPeriod } from './monetization';
-import { loadOverageBudget, nextUnitMicros, overageAffordable, overageCovered } from './overage-budget';
+import { loadOverageBudget, nextUnitMicros, overageCovered } from './overage-budget';
 import { settleResourcePeriods } from './settle';
 import type { Env } from './types';
 
@@ -67,49 +67,19 @@ describe('loadOverageBudget', () => {
     expect((await loadOverageBudget(db, {}, ownerId, 'pro', NOW)).balanceMicros).toBe(-1000);
   });
 
-  it('adds every open report period at its own plan and ignores closed ones', async () => {
+  it('commits nothing for reports, storage or seats over the allowance, because no plan allows overage', async () => {
     const db = await createTestD1();
     const ownerId = await proOwner(db, 'reports@budget.test');
     await seedPeriod(db, ownerId, '2026-11', 10_050, 'pro');
     await seedPeriod(db, ownerId, '2026-10', 10_010, 'pro');
-    await seedPeriod(db, ownerId, '2026-09', 20_000, 'pro', '2026-10-02T00:00:00.000Z');
-    expect((await loadOverageBudget(db, {}, ownerId, 'pro', NOW)).committedMicros).toBe(60_000);
-  });
-
-  it('projects current storage to month end from uploads and samples', async () => {
-    const db = await createTestD1();
-    const ownerId = await proOwner(db, 'storage@budget.test');
-    await seedDailySamples(db, ownerId, 'storage', '2026-11', 30 * GB, 1, 15);
-    await seedUploadBytes(db, ownerId, 30 * GB);
-    expect((await loadOverageBudget(db, {}, ownerId, 'pro', NOW)).committedMicros).toBe(1_000_000);
-  });
-
-  it('counts previous-month seat samples and drops them once the rollup is closed', async () => {
-    const db = await createTestD1();
-    const ownerId = await proOwner(db, 'seats@budget.test');
+    await seedDailySamples(db, ownerId, 'storage', '2026-11', 60 * GB, 1, 15);
+    await seedUploadBytes(db, ownerId, 60 * GB);
     await seedDailySamples(db, ownerId, 'seats', '2026-10', 8);
     await seedRollup(db, ownerId, '2026-10', 'seats', null);
-    expect((await loadOverageBudget(db, {}, ownerId, 'pro', NOW)).committedMicros).toBe(15_000_000);
-    await db.prepare("UPDATE resource_usage SET closed_at = '2026-11-01T03:00:00.000Z' WHERE owner_id = ?").bind(ownerId).run();
-    expect((await loadOverageBudget(db, {}, ownerId, 'pro', NOW)).committedMicros).toBe(0);
-  });
-
-  it('never applies current uploads to the previous month, and missed sample days add nothing', async () => {
-    const db = await createTestD1();
-    const ownerId = await proOwner(db, 'previous-only@budget.test');
-    await seedDailySamples(db, ownerId, 'storage', '2026-10', 60 * GB, 1, 15);
-    await seedUploadBytes(db, ownerId, 100 * GB);
-    const lastDay = new Date('2026-11-30T12:00:00.000Z');
-    expect((await loadOverageBudget(db, {}, ownerId, 'pro', lastDay)).committedMicros).toBe(806_452);
-  });
-
-  it('counts active members and the owner as seats, and ignores pending invites', async () => {
-    const db = await createTestD1();
-    const ownerId = await proOwner(db, 'invites@budget.test');
     await seedMembers(db, ownerId, 'active', 9);
-    await seedMembers(db, ownerId, 'invited', 10);
-    const firstDay = new Date('2026-11-01T00:00:00.000Z');
-    expect((await loadOverageBudget(db, {}, ownerId, 'pro', firstDay)).committedMicros).toBe(25_000_000);
+    const rates = { RESOURCE_RATE_MICROS_SUBMISSIONS: '1000', RESOURCE_RATE_MICROS_STORAGE: '200000', RESOURCE_RATE_MICROS_SEATS: '5000000' };
+    expect((await loadOverageBudget(db, rates, ownerId, 'pro', NOW)).committedMicros).toBe(0);
+    expect((await loadOverageBudget(db, {}, ownerId, 'pro', NOW)).committedMicros).toBe(0);
   });
 
   it('charges nothing for storage and seats on a plan without overage', async () => {
@@ -134,28 +104,16 @@ describe('overageCovered', () => {
 });
 
 describe('nextUnitMicros', () => {
-  it('uses the catalog rate and honours overrides', () => {
-    expect(nextUnitMicros({}, 'submissions')).toBe(1_000);
-    expect(nextUnitMicros({}, 'storage')).toBe(200_000);
-    expect(nextUnitMicros({}, 'seats')).toBe(5_000_000);
+  it('has no unit price by default and honours explicit rate overrides', () => {
+    expect(nextUnitMicros({}, 'submissions')).toBe(0);
+    expect(nextUnitMicros({}, 'storage')).toBe(0);
+    expect(nextUnitMicros({}, 'seats')).toBe(0);
     expect(nextUnitMicros({ RESOURCE_RATE_MICROS_SEATS: '7000000' }, 'seats')).toBe(7_000_000);
   });
 });
 
-describe('overageAffordable', () => {
-  it('compares the balance with the committed overage plus one unit', async () => {
-    const db = await createTestD1();
-    const ownerId = await proOwner(db, 'affordable@budget.test');
-    await seedPeriod(db, ownerId, '2026-11', 10_050, 'pro');
-    await addTopupCredit(db, ownerId, 50_999, 'cs_affordable');
-    expect(await overageAffordable(db, {}, ownerId, 'pro', 'submissions', NOW)).toBe(false);
-    await addTopupCredit(db, ownerId, 1, 'cs_affordable_2');
-    expect(await overageAffordable(db, {}, ownerId, 'pro', 'submissions', NOW)).toBe(true);
-  });
-});
-
 describe('gate and settlement agreement', () => {
-  it('settles exactly what the gate counted as committed', async () => {
+  it('settles a month over every allowance without touching the balance', async () => {
     const db = await createTestD1();
     const ownerId = await proOwner(db, 'agree@budget.test');
     const previous = previousPeriod(currentPeriod());
@@ -166,13 +124,12 @@ describe('gate and settlement agreement', () => {
     await seedRollup(db, ownerId, previous, 'seats', null);
     const env = { DB: db, ...SANDBOX_BILLING_ENV } as unknown as Env;
 
-    const before = await loadOverageBudget(db, {}, ownerId, 'pro');
-    expect(before.committedMicros).toBe(16_200_000);
+    expect((await loadOverageBudget(db, {}, ownerId, 'pro')).committedMicros).toBe(0);
 
     await closeYesterdayPeriods(env);
     await settleResourcePeriods(env);
 
-    expect((await getBillingState(db, ownerId))?.balanceMicros).toBe(50_000_000 - 16_200_000);
+    expect((await getBillingState(db, ownerId))?.balanceMicros).toBe(50_000_000);
     expect((await loadOverageBudget(db, {}, ownerId, 'pro')).committedMicros).toBe(0);
   });
 });

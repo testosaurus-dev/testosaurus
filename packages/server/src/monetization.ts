@@ -44,10 +44,23 @@ export const RESOURCES: ResourceDef[] = [
     kind: 'metered',
     label: 'Submissions',
     unit: 'submission',
-    description: 'Feedback submissions accepted per billing month, with pay-as-you-go overage.',
+    description: 'Reports accepted per billing month; no overage.',
     included: { free: 100, pro: 10_000, enterprise: 100_000 },
-    overageRateMicros: 1_000,
-    overagePlans: PAID_PLANS,
+    overageRateMicros: null,
+    overagePlans: [],
+    alertable: true,
+    requiredPlans: ALL_PLANS,
+    hasNumericValue: false
+  },
+  {
+    id: 'ai_reports',
+    kind: 'metered',
+    label: 'AI-sorted reports',
+    unit: 'report',
+    description: 'Reports sorted by AI per billing month; later reports are stored and sorted from the 1st of next month.',
+    included: { free: 100, pro: 1_000, enterprise: 20_000 },
+    overageRateMicros: null,
+    overagePlans: [],
     alertable: true,
     requiredPlans: ALL_PLANS,
     hasNumericValue: false
@@ -57,10 +70,10 @@ export const RESOURCES: ResourceDef[] = [
     kind: 'metered',
     label: 'Storage',
     unit: 'GB-month',
-    description: 'Screenshot and replay storage billed per GB-month.',
+    description: 'Screenshot and replay storage; stops at capacity.',
     included: { free: 1, pro: 25, enterprise: 250 },
-    overageRateMicros: 200_000,
-    overagePlans: PAID_PLANS,
+    overageRateMicros: null,
+    overagePlans: [],
     alertable: true,
     requiredPlans: ALL_PLANS,
     hasNumericValue: false,
@@ -69,25 +82,25 @@ export const RESOURCES: ResourceDef[] = [
   {
     id: 'ai',
     kind: 'metered',
-    label: 'AI usage',
+    label: 'AI cost safety limit',
     unit: '€',
-    description: 'AI distillation metered using catalog input and output token rates plus a 5% platform fee; past the included credit, enabled overage draws your prepaid balance in real time and stops when it is empty.',
-    included: { free: 1_000_000, pro: 3_000_000, enterprise: 20_000_000 },
-    overageRateMicros: 1,
-    overagePlans: PAID_PLANS,
-    alertable: true,
+    description: 'Internal safety limit on AI cost per billing month. It is not sold; sorting pauses at the limit and resumes the next month.',
+    included: { free: 1_000_000, pro: 5_000_000, enterprise: 20_000_000 },
+    overageRateMicros: null,
+    overagePlans: [],
+    alertable: false,
     requiredPlans: ALL_PLANS,
     hasNumericValue: true
   },
   {
     id: 'seats',
     kind: 'metered',
-    label: 'Seats',
+    label: 'People',
     unit: 'seat-month',
-    description: 'Workspace members billed per seat-month; paid plans continue at the overage rate, free stops at the limit.',
-    included: { free: 1, pro: 5, enterprise: UNLIMITED },
-    overageRateMicros: 5_000_000,
-    overagePlans: PAID_PLANS,
+    description: 'Workspace members; Free includes you and one teammate, paid plans are unlimited.',
+    included: { free: 2, pro: UNLIMITED, enterprise: UNLIMITED },
+    overageRateMicros: null,
+    overagePlans: [],
     alertable: true,
     requiredPlans: ALL_PLANS,
     hasNumericValue: false
@@ -203,7 +216,7 @@ export function settlementRate(env: Record<string, string | undefined>, resource
   return {
     included: includedFor(env, def, plan),
     rateMicros: rateMicrosFor(env, def),
-    allowsOverage: resource === 'submissions' || planAllowsOverage(env, def, plan)
+    allowsOverage: planAllowsOverage(env, def, plan)
   };
 }
 

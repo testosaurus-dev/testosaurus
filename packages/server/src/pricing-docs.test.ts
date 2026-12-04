@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PlanId, RESOURCES, RESOURCES_BY_ID, UNLIMITED, formatEuroCents, formatRate } from './monetization';
+import { RESOURCES, RESOURCES_BY_ID, UNLIMITED, formatEuroCents } from './monetization';
+import { PLANS } from './plans';
 import { aiDailyCapMicros, aiUnbilledDailyCapMicros } from './config';
 import type { Env } from './types';
 
-const SELF_SERVE_PLANS: PlanId[] = ['free', 'pro'];
-const METERED = RESOURCES.filter((def) => def.kind === 'metered');
 const UNBUILT_FEATURES = /pagerduty|jira|opsgenie|single sign-on|\bsso\b|audit log|data residency|eu residency|custom retention/i;
 
 const html = readFileSync(fileURLToPath(new URL('../docs-src/article/pricing.html', import.meta.url)), 'utf8');
@@ -16,84 +15,65 @@ const flat = rawText.replace(/ ([.,:;])/g, '$1');
 
 const changelog = readFileSync(fileURLToPath(new URL('../public/docs/changelog.html', import.meta.url)), 'utf8');
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function pageToken(def: (typeof RESOURCES)[number], included: number): string {
-  if (def.id === 'storage') return 'GB';
-  const label = def.label.toLowerCase();
-  if (included === 1 && label.endsWith('s')) return label.slice(0, -1);
-  return label;
-}
-
-function expectedIncluded(def: (typeof RESOURCES)[number], plan: PlanId): RegExp {
-  const included = def.included[plan];
-  return new RegExp(`${escapeRegExp(included.toLocaleString('en-US'))}\\s*\\+?\\s${pageToken(def, included)}`, 'i');
-}
-
 describe('pricing docs consistency', () => {
-  it('lists every metered overage rate verbatim as formatRate renders it', () => {
-    for (const def of METERED) {
-      if (def.id === 'ai') continue;
-      const rate = formatRate(def, {});
-      expect(rate, `missing rate for ${def.id}`).not.toBe('');
-      expect(rawText, `page must state the ${def.id} rate`).toContain(rate);
-    }
+  it('states the Pro price, VAT and the flat promise in the title paragraph', () => {
+    expect(rawText).toContain('One plan per account. Pro is EUR 9 a month, VAT included. No overage, no top-ups, no metered AI: AI sorting is included.');
+    expect(flat).toContain('/mo incl. VAT');
+    expect(rawText).toContain('€9');
   });
 
-  it('describes ai billing as gateway cost plus the platform fee', () => {
-    const ai = RESOURCES_BY_ID.ai;
-    expect(ai.overageRateMicros).toBe(1);
-    expect(rawText).toContain('catalog base-token rates + 5%');
-    expect(text).toMatch(/at the current catalog base-token rates \+ 5%/);
-    expect(text).toMatch(/when the balance runs out, distillation pauses/);
+  it("shows every self-serve plan's included allowance from the constants", () => {
+    const res = RESOURCES_BY_ID;
+    expect(rawText).toContain(`${res.submissions.included.free} reports a month, all AI-sorted`);
+    expect(res.ai_reports.included.free).toBe(res.submissions.included.free);
+    expect(rawText).toContain(`${res.ai_reports.included.pro.toLocaleString('en-US')} AI-sorted reports a month; later reports are stored and sorted from the 1st of next month`);
+    expect(rawText).toContain(`Pro stores up to ${res.submissions.included.pro.toLocaleString('en-US')} reports a month`);
+    expect(rawText).toContain(`${res.storage.included.free} GB storage`);
+    expect(rawText).toContain(`${res.storage.included.pro} GB storage`);
+    expect(rawText).toContain(`${PLANS.free.projectLimit} app`);
+    expect(rawText).toContain(`${PLANS.pro.projectLimit} apps`);
+    expect(res.seats.included.free).toBe(2);
+    expect(res.seats.included.pro).toBe(UNLIMITED);
+    expect(rawText).toContain('You + 1 teammate');
+    expect(rawText).toContain('Unlimited teammates');
   });
 
-  it("shows every self-serve plan's included allowance for each metered resource", () => {
-    for (const def of METERED) {
-      for (const plan of SELF_SERVE_PLANS) {
-        if (def.id === 'ai') {
-          if (def.included[plan] === UNLIMITED) {
-            expect(text, `page must call ai unlimited on ${plan}`).toMatch(/unlimited[^.]*ai credit/i);
-          } else {
-            const euros = `€${(def.included[plan] / 1_000_000).toFixed(2)}`;
-            expect(rawText, `page must state the ${plan} ai credit`).toMatch(new RegExp(`${escapeRegExp(euros)}\\s+AI credit`, 'i'));
-          }
-          continue;
-        }
-        if (def.included[plan] === UNLIMITED) {
-          expect(text, `page must call ${def.id} unlimited on ${plan}`).toMatch(
-            new RegExp(`unlimited[^.]*${def.label.toLowerCase()}`)
-          );
-        } else {
-          expect(text, `page must state ${def.id} included on ${plan}`).toMatch(
-            expectedIncluded(def, plan)
-          );
-        }
-      }
-    }
+  it('lists the plan features the brief requires', () => {
+    expect(rawText).toContain('Coding-agent access over MCP and the Claude Code plugin');
+    expect(rawText).toContain('Powered by Testosaurus badge');
+    expect(rawText).toContain('Remove the badge; your accent color, wording and tags');
+  });
+
+  it('states the retention window for every plan', () => {
+    const retention = RESOURCES_BY_ID.retention;
+    expect(rawText).toContain(`${retention.included.free}-day retention`);
+    expect(rawText).toContain(`${retention.included.pro}-day retention`);
+    expect(text).toContain(`${retention.included.enterprise.toLocaleString('en-US')} days`);
+  });
+
+  it('describes what stops at a limit and that nothing is charged beyond the price', () => {
+    expect(text).toContain('what stops at a limit');
+    expect(text).toContain("reports past free's 100 a month are refused until the 1st of next month");
+    expect(text).toContain('pro stores up to 10,000 reports a month and refuses more until the 1st');
+    expect(text).toContain('storage and teammates stop at capacity');
+    expect(text).toContain('nothing is ever charged beyond the monthly price');
+  });
+
+  it('keeps no overage, top-up, prepaid or metered-AI offer on the page', () => {
+    expect(text).not.toMatch(/overage rate|prepaid|add credit|top up|topping up|catalog base-token|run it for me|testers|spending policy/);
+    expect(rawText).not.toMatch(/€0\.001|€0\.20 \/ GB|€5 \/ seat|€2\.00|€3\.00|€1\.00 AI credit/);
+    expect(text).not.toMatch(/cheapest|compliant|eu-hosted/);
+    for (const def of RESOURCES) expect(def.overagePlans, `${def.id} must not allow overage`).toEqual([]);
+  });
+
+  it('announces the founder beta without a card', () => {
+    expect(html).toContain('<h2 id="beta-invitation">Founder beta</h2>');
+    expect(rawText).toContain('If we invited you to the founder beta, you keep the free Pro-level access you were promised until its end date, with no card.');
   });
 
   it('leaves enterprise allowances to the agreement', () => {
     expect(text).toMatch(/agreed enterprise allowances are specified with your plan/);
     expect(text).toMatch(/contact us about enterprise/);
-  });
-
-  it('says free stops at the limit for resources without free overage', () => {
-    for (const def of METERED) {
-      expect(def.overagePlans, `${def.id} must not allow free overage`).not.toContain('free');
-    }
-    expect(text).toMatch(/stops at the limit/);
-    expect(text).toMatch(/stop at limit/);
-  });
-
-  it('states the retention window for every plan', () => {
-    const retention = RESOURCES_BY_ID.retention;
-    expect(text).toContain(`${retention.included.free.toLocaleString('en-US')} days`);
-    expect(text).toContain(`${retention.included.pro.toLocaleString('en-US')} days`);
-    expect(text).toContain(`${retention.included.enterprise.toLocaleString('en-US')} days`);
-    expect(text).not.toMatch(/retention follows your agreement/);
   });
 
   it('keeps the export and MCP on every tier promise', () => {
@@ -107,30 +87,11 @@ describe('pricing docs consistency', () => {
     expect(text).not.toContain('premium integrations');
   });
 
-  it('states the daily AI cap amount and scope', () => {
-    const cap = formatEuroCents(aiDailyCapMicros({} as Env));
-    expect(cap).toBe('€2.00');
-    expect(rawText).toContain(`daily AI spend cap of ${cap} per workspace per UTC day`);
-    expect(text).toContain('reports that arrive after that are skipped, even when credit remains');
-    expect(text).not.toContain('are not analyzed');
-    expect(text).not.toContain('waits until 00:00 utc');
-    expect(text).toMatch(/the daily cap is one value that applies to every plan, enterprise included/);
-    expect(text).not.toMatch(/enterprise caps are set by agreement/);
-  });
-
-  it('states what is metered and what a call needs before it starts', () => {
-    const failedCallLimit = formatEuroCents(aiUnbilledDailyCapMicros({} as Env));
-    expect(failedCallLimit).toBe('€0.50');
-    expect(rawText).toContain('Every answer a model returns is metered, including an answer that cannot be used and the one automatic retry after it; a call that fails without an answer, such as a timeout or a provider error, is not charged.');
-    expect(rawText).toContain("A call starts only when your credit and what is left of the daily cap cover its largest possible cost, the prompt plus the model's longest answer; you pay for the tokens it actually used.");
-    expect(rawText).toContain(`Calls that fail without an answer have their own daily limit of ${failedCallLimit} per workspace per UTC day; once a workspace reaches it, analysis pauses until 00:00 UTC, as with the daily cap below.`);
-  });
-
-  it('says what a top-up and the daily job do with skipped reports, as reports.html does', () => {
-    expect(text).toContain('topping up restores credit and queues the reports skipped for lack of credit again right away');
-    expect(text).toContain('a daily job queues the reports skipped by the daily cap again once the cap resets, and the reports skipped for lack of credit again on the next daily run once the workspace has credit');
-    expect(text).toContain('otherwise open a report and choose re-analyze');
-    expect(text).not.toMatch(/skipped reports are not automatically reprocessed\./);
+  it('names the daily AI limit only as a safety limit, never as a price', () => {
+    expect(formatEuroCents(aiDailyCapMicros({} as Env))).toBe('€0.25');
+    expect(formatEuroCents(aiUnbilledDailyCapMicros({} as Env))).toBe('€0.10');
+    expect(text).toContain('as a safety limit on cost');
+    expect(rawText).not.toContain('€0.25');
   });
 });
 
@@ -141,14 +102,8 @@ const BETA_FIXES_ENTRY =
   "A teammate who confirms their email from a team invitation now lands on the join screen. At the Free app limit, setup offers to connect your agent to the app you already have. The integrations page says when a GitHub organization owner may need to approve Testosaurus, shows when GitHub refuses merge checks for an app's repository, and offers reconnect Linear when Linear's authorization has expired, keeping the default team and each app's team.";
 
 describe('Managed Payments on the pricing page', () => {
-  it('prices Pro with VAT included and credit with VAT on top', () => {
-    expect(flat).toContain('/mo incl. VAT');
-    expect(flat).toContain('Pro is a fixed monthly price with VAT included; credit has VAT added at checkout where it applies, so the credit equals the amount you pick.');
-    expect(flat).toContain('Add credit any time with add credit under settings → billing & usage, from €10 to €10,000. VAT is added at checkout where it applies, and the credit is the amount you chose. Credit rolls over and does not expire. Turn on Email me when credit runs low on the same page to get an email before it runs out.');
-    expect(flat).toContain('Free and Pro workspaces can add credit.');
-  });
-
   it('scopes the merchant of record to the countries Stripe Managed Payments covers', () => {
+    expect(flat).toContain('Pro is a fixed monthly price with VAT included.');
     expect(flat).toContain("Payments are processed by Link, Stripe's checkout service. Where Stripe Managed Payments covers the tax, Link is the merchant of record and emails your receipts and tax invoices; elsewhere Stripe invoices in Goose Data's name.");
     expect(flat).not.toMatch(/seller of record/i);
     expect(flat).toContain('manage card and invoices in Stripe');
@@ -156,26 +111,15 @@ describe('Managed Payments on the pricing page', () => {
     expect(flat).toContain('Payment and accounting records are kept as the law requires.');
   });
 
-  it('no longer describes automatic top-ups, monthly credit, TESTO invoices or refunds of used credit', () => {
+  it('no longer describes credit purchases, top-ups, TESTO invoices or refunds of used credit', () => {
     expect(text).not.toMatch(/automatic (top-ups?|refills?)/);
     expect(text).not.toContain('refill');
     expect(text).not.toContain('monthly credit');
     expect(text).not.toContain('testo series');
     expect(text).not.toContain('invoice history');
     expect(text).not.toContain('billing details');
-    expect(text).not.toContain('exclude vat');
-    expect(text).not.toContain('billing and invoicing records');
     expect(text).not.toContain('top up in');
-    expect(flat).toContain('Upgrade to Pro or add credit in the dashboard under billing & usage');
-  });
-
-  it('announces the founder beta first, with its end date and no card', () => {
-    expect(html).toMatch(/<\/h1>\s*<div class="doc-note"><strong>Founder beta:<\/strong> invited founders use Testosaurus at Pro level for free until 2027-03-31\. No card is needed and nothing is charged\. See <a href="#beta-invitation">Got a beta invitation\?<\/a><\/div>/);
-    expect(flat).toContain('We extend founder beta accounts to 2027-03-31.');
-  });
-
-  it('promises the 30% first-year discount only to founders invited with a discount invitation', () => {
-    expect(flat).toContain('Founders invited with a discount invitation get 30% off their first year of Pro after the beta: €20.30 a month including VAT, for 12 months, if they start Pro within 90 days after their beta access ends or live billing is available, whichever comes later.');
+    expect(flat).toContain('Upgrade to Pro in the dashboard under billing & usage');
   });
 });
 

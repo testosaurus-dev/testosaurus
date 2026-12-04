@@ -43,7 +43,7 @@ import { recordActivationEvent } from './db/activation';
 import { handlePaidOfferWebhook } from './paid-referrals';
 import { billingMode, billingPurchaseBlock, stripeConfigured, stripeEnvironmentAllowed } from './billing-mode';
 import { resolveAccountAccess } from './account-access';
-import { CommunityBillingError, ProPriceError, createCommunityCheckout, getCommunityDiscountState, readProPrice } from './community-billing';
+import { ProPriceError, readProPrice } from './community-billing';
 import { HTTPException } from 'hono/http-exception';
 import { requeueAfterCredit } from './skipped-requeue';
 import { handleChargeRefunded, handleDisputeClosed, handleDisputeCreated } from './wallet-reversals';
@@ -51,8 +51,6 @@ import { handleChargeRefunded, handleDisputeClosed, handleDisputeCreated } from 
 type BillingApp = { Bindings: Env; Variables: SessionVars };
 
 const PLAN_PRO = 'pro';
-const TOPUP_MIN_MICROS = 10_000_000;
-const TOPUP_MAX_MICROS = 10_000_000_000;
 
 type StripeWebhookObject = {
   id?: unknown;
@@ -423,7 +421,6 @@ export function billingRoutes(auth?: Auth): Hono<BillingApp> {
   const guard = sessionGuard(auth);
 
   r.use('/billing/checkout', guard, requireOwner, purchaseGuard, billingRateLimit);
-  r.use('/billing/topup', guard, requireOwner, purchaseGuard, billingRateLimit);
   r.use('/billing/portal', guard, requireOwner, billingRateLimit);
   r.use('/billing/state', guard, requireOwner);
 
@@ -464,48 +461,7 @@ export function billingRoutes(auth?: Auth): Hono<BillingApp> {
       subscriptionMetadata: { userId, kind: 'subscription', plan: PLAN_PRO },
       idempotencyKey: await checkoutIdempotencyKey(userId, 'subscription', attemptId)
     };
-    let session: StripeCheckoutSession;
-    try {
-      session = (await createCommunityCheckout(c.env, userId, options)) ?? (await createCheckoutSession(c.env, options));
-    } catch (error) {
-      if (error instanceof CommunityBillingError) return c.json({ error: error.message }, error.status);
-      throw error;
-    }
-    if (await managedPaymentsMissing(c.env, session)) return c.json({ error: 'billing not configured' }, 503);
-    if (!session.url) return c.json({ error: 'checkout session failed' }, 502);
-    return c.json({ url: session.url });
-  });
-
-  r.post('/billing/topup', async (c) => {
-    if (!billingConfigured(c)) return c.json({ error: 'billing not configured' }, 503);
-    const userId = c.get('session').user.id;
-    let body: { micros?: unknown; attemptId?: unknown } | null = null;
-    try { body = (await c.req.json()) as { micros?: unknown; attemptId?: unknown } | null; } catch { body = null; }
-    const raw = body?.micros;
-    const micros = typeof raw === 'number' ? raw : typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
-    if (!Number.isSafeInteger(micros) || micros < TOPUP_MIN_MICROS || micros > TOPUP_MAX_MICROS || micros % 10_000 !== 0) {
-      return c.json({ error: 'invalid topup amount' }, 422);
-    }
-    const attemptId = body?.attemptId;
-    if (!validCheckoutAttempt(attemptId)) return c.json({ error: 'invalid checkout attempt' }, 422);
-    if (!(await proPriceReady(c.env))) return c.json({ error: 'billing not configured' }, 503);
-    const existing = await getBillingState(c.env.DB, userId);
-    let customer = existing?.stripeCustomerId ?? null;
-    if (!customer) {
-      const created = await stripeRequest(c.env, '/v1/customers', { 'metadata[userId]': userId, email: c.get('session').user.email }, 'POST', `customer:${userId}`);
-      customer = asString(created.id);
-      if (!customer) return c.json({ error: 'customer creation failed' }, 502);
-      await upsertStripeCustomer(c.env.DB, userId, customer);
-    }
-    const session = await createCheckoutSession(c.env, {
-      mode: 'payment',
-      customer,
-      amountMicros: micros,
-      successUrl: dashboardUrl(c, '?billing=checkout'),
-      cancelUrl: dashboardUrl(c, '?billing=cancel'),
-      metadata: { userId, kind: 'topup', micros: String(micros) },
-      idempotencyKey: await checkoutIdempotencyKey(userId, 'topup', attemptId)
-    });
+    const session: StripeCheckoutSession = await createCheckoutSession(c.env, options);
     if (await managedPaymentsMissing(c.env, session)) return c.json({ error: 'billing not configured' }, 503);
     if (!session.url) return c.json({ error: 'checkout session failed' }, 502);
     return c.json({ url: session.url });
@@ -523,11 +479,10 @@ export function billingRoutes(auth?: Auth): Hono<BillingApp> {
 
   r.get('/billing/state', async (c) => {
     const userId = c.get('session').user.id;
-    const [row, access, communityDiscount] = await Promise.all([getBillingState(c.env.DB, userId), resolveAccountAccess(c.env.DB, userId), getCommunityDiscountState(c.env, userId)]);
+    const [row, access] = await Promise.all([getBillingState(c.env.DB, userId), resolveAccountAccess(c.env.DB, userId)]);
     return c.json({
       plan: access.effectivePlan,
       access,
-      communityDiscount,
       balanceMicros: row?.balanceMicros ?? 0,
       hasCustomer: Boolean(row?.stripeCustomerId),
       billingMode: billingMode(c.env),

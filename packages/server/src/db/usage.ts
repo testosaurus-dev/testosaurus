@@ -169,7 +169,7 @@ export async function closeYesterdayPeriods(env: Env): Promise<ClosePeriodResult
     }
     const rate = settlementRate(secrets, 'submissions', planFor(plan).id as PlanId);
     const commercial = await commercialSettlementAllowed(env, row.user_id, row.period);
-    results.push(await closePeriod(db, row.user_id, row.period, rate.included, commercial ? rate.rateMicros ?? 0 : 0));
+    results.push(await closePeriod(db, row.user_id, row.period, rate.included, commercial && rate.allowsOverage ? rate.rateMicros ?? 0 : 0));
   }
   return results;
 }

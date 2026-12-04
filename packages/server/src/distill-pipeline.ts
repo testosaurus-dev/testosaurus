@@ -41,6 +41,9 @@ import { aiFundingPolicy, allocatedMicros, fundingDebitStatements, fundingPlan }
 import type { AiMetering } from './ai-funding';
 import type { IssueGroup, IssueLease } from './issue-group-types';
 import type { AiRoleSettings, AiSettings } from './project-settings';
+import { sortingModelLocked, standardSortingSettings } from './project-settings';
+import { RESOURCES_BY_ID, UNLIMITED, includedFor } from './monetization';
+import { countUsageEvents, recordUsage } from './db/metering';
 
 const MAX_ATTEMPTS = 3;
 const MAX_BUSY_ATTEMPTS = 12;
@@ -57,7 +60,7 @@ const CLOSED_BEFORE_GROUPING_REASON = 'Closed by the owner before it was grouped
 const CLOSED_ISSUE_STATUSES = ['resolved', 'dismissed', 'closed'];
 const REJECTED_MATCHING_REQUEST = /^Issue matching HTTP 4\d\d$/;
 
-type AiSkipCode = 'ai_disabled' | 'ai_gateway_missing' | 'ai_daily_cap' | 'ai_credit_exhausted';
+type AiSkipCode = 'ai_disabled' | 'ai_gateway_missing' | 'ai_report_cap' | 'ai_daily_cap' | 'ai_credit_exhausted';
 
 interface AnsweredCall {
   model: string;
@@ -342,10 +345,33 @@ async function deepenReport(
   };
 }
 
-async function availableAiMetering(env: Env, settings: DistillSettings | null, ceiling: number): Promise<AiAvailability> {
+async function sortingAiSettings(env: Env, settings: DistillSettings | null): Promise<AiSettings | null> {
+  const aiSettings = settings?.aiSettings ?? null;
+  if (!aiSettings || !settings?.ownerId) return aiSettings;
+  return sortingModelLocked(await resolveAccountAccess(env.DB, settings.ownerId)) ? standardSortingSettings(env, aiSettings) : aiSettings;
+}
+
+function aiReportKey(submissionId: string): string {
+  return `ai_report:${submissionId}`;
+}
+
+async function aiReportCapReached(env: Env, ownerId: string, access: AccountAccess, submissionId: string): Promise<boolean> {
+  if (await env.DB.prepare('SELECT 1 FROM usage_events WHERE idempotency_key = ?').bind(aiReportKey(submissionId)).first()) return false;
+  const allowance = includedFor(env as unknown as Record<string, string | undefined>, RESOURCES_BY_ID.ai_reports, access.effectivePlan);
+  if (allowance === UNLIMITED) return false;
+  return (await countUsageEvents(env.DB, ownerId, currentPeriod(), 'ai_reports')) >= allowance;
+}
+
+async function countAiReport(env: Env, metering: AiMetering, submissionId: string): Promise<void> {
+  if (!metering.ownerId || metering.internal) return;
+  await recordUsage(env.DB, { ownerId: metering.ownerId, resource: 'ai_reports', period: metering.period, units: 1, idempotencyKey: aiReportKey(submissionId) });
+}
+
+async function availableAiMetering(env: Env, settings: DistillSettings | null, ceiling: number, submissionId: string): Promise<AiAvailability> {
   if (!settings?.distillEnabled) return { metering: null, skip: 'ai_disabled' };
   if (!gatewayApiKey(env)) return { metering: null, skip: 'ai_gateway_missing' };
   const access = settings.ownerId ? await resolveAccountAccess(env.DB, settings.ownerId) : null;
+  if (settings.ownerId && access && !access.internal && (await aiReportCapReached(env, settings.ownerId, access, submissionId))) return { metering: null, skip: 'ai_report_cap' };
   if (settings.ownerId && !access?.internal && (await dailyAiCapReached(env, settings.ownerId, ceiling))) return { metering: null, skip: 'ai_daily_cap' };
   const metering = await resolveAiMetering(env, settings, access, ceiling);
   return metering ? { metering, skip: null } : { metering: null, skip: 'ai_credit_exhausted' };
@@ -369,9 +395,10 @@ async function cachedIssueCall<T extends AnsweredCall>(
   const callMeta = { stage: input.stage, issueId: input.issueId ?? null };
   let receipt = await readIssueCall<IssueCallReceipt<T>>(env.DB, lease.projectId, input.scopeKey);
   if (!receipt) {
-    const availability = await availableAiMetering(env, settings, ceilingMicros(env, ceiling));
+    const availability = await availableAiMetering(env, settings, ceilingMicros(env, ceiling), input.submissionId);
     if (!availability.metering) return { result: null, skipped: availability.skip };
     const metering = availability.metering;
+    await countAiReport(env, metering, input.submissionId);
     await renewAnalysisLease(env, lease);
     const result = await call((failed) => recordAiUsage(env, metering, input.submissionId, `${input.scopeKey}:failed:${crypto.randomUUID()}`, failed, { ...callMeta, failed: true }, false));
     if (!result) return { result: null, skipped: null };
@@ -463,7 +490,7 @@ async function groupOccurrence(
   const candidates = await issueCandidates(env, lease.projectId, message);
   let matching: IssueMatchResult | null = null;
   if (candidates.length > 0 && !(await readIssueCall(env.DB, lease.projectId, `issue-match-failed:${message.id}`))) {
-    const chosen = resolveStage1Model(settings?.aiSettings ?? null, false, defaultModelId(env));
+    const chosen = resolveStage1Model(await sortingAiSettings(env, settings), false, defaultModelId(env));
     matching = (await cachedIssueCall(env, lease, settings, { scopeKey: `issue-match:${message.id}`, submissionId: message.id, sourceIssueIds: candidates.map((candidate) => candidate.id), stage: 'matching' },
       { models: [chosen.model], usage: () => matchingCeiling(message, candidates) },
       (onFailedCall) => compareCandidatesMetered(env, lease, message, candidates, chosen.model, onFailedCall), (result) => (result.decision ? {} : { parseFailed: true }))).result;
@@ -513,7 +540,7 @@ async function analyzeSharedIssue(
   const loadScreenshot = screenshotLoader(env);
   const stageKey = issue.evidence_revision === 1 ? distillIdempotencyKey(issue.representative_submission_id ?? incoming.id) : `issue:${issue.id}:evidence:${issue.evidence_revision}`;
   const message = await synthesisMessage(env, lease, issue, incoming);
-  const aiSettings = settings?.aiSettings ?? null;
+  const aiSettings = await sortingAiSettings(env, settings);
   const resolved = resolveStage1Model(aiSettings, Boolean(message.context.screenshotRef), defaultModelId(env));
   if (!(await markIssueAnalyzing(env.DB, { lease, issueId: issue.id, expectedEvidenceRevision }))) throw new IssueLeaseLostError();
   const analysisRoles = aiSettings?.roles?.filter((role) => role.kind !== 'coding') ?? null;

@@ -60,15 +60,15 @@ describe('checkBalanceAlerts', () => {
     expect(arg.to).toBe('balance-low@x.test');
     expect(arg.from.email).toBe('alerts@testosaurus.dev');
     expect(arg.replyTo).toBe('support@testosaurus.dev');
-    expect(arg.subject).toBe('Testosaurus: prepaid balance is running low');
+    expect(arg.subject).toBe('Testosaurus: managed-run credit is running low');
     expect(arg.html).toContain('>billing</p>');
     expect(arg.html).toContain('testo-loading.png');
     expect(arg.html).toContain('width="88"');
     expect(arg.html).toContain('You get this because balance alerts are on.');
     expect(arg.text.split('You get this because balance alerts are on.')).toHaveLength(2);
-    expect(arg.text).toContain('Your prepaid credit is down to €1.00. Add credit so coding runs and any extra usage keep running.');
-    expect(arg.html).toContain('>add credit</a>');
-    expect(arg.text).toContain('https://testosaurus.dev/dashboard/?billing=1');
+    expect(arg.text).toContain('Your managed-run credit is down to €1.00. Managed coding runs use credit granted by the Testosaurus team; write to support@');
+    expect(arg.html).toContain('>open usage</a>');
+    expect(arg.text).toContain('https://testosaurus.dev/dashboard/?view=usage');
     expect(arg.text).toContain('Manage email alerts: https://testosaurus.dev/dashboard/?view=usage');
     expect(arg.headers).toEqual({ 'List-Unsubscribe': '<https://testosaurus.dev/dashboard/?view=usage>' });
     expect(await balanceEventKeys(db)).toEqual([`alert:balance:${ownerId}:${currentPeriod()}:low`]);
@@ -84,8 +84,8 @@ describe('checkBalanceAlerts', () => {
     expect(await checkBalanceAlerts(db, env, env.EMAIL)).toBe(2);
     const mails = email.send.mock.calls.map((call) => call[0] as SentMail);
     expect(mails.map((mail) => `${mail.to}:${mail.subject}`).sort()).toEqual([
-      'balance-free-low@x.test:Testosaurus: prepaid balance is running low',
-      'balance-free-zero@x.test:Testosaurus: prepaid balance is empty'
+      'balance-free-low@x.test:Testosaurus: managed-run credit is running low',
+      'balance-free-zero@x.test:Testosaurus: managed-run credit is empty'
     ]);
     expect(await balanceEventKeys(db)).toEqual([
       `alert:balance:${lowOwner}:${currentPeriod()}:low`,
@@ -115,8 +115,8 @@ describe('checkBalanceAlerts', () => {
 
     expect(await checkBalanceAlerts(db, env, env.EMAIL)).toBe(2);
     const mails = email.send.mock.calls.map((call) => call[0] as SentMail);
-    expect(mails.every((mail) => mail.subject === 'Testosaurus: prepaid balance is empty')).toBe(true);
-    expect(mails[0].text).toContain('Your prepaid credit is used up. Coding runs and extra usage beyond your plan are paused until you add credit; your plan allowance keeps working.');
+    expect(mails.every((mail) => mail.subject === 'Testosaurus: managed-run credit is empty')).toBe(true);
+    expect(mails[0].text).toContain('Your managed-run credit is used up. Managed coding runs are paused until credit is granted; write to support@');
     expect(mails[0].text).not.toContain('You owe');
     expect(mails[0].html).toContain('testo-empty-outlined.png');
     expect(await balanceEventKeys(db)).toEqual([
@@ -133,8 +133,8 @@ describe('checkBalanceAlerts', () => {
 
     expect(await checkBalanceAlerts(db, env, env.EMAIL)).toBe(1);
     const mail = sentMail(email);
-    expect(mail.subject).toBe('Testosaurus: prepaid balance is empty');
-    expect(mail.text).toContain('Your prepaid credit is used up.');
+    expect(mail.subject).toBe('Testosaurus: managed-run credit is empty');
+    expect(mail.text).toContain('Your managed-run credit is used up.');
     expect(mail.text).toContain('You owe €2.50 from a refunded or disputed payment; your next credit covers it first.');
   });
 
@@ -149,7 +149,7 @@ describe('checkBalanceAlerts', () => {
 
     expect(await checkBalanceAlerts(db, env, env.EMAIL)).toBe(1);
     const mail = sentMail(email);
-    expect(mail.subject).toBe('Testosaurus: prepaid balance is running low');
+    expect(mail.subject).toBe('Testosaurus: managed-run credit is running low');
     expect(mail.html).not.toContain('testo-error-outlined.png');
     expect(mail.text).not.toContain('Automatic top-up');
     expect(await balanceEventKeys(db)).toEqual([`alert:balance:${ownerId}:${currentPeriod()}:low`]);

@@ -1,51 +1,40 @@
 <h1>Pricing &amp; limits</h1>
-<div class="doc-note"><strong>Founder beta:</strong> invited founders use Testosaurus at Pro level for free until 2027-03-31. No card is needed and nothing is charged. See <a href="#beta-invitation">Got a beta invitation?</a></div>
+<p>One plan per account. Pro is EUR 9 a month, VAT included. No overage, no top-ups, no metered AI: AI sorting is included.</p>
 <div class="pricing-grid">
   <div class="price-card">
     <h3>Free</h3><div class="price">€0</div>
-    <ul><li>1 project, 1 seat</li><li>100 submissions / month</li><li>Unlimited testers</li><li>Coding-agent access over MCP (all prompts and tools)</li><li>€1.00 AI credit / month for AI triage</li><li>Widget basics: position, dark or light, launcher style</li><li>1 GB storage</li><li>90-day retention</li><li>Stops at the limit — no overage, no card</li></ul>
+    <ul><li>1 app</li><li>You + 1 teammate</li><li>100 reports a month, all AI-sorted</li><li>Coding-agent access over MCP and the Claude Code plugin</li><li>90-day retention</li><li>Powered by Testosaurus badge</li><li>1 GB storage</li></ul>
   </div>
   <div class="price-card highlight">
-    <h3>Pro</h3><div class="price">€29<span class="price-period">/mo incl. VAT</span></div>
-    <ul><li>10 projects, 5 seats included</li><li>10,000 submissions / month, then €0.001 / submission</li><li>€3.00 AI credit / month, then catalog base-token rates + 5%</li><li>25 GB storage, then €0.20 / GB-month</li><li>Extra seats €5 / seat-month</li><li>365-day retention</li><li>Remove Testosaurus branding, plus your accent color, wording and custom tags</li><li>AI spend capped at €2.00 per UTC day</li></ul>
+    <h3>Pro</h3><div class="price">€9<span class="price-period">/mo incl. VAT</span></div>
+    <ul><li>10 apps</li><li>Unlimited teammates</li><li>1,000 AI-sorted reports a month; later reports are stored and sorted from the 1st of next month</li><li>Coding-agent access over MCP and the Claude Code plugin</li><li>365-day retention</li><li>Remove the badge; your accent color, wording and tags</li><li>25 GB storage</li></ul>
   </div>
 </div>
-<p>Need more capacity or specific support? <a href="mailto:support@testosaurus.dev">Contact us about Enterprise</a> for agreed AI credit, resource allowances and support terms.</p>
-<p>Run it for me (beta): managed coding runs use prepaid AI credit at model rates +5%, with a per-run cap you set. GitHub Actions minutes are billed by GitHub.</p>
+<p>Need more capacity or specific support? <a href="mailto:support@testosaurus.dev">Contact us about Enterprise</a> for agreed allowances and support terms.</p>
 
 <h2>How pricing works</h2>
-<p>One accepted submission is one unit; screenshots and replay ride along and never count as extra submissions. Submission and AI allowances reset at the start of each calendar month (UTC). Agreed Enterprise allowances are specified with your plan.</p>
-<p>With overage on, paid plans continue past their allowances at the published rates (€0.001 / submission, €0.20 / GB-month, €5 / seat-month), drawn from a prepaid balance you fund in the dashboard. Extra usage continues only while that balance covers the month's extra usage so far plus one more unit; then it pauses until you add credit. A GB-month is your average stored data over the month.</p>
-<p>AI meters input and output tokens at the current catalog base-token rates + 5%. Every answer a model returns is metered, including an answer that cannot be used and the one automatic retry after it; a call that fails without an answer, such as a timeout or a provider error, is not charged. The catalog uses gateway prices and a fixed USD-to-EUR conversion; it does not reconcile provider invoices or apply cached-token discounts and other provider-specific adjustments, so check a model's rates in the dashboard before choosing it. Included AI credit pays first; with paid AI overage on, further usage draws from your prepaid balance in real time. A call starts only when your credit and what is left of the daily cap cover its largest possible cost, the prompt plus the model's longest answer; you pay for the tokens it actually used. Calls that fail without an answer have their own daily limit of €0.50 per workspace per UTC day; once a workspace reaches it, analysis pauses until 00:00 UTC, as with the daily cap below.</p>
-<p>When the balance runs out, distillation pauses; feedback stays available, within submission and storage limits. Topping up restores credit and queues the reports skipped for lack of credit again right away. A daily AI spend cap of €2.00 per workspace per UTC day applies to report analysis and matching: once a workspace reaches it, reports that arrive after that are skipped, even when credit remains. A daily job queues the reports skipped by the daily cap again once the cap resets, and the reports skipped for lack of credit again on the next daily run once the workspace has credit; otherwise open a report and choose <strong>Re-analyze</strong>. Coding runs use their own per-run budgets instead. The daily cap is one value that applies to every plan, Enterprise included.</p>
-<p>Spending controls are yours. Every metered resource stops at its included limit by default; on Pro and Enterprise you can opt in to paid overage per resource, and switch it off again, under <strong>settings → billing &amp; usage</strong>. Set alert thresholds there too, so a warning reaches you before you get close. Free always stops at the limit: when its €1.00 credit is spent, distillation pauses. The same screen shows live meters (submissions, AI spend, storage, seats, balance and past months), your plan, prepaid balance and the Stripe customer portal link.</p>
-<p>Retention is part of the plan: submissions and uploads are purged automatically after 90 days on Free, 365 days on Pro or 3,650 days on Enterprise. The widget shows a small <strong>Powered by Testosaurus</strong> badge on Free; Pro can switch it off on <strong>settings → widget</strong>.</p>
+<p>One accepted report is one unit; screenshots and replay ride along and never count as extra reports. Report allowances reset at the start of each calendar month (UTC). Agreed Enterprise allowances are specified with your plan.</p>
+<p>AI sorting is included in the plan. Each plan sorts a set number of reports a month: 100 on Free and 1,000 on Pro. On Pro, a report past the 1,000th is still stored and grouped, and it waits unsorted; a daily job sorts the waiting reports from the 1st of next month. A report that was already sorted is not counted again when it is sorted a second time.</p>
+<p>Sorting uses the platform's standard model on Free and Pro. As a safety limit on cost, sorting also pauses for the rest of the UTC day once a workspace has used its daily share of AI; reports that arrive after that are stored and sorted when it resets, and you can open a report and choose <strong>Re-analyze</strong> any time.</p>
 
-<h2 id="beta-invitation">Got a beta invitation?</h2>
-<p>Start on Free. Free is not a trial and has no end date. A beta invitation later upgrades the same account.</p>
+<h2>What stops at a limit</h2>
 <ul>
-  <li>Open the invitation link while you are signed in with the address that was invited. It is tied to one email address, so another account cannot claim it.</li>
-  <li>Your project, tokens and reports stay as they are.</li>
-  <li>The beta adds Pro-level access: 10 projects, 5 seats, 10,000 reports a month, €3 of AI credit a month, 365-day retention and no Testosaurus badge on the widget, plus a one-time €10 AI grant. No card is needed and nothing is charged automatically.</li>
-  <li>It lasts until the end of the UTC month that contains the day 60 days after you claim. <strong>settings → billing &amp; usage</strong> shows the exact end date. We extend founder beta accounts to 2027-03-31.</li>
-  <li>Founders invited with a discount invitation get 30% off their first year of Pro after the beta: €20.30 a month including VAT, for 12 months, if they start Pro within 90 days after their beta access ends or live billing is available, whichever comes later.</li>
-  <li>When it ends, the account goes back to Free: 1 project, 100 reports a month, €1 of AI credit a month and 90-day retention. Reports older than 90 days are removed by the next daily purge. Your projects and tokens stay.</li>
-  <li>An invitation expires after 7 days unless the founder picks a different time, up to 30 days. It cannot be claimed by an account with paid billing.</li>
+  <li>Reports past Free's 100 a month are refused until the 1st of next month.</li>
+  <li>Pro stores up to 10,000 reports a month and refuses more until the 1st.</li>
+  <li>Storage and teammates stop at capacity: free up storage or remove a member, or upgrade.</li>
+  <li>Nothing is ever charged beyond the monthly price.</li>
 </ul>
+<p>Set alert thresholds under <strong>settings → billing &amp; usage</strong> so a warning reaches you before you get close. The same screen shows live meters, your plan and the Stripe customer portal link.</p>
+<p>Retention is part of the plan: reports and uploads are purged automatically after 90 days on Free, 365 days on Pro or 3,650 days on Enterprise. The widget shows a small <strong>Powered by Testosaurus</strong> badge on Free; Pro can switch it off on <strong>settings → widget</strong>.</p>
 
-<h2>Choose your spending policy</h2>
-<p>Keep <strong>stop at limit</strong>, or opt into paid overage per supported resource. When an allowance runs out, new submissions or new AI processing stop until the monthly reset. Storage and seats stay occupied across months, so new uploads or invitations stop at capacity: free up storage, remove members, upgrade or enable eligible paid overage. See <a href="/docs/dashboard">Dashboard &amp; data</a>.</p>
-
-<h2>Keep your AI funded</h2>
-<p>Add credit any time with <strong>add credit</strong> under <strong>settings → billing &amp; usage</strong>, from €10 to €10,000. VAT is added at checkout where it applies, and the credit is the amount you chose. Credit rolls over and does not expire. Turn on <strong>Email me when credit runs low</strong> on the same page to get an email before it runs out.</p>
-<p><strong>Run it for me (beta)</strong> runs a coding role with your chosen model through Vercel AI Gateway, at the same catalog token rates plus 5%. On every plan, Free included, prepaid credit pays for coding runs. Free and Pro workspaces can add credit. Each run reserves its configured maximum from prepaid credit and returns the unused part after completion, failure or cancellation. Testosaurus adds no coding execution fee; the job uses your GitHub Actions minutes under GitHub's billing. Connecting your own coding agent over MCP is included on every plan, and its model usage is billed by its provider: see <a href="/docs/agents">Connect your coding agent</a>.</p>
+<h2 id="beta-invitation">Founder beta</h2>
+<p>If we invited you to the founder beta, you keep the free Pro-level access you were promised until its end date, with no card.</p>
 
 <h2>Always included</h2>
 <ul>
   <li>JSON export of your reports and MCP access on every tier, anytime.</li>
   <li>We never use your data to train models; model requests go through Vercel AI Gateway to the provider you select, under that provider's API terms.</li>
-  <li>Deletion tools: purge a project or delete your whole account. Payment and accounting records are kept as the law requires.</li>
-  <li>Prices in EUR. Pro is a fixed monthly price with VAT included; credit has VAT added at checkout where it applies, so the credit equals the amount you pick. Payments are processed by Link, Stripe's checkout service. Where Stripe Managed Payments covers the tax, Link is the merchant of record and emails your receipts and tax invoices; elsewhere Stripe invoices in Goose Data's name. The card, invoices and cancellation are self-serve in the Stripe customer portal: <strong>manage card and invoices in Stripe</strong> under <strong>settings → billing &amp; usage → invoices and history</strong>.</li>
+  <li>Deletion tools: purge an app or delete your whole account. Payment and accounting records are kept as the law requires.</li>
+  <li>Prices in EUR. Pro is a fixed monthly price with VAT included. Payments are processed by Link, Stripe's checkout service. Where Stripe Managed Payments covers the tax, Link is the merchant of record and emails your receipts and tax invoices; elsewhere Stripe invoices in Goose Data's name. The card, invoices and cancellation are self-serve in the Stripe customer portal: <strong>manage card and invoices in Stripe</strong> under <strong>settings → billing &amp; usage → invoices and history</strong>.</li>
 </ul>
-<p class="muted">Start free with no card. Upgrade to Pro or add credit in <a href="/dashboard/">the dashboard</a> under billing &amp; usage, and cancel in the customer portal it links to. Export anytime: your feedback belongs to you. Read our <a href="/docs/terms">Terms</a> and <a href="/docs/privacy-policy">Privacy Policy</a>.</p>
-
+<p class="muted">Start free with no card. Upgrade to Pro in <a href="/dashboard/">the dashboard</a> under billing &amp; usage, and cancel in the customer portal it links to. Export anytime: your feedback belongs to you. Read our <a href="/docs/terms">Terms</a> and <a href="/docs/privacy-policy">Privacy Policy</a>.</p>

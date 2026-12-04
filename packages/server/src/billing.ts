@@ -31,18 +31,15 @@ export interface StripeCheckoutSession {
 }
 
 export interface CheckoutSessionOptions {
-  mode: 'subscription' | 'payment';
+  mode: 'subscription';
   successUrl: string;
   cancelUrl: string;
   customer?: string;
   clientReferenceId?: string;
   metadata?: Record<string, string>;
   subscriptionMetadata?: Record<string, string>;
-  paymentIntentMetadata?: Record<string, string>;
-  couponId?: string;
   expiresAt?: number;
   priceId?: string;
-  amountMicros?: number;
   idempotencyKey?: string;
 }
 
@@ -132,22 +129,9 @@ export async function createCheckoutSession(env: Env, options: CheckoutSessionOp
   if (options.customer) params.customer = options.customer;
   if (options.clientReferenceId) params.client_reference_id = options.clientReferenceId;
   if (options.expiresAt !== undefined) params.expires_at = String(options.expiresAt);
-  if (options.mode === 'subscription' && options.couponId) params['discounts[0][coupon]'] = options.couponId;
-  if (options.mode === 'subscription') {
-    for (const [key, value] of Object.entries(options.subscriptionMetadata ?? {})) params[`subscription_data[metadata][${key}]`] = value;
-  }
-  if (options.mode === 'payment') {
-    for (const [key, value] of Object.entries(options.paymentIntentMetadata ?? options.metadata ?? {})) params[`payment_intent_data[metadata][${key}]`] = value;
-  }
+  for (const [key, value] of Object.entries(options.subscriptionMetadata ?? {})) params[`subscription_data[metadata][${key}]`] = value;
   if (options.priceId) {
     params['line_items[0][price]'] = options.priceId;
-    params['line_items[0][quantity]'] = '1';
-  } else if (options.mode === 'payment' && typeof options.amountMicros === 'number') {
-    params['line_items[0][price_data][currency]'] = 'eur';
-    params['line_items[0][price_data][unit_amount]'] = String(Math.round(options.amountMicros / 10000));
-    params['line_items[0][price_data][tax_behavior]'] = 'exclusive';
-    params['line_items[0][price_data][product_data][name]'] = 'Testosaurus prepaid usage credits';
-    params['line_items[0][price_data][product_data][tax_code]'] = TESTOSAURUS_USAGE_TAX_CODE;
     params['line_items[0][quantity]'] = '1';
   }
   for (const [key, value] of Object.entries(options.metadata ?? {})) {

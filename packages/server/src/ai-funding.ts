@@ -2,10 +2,9 @@ import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types'
 import type { Env } from './types';
 import { resolveAccountAccess } from './account-access';
 import type { AccountAccess, AiFundingSource } from './account-access';
-import { billingMode } from './billing-mode';
-import { countUsageEvents, getResourceSettings } from './db/metering';
+import { countUsageEvents } from './db/metering';
 import { currentPeriod } from './db/usage';
-import { includedFor, planAllowsOverage, resourceDef } from './monetization';
+import { includedFor, resourceDef } from './monetization';
 
 export type FundingSource = 'included' | 'sponsored' | 'promotional' | 'commercial' | 'internal' | 'unfunded';
 
@@ -159,8 +158,7 @@ export async function aiFundingPolicy(env: Env, ownerId: string, access: Account
   const plan = access.effectivePlan;
   const def = resourceDef(secrets, 'ai');
   const included = includedFor(secrets, def, plan);
-  const commercial = access.purchasesAllowed && billingMode(env) !== 'beta' && planAllowsOverage(secrets, def, plan) && (await getResourceSettings(env.DB, ownerId, 'ai')).overageAllowed;
-  return { ...base, commercial, includedMicros: included };
+  return { ...base, commercial: false, includedMicros: included };
 }
 
 export async function ownerHasAiFunds(env: Env, ownerId: string, requiredMicros: number): Promise<boolean> {

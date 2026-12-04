@@ -117,7 +117,6 @@ describe('billing guides after Managed Payments', () => {
     const api = plain(read('docs-src/article/api.html'));
     expect(dashboard).toContain('extra usage is on but paused');
     expect(dashboard).toContain('refused until you add credit');
-    expect(pricing).toContain('then it pauses until you add credit');
     expect(api).toContain('overageBlocked');
     for (const text of [dashboard, pricing]) {
       expect(text).not.toMatch(/amount owed|next credit pays first|carried as/i);
@@ -140,16 +139,17 @@ describe('pricing page', () => {
     expect(pricing).toContain('calendar month (UTC)');
   });
 
-  it('says everything stops at its limit by default, with opt-in overage under billing & usage', () => {
-    expect(pricing).toMatch(/stops at (its|the) (included )?limit by default/);
-    expect(pricing).toMatch(/opt in/i);
+  it('says what stops at a limit and offers no overage, pointing at billing & usage for meters', () => {
+    expect(pricing).toContain('What stops at a limit');
+    expect(pricing).toContain('Nothing is ever charged beyond the monthly price.');
+    expect(pricing).not.toMatch(/opt in|overage rate/i);
     expect(pricing).toContain('billing & usage');
     expect(pricing).not.toContain('Usage & billing');
     expect(pricing).not.toContain('Usage tab');
   });
 
-  it('explains that prepaid credit pays for coding runs on every plan', () => {
-    expect(pricing).toMatch(/prepaid credit[^.]*coding runs[^.]*(every|any) plan|every plan[^.]*prepaid credit[^.]*coding runs/i);
+  it('offers no prepaid credit on the pricing page', () => {
+    expect(pricing).not.toMatch(/prepaid|add credit/i);
   });
 
   it('says where receipts, invoices, the card and cancellation live', () => {
