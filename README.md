@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://testosaurus.dev">
-    <img src=".github/assets/readme-banner.png" width="100%" alt="Testosaurus. Testers report. Your agent fixes. An example bug report, “Checkout button does nothing”, with its console error, next to Testo, the green dinosaur.">
+    <img src=".github/assets/readme-banner.png" width="100%" alt="Testosaurus. An example bug report, “Checkout button does nothing”, with its console error, next to Testo, the green dinosaur.">
   </a>
 </p>
 
@@ -21,31 +21,32 @@
 
 <br>
 
-Testosaurus is a feedback widget for web apps in alpha and beta that are built with coding agents.
+The report-a-problem button that gets bugs fixed. Every report is grouped and counted, and the coding agent you already use fixes it. Flat price, AI sorting included, open source, made in the EU.
 
-- Testers report through a widget that you add with one script tag. Each report carries a screenshot, the console and a session replay, so you see what the tester saw.
-- AI distils the reports into triaged issues. Reports about the same problem are grouped, and each issue gets a title, a category, a severity and steps.
+- Your users report through a “Report a problem” button that you add with one script tag. Each report carries the console, and optionally a screenshot and a session replay, so you see what they saw.
+- AI sorts the reports into issues. Reports about the same problem are grouped and counted, and each issue gets a title, a category, a severity and steps.
 - An MCP server and a Claude Code plugin let your coding agent read the issues, fix them on a branch and record the fix back.
+- Reporters can ask to hear back. They get a confirmation, your reply, and a note when it’s fixed.
 
 The hosted service runs at https://testosaurus.dev. You can also run it yourself: see [docs/self-hosting.md](docs/self-hosting.md).
 
 <p align="center">
-  <img src=".github/assets/widget-walkthrough.gif" width="760" alt="The widget on an example checkout page: the tester opens it from the Testo launcher, chooses to share a screenshot only, types “I click Pay and nothing happens.” and previews the report.">
+  <img src=".github/assets/widget-walkthrough.gif" width="760" alt="The widget on an example checkout page: the user opens it from the Testo launcher, chooses to share a screenshot only, types “I click Pay and nothing happens.” and previews the report.">
   <br>
   <sub>The widget on an example checkout page, from the illustrative walkthrough on testosaurus.dev. Nothing is sent.</sub>
 </p>
 
 ## How it works
 
-1. A tester clicks the launcher in your app and describes the problem. The widget adds the URL, console errors and viewport. A screenshot and a session replay are optional and need the tester's consent.
+1. A user clicks the launcher in your app and describes the problem. The widget adds the URL, console errors and viewport. A screenshot and a session replay are optional and need the user's consent.
 2. The server stores the report and analyzes it in the background. Reports about the same problem become one shared issue.
-3. You triage in the dashboard at `/dashboard/`, or your coding agent reads the issues over MCP. The agent shows you the evidence, fixes on a branch, runs your tests and records the fix.
+3. You sort through them in the dashboard at `/dashboard/`, or your coding agent reads the issues over MCP. The agent shows you the evidence, fixes on a branch, runs your tests and records the fix.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src=".github/assets/example-report.png" alt="An example report: “Checkout button does nothing”, the tester's words, the page and browser, and tabs for the screenshot, replay, console and AI summary.">
-      <p><b>One report, with its evidence.</b> The tester's words next to the screenshot, the replay, the console and an AI summary.</p>
+      <img src=".github/assets/example-report.png" alt="An example report: “Checkout button does nothing”, the user's words, the page and browser, and tabs for the screenshot, replay, console and AI summary.">
+      <p><b>One report, with its evidence.</b> The user's words next to the screenshot, the replay, the console and an AI summary.</p>
     </td>
     <td width="50%" valign="top">
       <img src=".github/assets/agent-session.png" alt="An example coding agent session over MCP: list_issues ranks the issues, get_issue reads the evidence and record_fix records the fix.">
@@ -60,7 +61,7 @@ Guides: [architecture](docs/architecture.md) · [data flow](docs/data-flow.md) �
 
 ```mermaid
 flowchart TB
-    tester(["Tester"]) --> widget["Widget<br/>packages/sdk"]
+    user(["Your user"]) --> widget["Widget<br/>packages/sdk"]
     widget -- "report and evidence" --> worker["Worker API<br/>packages/server"]
     worker --> dashboard["Dashboard"]
     worker <--> store[("D1 and R2")]
@@ -92,7 +93,7 @@ scripts/      the root dev runner
 
 ## Hosted service or self-hosted
 
-The hosted service at https://testosaurus.dev is the quickest way to start: create a project, add your site's address, copy the app token and add the script tag. The free plan covers one app and needs no card.
+The hosted service at https://testosaurus.dev is the quickest way to start: create a project, add your site's address, copy the app token and add the script tag. The Free plan covers one app and needs no card. Pro is €9 a month, VAT included.
 
 Self-hosting means deploying the Worker to your own Cloudflare account. The setup, every variable and secret, and the limits of a self-hosted install are in [docs/self-hosting.md](docs/self-hosting.md).
 
@@ -183,5 +184,5 @@ Report vulnerabilities privately. Do not open a public issue. [SECURITY.md](SECU
 <p align="center">
   <a href="https://testosaurus.dev"><img src="res/testo/icon/testo-wave-bust.png" width="88" alt="Testo waving goodbye"></a>
   <br>
-  <sub>Testers report. Your agent fixes.</sub>
+  <sub>The report-a-problem button that gets bugs fixed.</sub>
 </p>

@@ -105,28 +105,27 @@ describe('billing guides after Managed Payments', () => {
   const reports = plain(read('docs-src/article/reports.html')).replace(/ ([.,:;])/g, '$1');
   const agents = plain(read('docs-src/article/agents.html')).replace(/ ([.,:;])/g, '$1');
 
-  it('describes adding credit by hand, with VAT at checkout and the low-credit email', () => {
-    expect(dashboard).toContain('your plan, credit, usage alerts and the Stripe customer portal.');
-    expect(dashboard).toContain('Adding credit');
-    expect(dashboard).toContain('add credit on settings → billing & usage opens Stripe Checkout for €10 to €10,000; VAT is added there where it applies.');
-    expect(dashboard).toContain('Turn on Email me when credit runs low there to hear before it runs out.');
-    for (const gone of [/automatic top-ups/i, /monthly credit/i, /refill/i, /billing details/i, /and invoices\./]) expect(dashboard).not.toMatch(gone);
+  it('describes the flat plans and no credit top-ups in the dashboard guide', () => {
+    expect(dashboard).toContain('your plan, this month’s usage, usage alerts and the Stripe customer portal.');
+    expect(dashboard).toContain('The flat price covers everything: nothing is charged beyond your plan.');
+    expect(dashboard).toContain('Pro (€9 a month, VAT included)');
+    expect(dashboard).not.toContain('Adding credit');
+    expect(dashboard).not.toContain('add credit');
+    for (const gone of [/automatic top-ups/i, /monthly credit/i, /refill/i, /billing details/i, /and invoices\./, /extra usage/i, /prepaid/i, /Overage is opt-in/i]) expect(dashboard).not.toMatch(gone);
   });
 
-  it('says extra usage pauses when credit cannot cover it, without any amount owed', () => {
+  it('documents the monthly AI-sorted allowances and that later Pro reports wait', () => {
+    expect(reports).toContain('Free sorts up to 100 reports a month');
+    expect(reports).toContain('Pro sorts 1,000 reports a month');
+    expect(reports).toContain('sorted from the 1st of next month');
+    for (const gone of [/overage/i, /prepaid/i, /top-up/i, /€\d/]) expect(reports).not.toMatch(gone);
+  });
+
+  it('keeps the usage settings API free of overage switches', () => {
     const api = plain(read('docs-src/article/api.html'));
-    expect(dashboard).toContain('extra usage is on but paused');
-    expect(dashboard).toContain('refused until you add credit');
-    expect(api).toContain('overageBlocked');
-    for (const text of [dashboard, pricing]) {
-      expect(text).not.toMatch(/amount owed|next credit pays first|carried as/i);
-    }
-  });
-
-  it('tells coding runs to wait for credit that the owner adds', () => {
-    expect(reports).toContain('Add credit under settings → billing & usage to keep that balance funded.');
-    expect(reports).toContain('If credit cannot cover the role\'s run budget, add credit and use Propose fix to retry. Credit never bypasses the role\'s monthly spending limit.');
-    for (const gone of [/automatic top-ups/i, /monthly credit/i, /refill/i, /automatic funding/i]) expect(reports).not.toMatch(gone);
+    expect(api).toContain('alertThresholdPct');
+    expect(api).not.toContain('overageAllowed');
+    expect(api).not.toContain('overageBlocked');
   });
 
   it('says an organization owner may need to approve the OAuth app before GitHub allows the checks', () => {

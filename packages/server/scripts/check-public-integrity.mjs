@@ -27,7 +27,7 @@ const serverSrcRoot = option('--server-src', join(serverRoot, 'src'));
 const docsSrcRoot = option('--docs-src', join(serverRoot, 'docs-src'));
 const checkLinks = process.argv.includes('--links');
 const denyFile = process.env.TESTOSAURUS_PUBLIC_DENY_FILE || join(homedir(), '.config', 'testosaurus', 'public-deny.txt');
-const siteWidget = join(publicRoot, 'assets', 'site-widget.js');
+const siteWidget = join(publicRoot, 'assets', 'demo-widget.js');
 
 function shipsPublicText(path) {
   const rel = relative(publicRoot, path);
@@ -82,7 +82,7 @@ for (const file of [...publicFiles, ...marketingFiles]) {
   }
   const foreign = new Set((text.match(KEY_PATTERN) ?? []).filter((key) => key !== demoKey));
   for (const key of foreign) {
-    problems.push(`${label(file)} embeds ${key.slice(0, 11)}…, which is not the site demo key in public/assets/site-widget.js.`);
+    problems.push(`${label(file)} embeds ${key.slice(0, 11)}…, which is not the site demo key in public/assets/demo-widget.js.`);
   }
   if (checkLinks && file.startsWith(publicRoot) && ['.html', '.md'].includes(extname(file))) {
     for (const pattern of DOCS_LINK_PATTERNS) {

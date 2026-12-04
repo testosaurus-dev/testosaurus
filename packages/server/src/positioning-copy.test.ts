@@ -4,7 +4,6 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WIDGET_THEME_FREE_FIELDS, WIDGET_THEME_PRO_FIELDS } from '@testosaurus/shared';
-import { PLANS } from './plans';
 import { RESOURCES_BY_ID } from './monetization';
 
 const serverRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -62,9 +61,11 @@ const sourcePaths = [
 ];
 const sources = sourcePaths.map((path): [string, string] => [path.slice(path.indexOf('packages')), readFileSync(path, 'utf8')]);
 
-const TITLE = 'Testosaurus — Testers report. Your agent fixes.';
-const DESCRIPTION = 'Testers report bugs and frustrations; Testosaurus groups and ranks them so your coding agent (Claude Code, Codex, any MCP client) can fix them. Free for one app, no card.';
-const SUBHEAD = 'Paste one snippet and invite your testers. Testosaurus groups their reports, even the frustrations that never throw an error, into ranked issues with page, console and consented screenshots. Your coding agent picks the top one over MCP, fixes it in your repo and runs your tests.';
+const APPROVED_HEADLINE = 'The report-a-problem button that gets bugs fixed.';
+const APPROVED_DESCRIPTION = 'Every report is grouped and counted, and the coding agent you already use fixes it. Flat price, AI sorting included, open source, made in the EU.';
+const TITLE = `Testosaurus — ${APPROVED_HEADLINE}`;
+const DESCRIPTION = `${APPROVED_HEADLINE} ${APPROVED_DESCRIPTION}`;
+const SUBHEAD = APPROVED_DESCRIPTION;
 
 describe('landing hero and metadata', () => {
   it('sets the title and one description for the meta, Open Graph and JSON-LD tags', () => {
@@ -79,15 +80,15 @@ describe('landing hero and metadata', () => {
 
   it('opens with the new eyebrow, headline, subhead and calls to action', () => {
     const text = copy(hero);
-    expect(text).toContain('FOR WEB APPS IN ALPHA AND BETA');
-    expect(copy(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)?.[1] ?? '')).toBe('Testers report. Your agent fixes.');
+    expect(text).toContain('FOR LIVE WEB APPS');
+    expect(copy(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)?.[1] ?? '')).toBe(APPROVED_HEADLINE);
     expect(copy(/<p class="mk-hero-description">([\s\S]*?)<\/p>/.exec(hero)?.[1] ?? '')).toBe(SUBHEAD);
     expect(hero).toMatch(/<a class="mk-button mk-button-primary" href="\/dashboard\/\?auth=signup">Start free/);
     expect(hero).toMatch(/<a class="mk-button mk-button-secondary" href="#agents">See the agent loop/);
   });
 
   it('says what the free plan holds in the microcopy', () => {
-    expect(copy(/<p class="mk-hero-free">([\s\S]*?)<\/p>/.exec(hero)?.[1] ?? '')).toBe('Free for one app: 100 reports and AI triage a month, no card.');
+    expect(copy(/<p class="mk-hero-free">([\s\S]*?)<\/p>/.exec(hero)?.[1] ?? '')).toBe('Free for one app: 100 AI-sorted reports a month, no card.');
   });
 
   it('keeps the microcopy at 14px or more at every width', () => {
@@ -115,7 +116,7 @@ describe('landing hero and metadata', () => {
 
   it('ends the hero on the report-to-fix baseline', () => {
     const baseline = copy(/<div class="mk-container mk-hero-baseline">[\s\S]*?<\/div><\/div>/.exec(hero)?.[0] ?? '');
-    expect(baseline).toContain('FROM TESTER REPORT TO A FIX YOU CAN REVIEW.');
+    expect(baseline).toContain('FROM USER REPORT TO A FIX YOU CAN REVIEW.');
     expect(baseline).toContain('Report → Rank → Fix');
   });
 });
@@ -152,7 +153,7 @@ describe('section order and navigation', () => {
 
   it('gives the footer the same tagline and section names', () => {
     const footer = copy(/<footer class="mk-footer">[\s\S]*?<\/footer>/.exec(base)?.[0] ?? '');
-    expect(footer).toContain('Testers report. Your agent fixes.');
+    expect(footer).toContain(APPROVED_HEADLINE);
     expect(footer).not.toContain('AI workflow');
     expect(footer).not.toContain('AI from report to review');
   });
@@ -164,7 +165,7 @@ describe('agent loop section', () => {
   it('leads with the bring-your-own-agent loop in three steps', () => {
     const steps = [...agentStory.matchAll(/<li><span>0([1-3])<\/span><div><h3>([^<]*)<\/h3><p>([\s\S]*?)<\/p><\/div><\/li>/g)].map((match) => [match[1], copy(match[2]), copy(match[3])]);
     expect(steps.map(([number]) => number)).toEqual(['1', '2', '3']);
-    expect(steps[0][1]).toMatch(/testers report/i);
+    expect(steps[0][1]).toMatch(/users report/i);
     expect(steps[1][1]).toMatch(/groups and ranks/i);
     expect(steps[1][2]).toMatch(/impact/);
     expect(steps[1][2]).toMatch(/severity/);
@@ -182,30 +183,11 @@ describe('agent loop section', () => {
     expect(agentStory).toMatch(/<a class="agent-docs" href="\/docs\/agents">Connect your coding agent/);
   });
 
-  it('shows the managed runs as a smaller block after the loop, with their real prerequisites', () => {
-    const block = /<div class="managed-run">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/section>/.exec(agentStory)?.[0] ?? '';
-    expect(block).not.toBe('');
-    expect(agentStory.indexOf('class="managed-run"')).toBeGreaterThan(agentStory.indexOf('class="agent-terminal"'));
-    const managed = copy(block);
-    expect(managed).toContain('Run it for me');
-    expect(managed).toMatch(/\bBeta\b/);
-    expect(managed).toContain('your own GitHub Actions');
-    expect(managed).toContain('draft PR');
-    expect(managed).toContain('configured tests');
-    expect(managed).toContain('Node.js 22');
-    expect(managed).toMatch(/GitHub repo and workflow authorization/);
-    expect(managed).toMatch(/prepaid AI credit/);
-    expect(managed).toMatch(/never merges/i);
-  });
-
-  it('says that managed runs can start automatically and open a draft PR without review', () => {
-    const block = copy(/<div class="managed-run">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/section>/.exec(agentStory)?.[0] ?? '');
-    expect(block).toContain('You start each run, or opt in to automatic runs for new reports, which open a draft PR without your review.');
-  });
-
-  it('keeps the Beta badge at 12px or more', () => {
-    const body = /\.managed-beta\s*\{([^}]*)\}/.exec(agentStory)?.[1] ?? '';
-    expect(Number(/font-size:\s*([0-9.]+)px/.exec(body)?.[1])).toBeGreaterThanOrEqual(12);
+  it('leaves Run it for me off the page', () => {
+    expect(agentStory).not.toContain('managed-run');
+    expect(agentStory).not.toContain('proposal-example');
+    expect(copy(agentStory)).not.toMatch(/Run it for me|prepaid/i);
+    expect(copy(index)).not.toMatch(/Run it for me|prepaid/i);
   });
 
   it('limits the nothing-is-pushed promise to your own agent', () => {
@@ -217,7 +199,6 @@ describe('agent loop section', () => {
 
   it('labels every mock Example and claims no real run', () => {
     expect(text).toMatch(/Example: your agent’s session/);
-    expect(text).toMatch(/Example output, not a live run/);
     expect(text).not.toMatch(/Illustrative/);
     expect(text).not.toMatch(/\b(merged|shipped) \d+/i);
   });
@@ -247,68 +228,54 @@ describe('pricing cards', () => {
   const plansBlock = /const plans: Plan\[\] = \[([\s\S]*?)\n\];/.exec(index)?.[1] ?? '';
   const [freeBlock, proBlock] = plansBlock.split(/\n  \{\n    name: 'Pro'/);
   const features = (block: string): string[] => stringsIn(/features: \[([\s\S]*?)\]/.exec(block)?.[1] ?? '');
-  const euros = (micros: number): string => `€${micros / 1_000_000}`;
   const free = features(freeBlock);
   const pro = features(proBlock ?? '');
 
-  it('lists the free allowances the code enforces', () => {
+  it('lists the approved free plan', () => {
     expect(free).toEqual([
-      `${PLANS.free.projectLimit} app`,
-      `${RESOURCES_BY_ID.submissions.included.free} reports / month`,
-      'Unlimited testers',
-      'Coding-agent access over MCP (all prompts and tools)',
-      `AI triage: ${euros(RESOURCES_BY_ID.ai.included.free)}/month included`,
-      `${RESOURCES_BY_ID.retention.included.free}-day retention`
+      '1 app',
+      'You + 1 teammate',
+      '100 reports a month, all AI-sorted',
+      'Agent access over MCP and the Claude Code plugin',
+      '90-day retention',
+      '“Powered by Testosaurus” badge'
     ]);
   });
 
-  it('lists the pro allowances the code enforces', () => {
+  it('lists the approved pro plan', () => {
     expect(pro).toEqual([
-      'Everything in Free',
-      `${PLANS.pro.projectLimit} apps · ${RESOURCES_BY_ID.seats.included.pro} seats`,
-      `${RESOURCES_BY_ID.submissions.included.pro.toLocaleString('en-US')} reports / month`,
-      `AI triage: ${euros(RESOURCES_BY_ID.ai.included.pro)}/month included, top-ups available`,
-      `${RESOURCES_BY_ID.retention.included.pro}-day retention`,
-      'Remove Testosaurus branding · your colors, wording & tags'
+      '10 apps',
+      'Unlimited teammates',
+      '1,000 AI-sorted reports a month (later reports are stored and sorted from the 1st of next month)',
+      'Agent access over MCP and the Claude Code plugin',
+      '365-day retention',
+      'Remove the badge · your colors, wording & tags'
     ]);
   });
 
   it('gates only what the code gates', () => {
     expect(RESOURCES_BY_ID['branding.removal'].requiredPlans).not.toContain('free');
-    expect(RESOURCES_BY_ID.ai.overagePlans).toContain('pro');
     expect(WIDGET_THEME_PRO_FIELDS).toEqual(['accentColor', 'title', 'placeholder', 'welcomeMessage', 'buttonLabel', 'tags']);
     expect(WIDGET_THEME_FREE_FIELDS).not.toContain('accentColor');
-    expect(free.join(' ')).not.toMatch(/branding|webhook|github|linear|support/i);
+    expect(free.join(' ')).not.toMatch(/webhook|github|linear|support/i);
     expect(pro.join(' ')).not.toMatch(/webhook|github|linear/i);
     expect(pro.join(' ')).not.toMatch(/priority/i);
   });
 
   it('prices the plans without stray spaces', () => {
     expect(index).toContain("price: '€0'");
-    expect(index).toContain("price: '€29'");
+    expect(index).toContain("price: '€9'");
+    expect(index).not.toContain("price: '€29'");
     expect(index).toContain('{plan.price}<span>/month</span>');
     expect(index).not.toContain('/ month</span>');
   });
 
-  it('says Pro includes VAT and describes the founder beta before the other pricing notes', () => {
+  it('says Pro includes VAT and puts the founder beta line before the other pricing notes', () => {
     expect(index).toContain("description: 'More reports. Room for your team. VAT included.'");
     const notes = [...index.matchAll(/<p class="mk-pricing-note">([\s\S]*?)<\/p>/g)].map((match) => copy(match[1]));
-    expect(notes[0]).toBe('Founder beta: invited founders use Testosaurus at Pro level for free until 2027-03-31, with no card. Pro is €29 a month including VAT: start free, then choose upgrade to pro under settings → billing & usage.');
+    expect(notes[0]).toBe('Invited to the founder beta? You keep your free Pro-level access until its end date, with no card.');
     expect(notes[1]).toMatch(/^Need more capacity or specific support\?/);
-    expect(index).toContain('<strong>Founder beta:</strong>');
-    expect(index).toContain('<strong>upgrade to pro</strong>');
-  });
-
-  it('funds AI with top-ups only, no automatic or monthly credit', () => {
-    expect(copy(index)).toContain('Keep it funded with AI credit top-ups. JSON export');
-    expect(copy(index)).not.toMatch(/automatic top-ups|recurring credit|monthly Pro subscription/i);
-  });
-
-  it('states the managed run cost in the footnote', () => {
-    const notes = [...index.matchAll(/<p class="mk-pricing-note">([\s\S]*?)<\/p>/g)].map((match) => copy(match[1]));
-    expect(notes.some((note) => note.startsWith('Run it for me (beta): managed coding runs use prepaid AI credit at model rates +5%, with a per-run cap you set. GitHub Actions minutes are billed by GitHub.'))).toBe(true);
-    expect(index).toMatch(/Run it for me \(beta\)[\s\S]*?<a href="\/docs\/pricing">Full pricing details/);
-    expect(copy(index)).not.toContain('Coding proposals use prepaid');
+    expect(notes[2]).toMatch(/^Pro is €9 a month, VAT included/);
   });
 
   it('says JSON export of reports, not a full export', () => {
@@ -359,23 +326,24 @@ describe('FAQ and small truths', () => {
       'Does it work with my stack?',
       'What does a report actually capture?',
       'How are reports grouped and ranked?',
-      'Can a coding agent fix what testers report?',
+      'What happens past 1,000 reports on Pro?',
+      'Can a coding agent fix what users report?',
       'Can my agent set up Testosaurus for me?',
-      'Can I control spending and take my data with me?'
+      'Can I take my data with me?'
     ]);
     const ranking = faq('How are reports grouped and ranked?');
     expect(ranking.answer).toMatch(/one shared issue/);
     expect(ranking.answer).toMatch(/severity/);
     expect(ranking.answer).toMatch(/how many reports/);
     expect(ranking.answer).toMatch(/not distinct (people|users)/);
-    expect(ranking.answer).toContain('€1/month');
-    expect(ranking.answer).toContain('€3');
+    expect(ranking.answer).toContain('AI sorting is included');
+    expect(ranking.answer).toContain('Free sorts 100 reports a month, Pro 1,000');
     expect(ranking.answer).toMatch(/without AI/);
     expect(ranking.href).toBe('/docs/reports');
   });
 
   it('describes the agent loop and leaves Run it for me (beta) to the block that states its prerequisites', () => {
-    const fix = faq('Can a coding agent fix what testers report?');
+    const fix = faq('Can a coding agent fix what users report?');
     expect(fix.answer).toContain('records the fix back');
     expect(fix.answer).toMatch(/asks before editing/);
     expect(fix.answer).toMatch(/on a branch in your repo/);
@@ -383,17 +351,22 @@ describe('FAQ and small truths', () => {
     expect(fix.href).toBe('/docs/agents');
   });
 
-  it('keeps the spend and data answer accurate', () => {
-    const spend = faq('Can I control spending and take my data with me?');
-    expect(spend.answer).toContain('catalog token rates plus 5%');
-    expect(spend.answer).toContain('prepaid AI credit');
-    expect(spend.answer).toContain('JSON export of your reports is available on every plan.');
-    expect(spend.answer).not.toMatch(/full JSON export/i);
+  it('answers the Pro allowance question with the approved sentences', () => {
+    const past = faq('What happens past 1,000 reports on Pro?');
+    expect(past.answer).toBe('They are stored and sorted from the 1st of next month. Nothing is charged beyond EUR 9.');
+  });
+
+  it('keeps the data answer accurate', () => {
+    const data = faq('Can I take my data with me?');
+    expect(data.answer).toContain('JSON export of your reports is available on every plan.');
+    expect(data.answer).toContain('your own Cloudflare account');
+    expect(data.href).toBe('/docs/self-hosting');
+    expect(data.answer).not.toMatch(/full JSON export/i);
   });
 
   it('sends the coding question to the connect guide and the setup question to where the setup prompt is documented', () => {
-    expect(faqs.length).toBe(6);
-    expect(faq('Can a coding agent fix what testers report?').href).toBe('/docs/agents');
+    expect(faqs.length).toBe(7);
+    expect(faq('Can a coding agent fix what users report?').href).toBe('/docs/agents');
     expect(faq('Can my agent set up Testosaurus for me?').href).toBe('/docs/mcp#connect');
     expect(faqs.filter((entry) => entry.href.startsWith('/docs/mcp')).map((entry) => entry.question)).toEqual(['Can my agent set up Testosaurus for me?']);
     const connect = copy(/<h2 id="connect">[\s\S]*?(?=<h2)/.exec(article('mcp'))?.[0] ?? '');
@@ -443,7 +416,7 @@ describe('claims the page may not make', () => {
 describe('docs taglines', () => {
   it('puts the new tagline in the docs footer', () => {
     const skeleton = readDocs('skeleton.html');
-    expect(skeleton).toContain('<span>Testers report. Your agent fixes.</span>');
+    expect(skeleton).toContain(`<span>${APPROVED_HEADLINE}</span>`);
     expect(skeleton).not.toContain('Developer context');
   });
 });
@@ -463,7 +436,7 @@ describe('connect your coding agent page', () => {
 
   it('says who it is for and what the loop is', () => {
     expect(html).toMatch(/^<h1>Connect your coding agent<\/h1>/);
-    expect(text).toMatch(/alpha and beta/);
+    expect(text).toMatch(/live web apps/);
     expect(text).toMatch(/coding agent/);
     expect(text).toMatch(/groups and ranks/);
   });
@@ -525,20 +498,14 @@ describe('connect your coding agent page', () => {
 
   it('walks through a good report-to-fix loop', () => {
     expect(html).toMatch(/<h2 id="loop">What a good report-to-fix loop looks like<\/h2>/);
-    const section = /<h2 id="loop">[\s\S]*?(?=<h2 id="run-it-for-me">)/.exec(html)?.[0] ?? '';
+    const section = /<h2 id="loop">[\s\S]*?(?=<h2|$)/.exec(html)?.[0] ?? '';
     expect((/<ol>([\s\S]*?)<\/ol>/.exec(section)?.[1].match(/<li>/g) ?? []).length).toBeGreaterThanOrEqual(5);
     expect(copy(section)).toContain('Example');
   });
 
-  it('keeps Run it for me (beta) as a short secondary section with its prerequisites', () => {
-    const section = copy(/<h2 id="run-it-for-me">[\s\S]*?(?=<h2|$)/.exec(html)?.[0] ?? '');
-    expect(section).toContain('Run it for me (beta)');
-    expect(section).toContain('Node.js 22');
-    expect(section).toMatch(/GitHub repo and workflow authorization/);
-    expect(section).toMatch(/prepaid AI credit/);
-    expect(section).toMatch(/never merges/);
-    expect(section).toContain('You start each run, or opt in to automatic runs for new reports, which open a draft PR without your review.');
-    expect(html.indexOf('id="run-it-for-me"')).toBeGreaterThan(html.indexOf('id="loop"'));
+  it('has no Run it for me section', () => {
+    expect(html).not.toContain('run-it-for-me');
+    expect(text).not.toMatch(/Run it for me|prepaid/i);
   });
 
   it('is finished: no placeholder, no .html link and every docs link resolves', () => {
@@ -591,24 +558,29 @@ describe('quickstart', () => {
   });
 });
 
-describe('pricing page', () => {
-  const text = copy(article('pricing'));
-
-  it('says JSON export of reports, not a full export', () => {
-    expect(text).not.toMatch(/full JSON export/i);
-    expect(text).toContain('JSON export of your reports and MCP access on every tier');
+describe('approved line and forbidden words', () => {
+  it('puts the approved line on the homepage, the llms summary and the README', () => {
+    expect(copy(index)).toContain(APPROVED_HEADLINE);
+    expect(copy(index)).toContain(APPROVED_DESCRIPTION);
+    const lib = readFileSync(join(serverRoot, 'scripts', 'build-docs-lib.mjs'), 'utf8');
+    expect(lib).toContain(`> ${APPROVED_HEADLINE} ${APPROVED_DESCRIPTION}`);
+    const readme = readFileSync(join(serverRoot, '..', '..', 'README.md'), 'utf8');
+    expect(readme).toContain(`${APPROVED_HEADLINE} Every report is grouped and counted`);
+    expect(readme).toContain(APPROVED_DESCRIPTION);
   });
 
-  it('matches the cards on the landing page', () => {
-    expect(text).toContain('Unlimited testers');
-    expect(text).toContain('Coding-agent access over MCP (all prompts and tools)');
-    expect(text).toContain('Remove Testosaurus branding');
-    expect(text).toContain('Run it for me (beta): managed coding runs use prepaid AI credit at model rates +5%, with a per-run cap you set. GitHub Actions minutes are billed by GitHub.');
+  const STRICT = /cheapest|compliant|eu-hosted|hosted in the eu|run it for me|overage|top.?up|prepaid|ai credit|€29|eur 29|20\.30|alpha|testers|community discount|\+5%|No AI fees|AI triage/i;
+  const ALWAYS = /cheapest|compliant|eu-hosted|hosted in the eu|run it for me|€29|eur 29|20\.30|alpha|testers|community discount|No AI fees|AI triage/i;
+  const pricingOwned = (path: string): boolean => path.endsWith('article/pricing.html');
+  const legal = (path: string): boolean => path.endsWith('article/terms.html') || path.endsWith('article/privacy-policy.html');
+
+  it.each(sources.filter(([path]) => !pricingOwned(path) && !path.includes('build-docs-lib')))('%s says none of the retired selling points', (path, source) => {
+    expect(copy(source), path).not.toMatch(legal(path) ? ALWAYS : STRICT);
   });
 
-  it('keeps the free card to what the code leaves free', () => {
-    const free = copy(/<h3>Free<\/h3>[\s\S]*?<\/ul>/.exec(article('pricing'))?.[0] ?? '');
-    expect(free).not.toMatch(/branding|accent|custom tags/i);
-    expect(free).toContain(`${RESOURCES_BY_ID.submissions.included.free} submissions / month`);
+  it('keeps the prepaid-credit sentence only in the terms and the privacy policy', () => {
+    const terms = copy(article('terms'));
+    expect(terms).toContain('Prepaid credit bought before this change stays on your balance');
+    expect(terms).toContain('There is no usage billing, no overage and no top-ups');
   });
 });

@@ -73,9 +73,11 @@ function registeredTools(): Array<{ name: string; marks: string[] }> {
 const tools = registeredTools();
 
 describe('forbidden claims', () => {
-  it.each(pages)('%s makes none of the claims the product no longer keeps', (_path, source) => {
+  const SELF_HOSTING_OK = ['npm run build', 'your Worker', 'Next step'];
+  it.each(pages)('%s makes none of the claims the product no longer keeps', (path, source) => {
     const text = plain(source);
     for (const [label, pattern] of FORBIDDEN) {
+      if (path.endsWith('self-hosting.html') && SELF_HOSTING_OK.includes(label)) continue;
       expect(pattern.test(source) || pattern.test(text), label).toBe(false);
     }
   });
@@ -168,10 +170,9 @@ describe('troubleshooting', () => {
   });
 
   it('lists the real reasons a report has no AI insight', () => {
-    expect(troubleshooting).toMatch(/AI credit/);
-    expect(troubleshooting).toMatch(/daily AI (spend|spending) cap/);
-    expect(troubleshooting).toContain('failed without an answer');
-    expect(troubleshooting).toMatch(/not enough to cover the next analysis/);
+    expect(troubleshooting).toMatch(/used this month’s AI-sorted reports/);
+    expect(troubleshooting).toMatch(/daily safety limit/);
+    expect(troubleshooting).not.toMatch(/AI credit|top-up/);
     expect(troubleshooting).toMatch(/AI (analysis )?(is )?(turned off|disabled)/i);
     expect(troubleshooting).toContain('Re-analyze');
     expect(troubleshooting).not.toMatch(/provider key/i);
@@ -336,11 +337,9 @@ describe('API and reports reference', () => {
     expect(api).not.toContain('Settings → AI');
   });
 
-  it('lists the daily AI cap with its amount', () => {
-    expect(reports).toContain('€2.00');
-    expect(reports).toContain('€0.50');
-    expect(reports).toContain('per workspace');
-    expect(reports).toContain('fail without an answer');
+  it('names the daily safety limit without an amount', () => {
+    expect(reports).toContain('daily safety limit');
+    expect(reports).not.toMatch(/€[0-9]/);
   });
 });
 
@@ -663,18 +662,17 @@ describe('console names', () => {
 
   it('keeps project in docs prose and quotes console labels in the console case', () => {
     expect(plain(articles.webhooks)).toContain('Switch it per project');
-    expect(plain(articles.webhooks)).not.toContain('Switch it per app');
     expect(plain(articles.dashboard)).toContain('custom categories');
     expect(plain(articles.dashboard)).not.toContain('Custom categories');
-    expect(plain(articles.dashboard)).toContain('On Pro and Enterprise the page has one line per resource');
-    expect(plain(articles.reports)).toContain('included AI analysis, then your AI credit');
+    expect(plain(articles.dashboard)).toContain('Unlimited');
+    expect(plain(articles.reports)).toContain('count toward the month’s AI-sorted reports');
   });
 
-  it('names the monthly allowance included AI analysis in the dashboard articles only', () => {
+  it('names the monthly allowance AI-sorted reports and no AI credit', () => {
     const allowance = /€[0-9.]+ (of )?AI credit|AI credit a month|monthly AI credit|AI credit \/ mo|included (AI )?credit/i;
     for (const name of ['dashboard', 'quickstart', 'reports', 'agents', 'troubleshooting', 'mcp']) expect(plain(articles[name]), name).not.toMatch(allowance);
-    expect(plain(articles.dashboard)).toContain('included AI analysis');
-    expect(plain(articles.quickstart)).toContain('included AI analysis');
+    expect(plain(articles.dashboard)).toContain('AI-sorted reports');
+    expect(plain(articles.reports)).toContain('AI-sorted reports');
   });
 });
 

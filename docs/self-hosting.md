@@ -64,17 +64,17 @@ Open the file and change these values. Several defaults belong to the hosted ser
 | `[vars] ALLOWED_ORIGINS` | The platform-wide CORS list. Replace the hosted origin with your own origin. Keep the two localhost entries only if you develop locally. Each project's own allowed addresses are honoured per token, so integrators do not go here. |
 | `[vars] OPERATOR_EMAIL` | A mailbox you read. It receives the Monday metrics digest, billing alerts, beta-expiry notices and dead-letter notices. |
 | `[vars] OPERATOR_USER_IDS` | Set it to an empty string for the first deploy. See [Become an operator](#7-become-an-operator). |
-| `[vars] DASHBOARD_FEEDBACK_PROJECT_ID` | Delete the line. It names a project of the hosted service. When unset, the dashboard's "report a problem" feature stays off. |
+| `[vars] DASHBOARD_FEEDBACK_PROJECT_ID` | Delete the line. It names a project of the hosted service. When unset, the dashboard's "Report a problem" button stays off. |
 | `[vars] TURNSTILE_ACCOUNT_ID` | Delete the line, or set your own account id. It is read only by the legacy widget cleanup, which also needs `TURNSTILE_API_TOKEN`. |
 | `[vars] BILLING_MODE` | Keep `beta`. See [Billing](#billing). |
-| `[vars] BILLING_LIVE_AVAILABLE_AT`, `STRIPE_PRODUCT_PRO`, `STRIPE_PRICE_PRO`, `STRIPE_COMMUNITY_COUPON_ID` | Delete these lines. They point at the hosted service's Stripe objects and do nothing while `BILLING_MODE` is `beta`. |
+| `[vars] BILLING_LIVE_AVAILABLE_AT`, `STRIPE_PRODUCT_PRO`, `STRIPE_PRICE_PRO` | Delete these lines. They point at the hosted service's Stripe objects and do nothing while `BILLING_MODE` is `beta`. |
 
 You can also tune limits, plan allowances, the AI daily cap and more through `[vars]`. Every key is in the tables of [docs/deployment.md](deployment.md#environment-variables-secrets-and-bindings).
 
 Optional AI spend variables:
 
-- `AI_DAILY_CAP_MICROS`: the AI spend cap per workspace per UTC day. The default is 2,000,000 micro-EUR (2.00 EUR) and internal workspaces are exempt.
-- `AI_UNBILLED_DAILY_CAP_MICROS`: the daily cap, per owner, on analysis calls that failed without an answer and so were not billed. The default is 500,000 micro-EUR (0.50 EUR). It stops a failing gateway from running up unbilled cost.
+- `AI_DAILY_CAP_MICROS`: the AI spend cap per workspace per UTC day. The default is 250,000 micro-EUR (0.25 EUR) and internal workspaces are exempt.
+- `AI_UNBILLED_DAILY_CAP_MICROS`: the daily cap, per owner, on analysis calls that failed without an answer and so were not billed. The default is 100,000 micro-EUR (0.10 EUR). It stops a failing gateway from running up unbilled cost.
 
 Amounts are micro-EUR, where 1 EUR is 1,000,000.
 
@@ -95,7 +95,7 @@ Sign-up needs a verified email address, and the verification mail is sent throug
 1. Onboard your domain to Email Sending: `npx wrangler email sending enable <your domain>`. This adds SPF, DKIM and DMARC records and takes about 5 to 15 minutes to propagate on Cloudflare DNS. `docs/deployment.md` notes that Email Sending requires the Workers Paid plan.
 2. The Worker takes every sender address from the host of `APP_BASE_URL`. There is no variable to set:
    - `alerts@<host>` sends verification, password reset, invitation, usage, balance, beta and billing mail and the Monday digest.
-   - `reports@<host>` sends high-severity report alerts.
+   - `reports@<host>` sends report alerts to the owner and, for apps that turn on "Reporters can hear back", the confirmation, reply and fixed emails to the people who asked to hear back.
    - `support@<host>` is the Reply-To address of every mail and the support address that the dashboard and the mail footers show.
 3. Make sure `support@<host>` reaches a mailbox you read, for example with Cloudflare Email Routing.
 

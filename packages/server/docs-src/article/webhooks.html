@@ -7,14 +7,14 @@
 <ul>
   <li><strong>Send a webhook for new reports</strong> gates the <code>submission.new</code> event.</li>
   <li><strong>Send a webhook when analysis fails</strong> gates the <code>submission.distill_failed</code> event.</li>
-  <li><strong>Email me about critical and high issues</strong> gates the email alert described below.</li>
+  <li><strong>Email me about every new report</strong> and <strong>Email me about critical and high issues</strong> gate the email alerts described below.</li>
 </ul>
 <p>Both webhook switches stay off until a webhook URL is saved.</p>
 
 <h2>Delivery</h2>
 <ul>
   <li><strong>Method:</strong> JSON <code>POST</code> with <code>content-type: application/json</code>.</li>
-  <li><strong>When:</strong> after the report has been analyzed, or once its analysis ends without a result: skipped (AI paused, or out of credit), no usable answer, or failed for good. The alert email and automatic coding runs go first, so a slow endpoint never delays them.</li>
+  <li><strong>When:</strong> after the report has been analyzed, or once its analysis ends without a result: skipped (AI sorting paused or at its monthly allowance), no usable answer, or failed for good. The alert email and automatic coding runs go first, so a slow endpoint never delays them.</li>
   <li><strong>At most once:</strong> each report is delivered once, with a 10 second timeout and no retries. Re-analyzing, merging or splitting issues never sends <code>submission.new</code> again. Make your receiver answer quickly with a 2xx status.</li>
   <li><strong>Signature:</strong> every delivery carries an <code>x-testosaurus-signature</code> header, described under <em>Verify the signature</em>.</li>
 </ul>
@@ -97,8 +97,10 @@ export function isFromTestosaurus(rawBody, signature, secret) {
 }</code></pre>
 </div>
 
-<h2>High-severity email alerts</h2>
-<p>For reports rated high or critical, Testosaurus emails the workspace owner's account address; team members do not receive it. It arrives once per issue: re-analyzing, merging or splitting does not repeat it, and only a re-analysis that raises the severity above the earlier one sends it again. Switch it per project with <strong>Email me about critical and high issues</strong> in the Notifications card on <strong>settings → alerts</strong>. Lower severities stay in the dashboard and the webhook.</p>
+<h2>Email alerts</h2>
+<p><strong>Email me about every new report</strong> is on by default for each app. It emails the workspace owner's account address shortly after a report is grouped, so the email can say how many times the problem has been reported; team members do not receive it. The subject carries the severity, and the email says if the reporter asked to hear back. It is capped at 20 emails an hour per app; after that you get one “more reports are arriving” email for the hour, and the rest are in the console. While it is on, it replaces the separate critical and high email, so you never get two emails for one report. Switch it per project in the Notifications card on <strong>settings → alerts</strong>.</p>
+<h3>High-severity email alerts</h3>
+<p>With <strong>Email me about every new report</strong> off, Testosaurus emails the workspace owner's account address about reports rated high or critical. It arrives once per issue: re-analyzing, merging or splitting does not repeat it, and only a re-analysis that raises the severity above the earlier one sends it again. Switch it per project with <strong>Email me about critical and high issues</strong> in the same card. Lower severities stay in the dashboard and the webhook.</p>
 
 <h2>Chat tools and trackers</h2>
 <ul>

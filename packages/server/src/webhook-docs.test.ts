@@ -126,6 +126,15 @@ describe('webhook documentation', () => {
     expect(text).toMatch(/workspace owner/i);
   });
 
+  it('documents the every-report email and how it relates to the high-severity email', () => {
+    expect(text).toContain('Email me about every new report');
+    expect(text).toMatch(/on by default/);
+    expect(text).toContain('20 emails an hour per app');
+    expect(text).toContain('more reports are arriving');
+    expect(text).toMatch(/replaces the separate critical and high email/);
+    expect(text).toMatch(/With Email me about every new report off, Testosaurus emails the workspace owner/);
+  });
+
   it('says which failures send the failure event and that a failed report is still announced once', () => {
     expect(text).toMatch(/dead-letter queue/i);
     expect(text).toMatch(/Re-analyze that fails/i);

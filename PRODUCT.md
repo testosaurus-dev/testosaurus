@@ -6,11 +6,11 @@ product
 
 ## Users
 
-Solo developers and small dev teams running alpha/beta web apps. They integrate the Testosaurus widget with a script tag, then triage user feedback in the dashboard between other work: short sessions, task-focused, often late at night or between builds. The dashboard audience is the developer themselves; testers/end-users only ever touch the widget.
+Small product teams with live web apps and real users. They add a permanent “Report a problem” button with a script tag, then sort through what their users report in the dashboard or through their own coding agent: short sessions, task-focused, often late at night or between builds. The dashboard audience is the developer themselves; their users only ever touch the widget.
 
 ## Product Purpose
 
-Testosaurus is a drop-in feedback SDK for pre-launch apps: testers report frustrations through a widget that captures automatic context (URL, console, viewport), with LLM "distillation" turning raw reports into structured, triaged issues (title, category, severity, steps). The dashboard is where developers manage projects and tokens, triage submissions, watch insights, and connect GitHub/Linear. Success: a developer goes from script tag to first triaged issue in five minutes and keeps trusting the tool with real users.
+The report-a-problem button that gets bugs fixed. Every report is grouped and counted, and the coding agent you already use fixes it. Flat price, AI sorting included, open source, made in the EU. Users report through a widget that captures automatic context (URL, console, viewport), and the reporter can hear back: a confirmation, the team's reply and a note when it is fixed. The dashboard is where developers manage apps and tokens, watch grouped issues, and connect GitHub/Linear. Success: a developer goes from script tag to first grouped issue in five minutes and keeps trusting the tool with real users.
 
 ## Brand Personality
 

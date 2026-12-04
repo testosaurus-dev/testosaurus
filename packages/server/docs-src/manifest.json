@@ -4,27 +4,29 @@
     { "name": "The Widget", "pages": ["widget-customization", "privacy", "replay", "offline-queue"] },
     { "name": "Your Workflow", "pages": ["reports", "dashboard", "mcp", "webhooks"] },
     { "name": "Reference", "pages": ["api", "troubleshooting"] },
-    { "name": "Resources", "pages": ["pricing", "changelog"] },
-    { "name": "Legal", "pages": ["terms", "privacy-policy"] }
+    { "name": "Resources", "pages": ["pricing", "self-hosting", "changelog"] },
+    { "name": "Legal", "pages": ["terms", "privacy-policy", "dpa"] }
   ],
   "pages": {
-    "index":         { "title": "Documentation", "excerpt": "Everything you need to collect tester reports and let your coding agent fix them." },
+    "index":         { "title": "Documentation", "excerpt": "Everything you need to collect user reports and let your coding agent fix them." },
     "quickstart":    { "title": "Quickstart", "excerpt": "Create a project, connect your app and collect your first report." },
     "agents":        { "title": "Connect your coding agent", "excerpt": "Connect Claude Code or Codex over MCP, run the fix prompt, choose a key scope and see the safety model and a report-to-fix walkthrough." },
-    "widget-customization": { "title": "Widget customization", "excerpt": "Choose Testo, Bubble or a Feedback pill; tailor appearance, wording and consent." },
+    "widget-customization": { "title": "Widget customization", "excerpt": "Choose Testo, Bubble or a Feedback pill; tailor appearance, wording and consent, and let reporters hear back." },
     "mcp":           { "title": "Coding agents & MCP", "excerpt": "MCP reference: every tool, its safety marks, and how to keep keys out of config files." },
     "live-demo":     { "title": "Live demo", "excerpt": "See the widget in action and send a real report." },
-    "reports":       { "title": "Reports & distillation", "excerpt": "From raw text to severity, category, summary, reproduction steps and a suggested cause." },
-    "privacy":       { "title": "Privacy & consent", "excerpt": "Screenshot and replay consent, masking, and where data lives." },
+    "reports":       { "title": "Reports & distillation", "excerpt": "From raw text to severity, category, summary, reproduction steps and a suggested cause, with AI sorting included." },
+    "privacy":       { "title": "Privacy & consent", "excerpt": "Screenshot and replay consent, optional reporter email, masking, and where data lives." },
     "replay":        { "title": "Session replay", "excerpt": "Opt-in recording, masking, and the rolling buffer." },
     "offline-queue": { "title": "Offline queue", "excerpt": "What happens when a report can't be delivered." },
     "api":           { "title": "API reference", "excerpt": "init options and the submit, screenshot, and replay endpoints." },
-    "webhooks":      { "title": "Webhooks & alerts", "excerpt": "Signed deliveries, payload shape, and high-severity email alerts." },
-    "dashboard":     { "title": "Dashboard & data", "excerpt": "Views, tokens and domains, limits, spending policies, and JSON export." },
+    "webhooks":      { "title": "Webhooks & alerts", "excerpt": "Signed deliveries, payload shape, and email alerts for every new report." },
+    "dashboard":     { "title": "Dashboard & data", "excerpt": "Views, tokens and domains, plan limits, and JSON export." },
     "troubleshooting": { "title": "Troubleshooting", "excerpt": "Common issues and how to fix them." },
-    "pricing":       { "title": "Pricing & limits", "excerpt": "Free and Pro allowances, custom plans, metered submissions, prepaid overage, and what's always included." },
+    "pricing":       { "title": "Pricing & limits", "excerpt": "The Free and Pro plans, monthly AI-sorting allowances, what stops at a limit, and what is always included." },
+    "self-hosting":  { "title": "Self-hosting", "excerpt": "Run Testosaurus on your own Cloudflare account under AGPL-3.0." },
     "changelog":     { "title": "Changelog", "excerpt": "Release notes for the SDK and dashboard.", "preserveArticle": true },
     "terms":         { "title": "Terms of Service", "excerpt": "The agreement for using Testosaurus: accounts, acceptable use, billing, and liability." },
+    "dpa":           { "title": "Data Processing Addendum", "excerpt": "How Goose Data S.R.L. processes the personal data in your apps' reports on your instructions." },
     "privacy-policy": { "title": "Privacy Policy", "excerpt": "What we collect, why, where it lives, and your rights — for account holders and end-users." }
   }
 }

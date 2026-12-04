@@ -57,3 +57,11 @@ describe('SDK imports shown in the docs', () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe('init options shown in the API reference', () => {
+  it('lists reporterEmail, which the SDK type declares', () => {
+    const api = decodeEntities(articles['../docs-src/article/api.html']);
+    expect(api).toContain('reporterEmail?: string');
+    expect(readSdk('index.d.ts')).toContain('reporterEmail');
+  });
+});
