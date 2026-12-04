@@ -104,12 +104,12 @@ describe('PATCH /api/projects/:id/webhook', () => {
 });
 
 describe('PATCH /api/projects/:id/notifications', () => {
-  it('updates the three notification flags for an owned project', async () => {
+  it('updates the four notification flags for an owned project', async () => {
     const { env, calls } = makeEnv(
       {},
       {
         'SELECT id FROM projects': { id: 'p1' },
-        'SELECT notify_new, notify_high_severity, notify_failed_distill FROM projects': { notify_new: 1, notify_high_severity: 1, notify_failed_distill: 1 },
+        'SELECT notify_new, notify_high_severity, notify_failed_distill, notify_every_report FROM projects': { notify_new: 1, notify_high_severity: 1, notify_failed_distill: 1, notify_every_report: 1 },
         'UPDATE projects': { id: 'p1' }
       }
     );
@@ -118,14 +118,14 @@ describe('PATCH /api/projects/:id/notifications', () => {
       {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ notifyNew: false, notifyHighSeverity: true, notifyFailedDistill: false })
+        body: JSON.stringify({ notifyNew: false, notifyHighSeverity: true, notifyFailedDistill: false, notifyEveryReport: false })
       },
       env
     );
     expect(res.status).toBe(200);
     const upd = calls.find((c) => c.sql.includes('UPDATE projects'));
-    expect(upd!.args.slice(0, 3)).toEqual([0, 1, 0]);
-    expect(upd!.args.slice(3)).toEqual(['p1', 'u1']);
+    expect(upd!.args.slice(0, 4)).toEqual([0, 1, 0, 0]);
+    expect(upd!.args.slice(4)).toEqual(['p1', 'u1']);
   });
 
   it('returns 404 when the project is not owned', async () => {

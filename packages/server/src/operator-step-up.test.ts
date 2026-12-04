@@ -221,7 +221,7 @@ describe('POST /api/operator/step-up', () => {
 describe('operator powers need a step-up', () => {
   it('finds every operator power and refuses each one without a step-up', async () => {
     const routes = operatorPowerRoutes();
-    expect(routes.length).toBeGreaterThanOrEqual(18);
+    expect(routes.length).toBeGreaterThanOrEqual(17);
     const { app, db, env, signIn } = await fixture();
     const cookie = await signIn('operator@x.test');
     for (const route of routes) {

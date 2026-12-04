@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { D1Database } from '@cloudflare/workers-types';
 import { SANDBOX_BILLING_ENV, createTestD1, seedUser } from './test-members';
-import { setResourceSettings } from './db/metering';
-import { addTopupCredit, applyPlanSync } from './db/billing';
+import { applyPlanSync } from './db/billing';
 import { projectsRouter } from './projects';
 import { dashboardRoutes } from './dashboard';
 import { managementKeysRoutes } from './management-keys';
@@ -227,16 +226,15 @@ describe('mcp_key_created activation', () => {
 });
 
 describe('first_submit activation', () => {
-  it('records first_submit exactly once for the owner across two accepted submissions including an overage submission', async () => {
+  it('records first_submit exactly once for the owner across two accepted submissions and refuses a third past the plan limit', async () => {
     const db = await createTestD1();
     const ownerId = await seedUser(db, 'act-s@x.test', 'password123', 'AS');
     await seedSubmitProject(db, 'p1', ownerId, 'pk_s1');
     await applyPlanSync(db, ownerId, 'pro', 'sub_activation');
-    await addTopupCredit(db, ownerId, 1_000_000, 'cs_activation');
-    await setResourceSettings(db, ownerId, 'submissions', { overageAllowed: true });
-    const env = { ...submitEnv(db), PLAN_SUBMISSION_LIMIT_PRO: '1' };
+    const env = { ...submitEnv(db), PLAN_SUBMISSION_LIMIT_PRO: '2' };
     expect((await submitFeedback(env, 'pk_s1', 'first bug')).status).toBe(201);
     expect((await submitFeedback(env, 'pk_s1', 'second bug')).status).toBe(201);
+    expect((await submitFeedback(env, 'pk_s1', 'third bug')).status).toBe(429);
     const rows = await listEvents(db, 'first_submit');
     expect(rows.length).toBe(1);
     expect(rows[0].user_id).toBe(ownerId);
@@ -244,7 +242,7 @@ describe('first_submit activation', () => {
     expect(JSON.parse(rows[0].meta_json)).toEqual({ projectId: 'p1' });
     const usage = (await db.prepare('SELECT submissions, overage_submissions FROM usage_periods WHERE user_id = ?').bind(ownerId).first()) as { submissions?: unknown; overage_submissions?: unknown } | null;
     expect(Number(usage?.submissions)).toBe(2);
-    expect(Number(usage?.overage_submissions)).toBe(1);
+    expect(Number(usage?.overage_submissions)).toBe(0);
   });
 
   it('still accepts the submission when the activation write fails', async () => {

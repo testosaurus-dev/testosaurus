@@ -96,7 +96,7 @@ describe('daily cron', () => {
     expect(failed?.last_success_at).toBeNull();
     expect(failed?.last_error).toContain('period close exploded');
     expect(failed?.last_error_at).toBeTruthy();
-    for (const job of ['daily.settleResourcePeriods', 'daily.sampleAllWorkspaces', 'daily.purgeExpiredData', 'daily.purgeConnectRequests', 'daily.checkUsageAlerts', 'daily.checkBalanceAlerts', 'daily.sendBetaExpiryNotices', 'daily.sendBetaGrantDepletedNotices', 'daily.requeueSkippedIssues', 'daily.reconcileSubscriptions', 'daily.sendWeeklyDigest']) {
+    for (const job of ['daily.settleResourcePeriods', 'daily.sampleAllWorkspaces', 'daily.purgeExpiredData', 'daily.purgeConnectRequests', 'daily.eraseReporterContacts', 'daily.checkUsageAlerts', 'daily.checkBalanceAlerts', 'daily.sendBetaExpiryNotices', 'daily.sendBetaGrantDepletedNotices', 'daily.requeueSkippedIssues', 'daily.reconcileSubscriptions', 'daily.sendWeeklyDigest']) {
       expect(runs.get(job)?.last_success_at).toBeTruthy();
     }
   });
@@ -119,7 +119,7 @@ describe('daily cron', () => {
     await expect(runScheduled('0 3 * * *', { DB: db } as unknown as Env)).resolves.toBeUndefined();
     expect(order).toEqual(['close', 'settle', 'purge']);
     const runs = await cronRuns(db);
-    expect(runs.size).toBe(12);
+    expect(runs.size).toBe(13);
     for (const row of runs.values()) {
       expect(row.last_success_at).toBeTruthy();
       expect(row.last_error).toBeNull();

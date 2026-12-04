@@ -1498,7 +1498,7 @@ describe('price guard', () => {
   it('reads the price with the product and its currency options expanded', async () => {
     const db = await createTestD1();
     const calls = stripeStub();
-    await postRoute(db, '/api/billing/topup', { micros: 10_000_000 });
+    await postRoute(db, '/api/billing/checkout', { plan: 'pro' });
     const priceRead = calls.find((call) => call.path.startsWith('/v1/prices/'));
     expect(priceRead?.query).toBe('?expand[]=product&expand[]=currency_options');
   });

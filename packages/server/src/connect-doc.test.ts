@@ -326,7 +326,7 @@ describe('connect.md', () => {
     const publicRoot = join(root, 'public');
     await mkdir(join(publicRoot, 'assets'), { recursive: true });
     await mkdir(join(root, 'none'), { recursive: true });
-    await runShell('bash', `cp -r ${quote(join(serverRoot, 'public', 'docs'))} ${quote(join(publicRoot, 'docs'))} && cp ${quote(join(serverRoot, 'public', 'assets', 'site-widget.js'))} ${quote(join(publicRoot, 'assets', 'site-widget.js'))}`, {});
+    await runShell('bash', `cp -r ${quote(join(serverRoot, 'public', 'docs'))} ${quote(join(publicRoot, 'docs'))} && cp ${quote(join(serverRoot, 'public', 'assets', 'demo-widget.js'))} ${quote(join(publicRoot, 'assets', 'demo-widget.js'))}`, {});
     const result = await new Promise<{ code: number; output: string }>((resolve) => {
       execFile(execPath, [integrityScript, '--public', publicRoot, '--marketing', join(root, 'none'), '--links'], (error, stdout, stderr) => {
         resolve({ code: error ? Number(error.code ?? 1) : 0, output: `${stdout}${stderr}` });

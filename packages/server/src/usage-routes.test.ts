@@ -436,7 +436,7 @@ describe('GET /api/usage resources report', () => {
     expect(memberDoc.plan).toBe('pro');
     expect(memberDoc.submissions).toBe(250);
     expect(findResource(memberDoc, 'submissions').usage).toBe(250);
-    expect(findResource(memberDoc, 'seats').included).toBe(5);
+    expect(findResource(memberDoc, 'seats').included).toBe(-1);
     expect('balanceMicros' in memberDoc).toBe(false);
     expect('promotionalMicros' in memberDoc).toBe(false);
     expect('sponsoredMicros' in memberDoc).toBe(false);
@@ -455,7 +455,7 @@ describe('GET /api/usage resources report', () => {
     expect(outsiderDoc.plan).toBe('free');
     expect(outsiderDoc.submissions).toBe(0);
     expect(findResource(outsiderDoc, 'submissions').usage).toBe(0);
-    expect(findResource(outsiderDoc, 'seats').included).toBe(1);
+    expect(findResource(outsiderDoc, 'seats').included).toBe(2);
   });
 });
 

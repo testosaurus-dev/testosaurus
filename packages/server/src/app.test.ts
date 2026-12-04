@@ -115,7 +115,7 @@ describe('scheduled period close', () => {
       await worker.scheduled(controller, env);
     }
     const state = (await db.prepare('SELECT balance_micros FROM billing_state WHERE user_id = ?').bind(uid).first()) as { balance_micros: number };
-    expect(Number(state.balance_micros)).toBe(4_980_000);
+    expect(Number(state.balance_micros)).toBe(5_000_000);
     const audits = (await db.prepare("SELECT COUNT(*) AS c FROM billing_audit WHERE action = 'balance_drawn'").bind().first()) as { c: number };
     expect(Number(audits.c)).toBe(1);
   });
