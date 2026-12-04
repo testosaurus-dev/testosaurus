@@ -41,10 +41,8 @@ test('the embedded widget panel opens from the landing page', async ({ page }) =
 
   const fab = page.locator('#testosaurus-root #fab');
   await fab.click();
-  const wizard = page.locator('#testosaurus-root #consent-screen');
-  await expect(wizard).toBeVisible();
-  await wizard.locator('#consent-skip').click();
   await expect(page.getByPlaceholder('What happened? What frustrated you?')).toBeVisible();
+  await expect(page.locator('#testosaurus-root #consent-screen')).toBeHidden();
 });
 
 test('the docs site renders with the sidebar and search', async ({ page }) => {

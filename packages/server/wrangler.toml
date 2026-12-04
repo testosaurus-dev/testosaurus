@@ -167,6 +167,7 @@ BILLING_MODE = "sandbox"
 CONNECT_FLOW = "on"
 STRIPE_PRICE_PRO = "price_1UBIp4ADPyO06OxCjlhSI5mb"
 STRIPE_SECRET_KEY = "sk_test_123"
+DASHBOARD_FEEDBACK_PROJECT_ID = "smoke-site-feedback"
 
 [[env.smoke.d1_databases]]
 binding = "DB"

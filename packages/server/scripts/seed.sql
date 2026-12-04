@@ -11,3 +11,8 @@ INSERT OR REPLACE INTO submissions (id, project, client_key, raw, context, disti
  '{"url":"https://app.example.com/","title":"Home","userAgent":"ua","viewport":{"width":1440,"height":900},"language":"en","console":[]}',
  NULL,
  'new', '2026-01-03T00:00:00Z');
+
+INSERT OR REPLACE INTO projects (id, owner_id, name, created_at) VALUES
+('smoke-site-feedback', 'smoke-site-feedback-owner', 'Testosaurus site feedback', '2026-01-01T00:00:00Z');
+INSERT OR REPLACE INTO app_tokens (id, project_id, token, created_at, name, mode) VALUES
+('smoke-site-feedback-token', 'smoke-site-feedback', 'pk_5173a0c1e2d4f6089b7a3c5e1d2f4a6b8c0e9d7f1a3b5c7d', '2026-01-01T00:00:00Z', 'site feedback', 'passive');

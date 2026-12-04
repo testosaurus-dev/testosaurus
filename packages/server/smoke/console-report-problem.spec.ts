@@ -8,6 +8,7 @@ const APP = 'Report problem smoke';
 const REPORT = 'Report problem smoke from the dashboard';
 const PLACEHOLDER = 'What happened? What frustrated you?';
 const SDK_PATH = '/testosaurus.latest.js';
+const SITE_FEEDBACK_KEY = 'pk_5173a0c1e2d4f6089b7a3c5e1d2f4a6b8c0e9d7f1a3b5c7d';
 const SHOTS = process.env.REPORT_PROBLEM_SHOTS;
 
 let visitor: ConsoleVisitor;
@@ -62,7 +63,7 @@ test('an owner reports a problem from the console, the report lands, and log out
   });
 
   await gotoConsole(page);
-  expect(realAnswers[0]).toBeNull();
+  expect(realAnswers[0]).toEqual({ apiKey: SITE_FEEDBACK_KEY });
   await expect(page.locator('testosaurus-widget')).toHaveCount(0);
   expect(sdkRequests).toBe(0);
 
