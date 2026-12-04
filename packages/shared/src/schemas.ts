@@ -34,13 +34,22 @@ export const contextSnapshotSchema = z.object({
   replayRef: z.string().max(300).optional()
 });
 
+export const REPORTER_CONSENT_VERSION = 1;
+
+export const reporterContactSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  consent: z.literal(true),
+  consentVersion: z.literal(REPORTER_CONSENT_VERSION)
+}).strict();
+
 export const submitPayloadSchema = z.object({
   raw: z.string().min(1).max(RAW_MAX).transform(revealInvisibleCharacters),
   context: contextSnapshotSchema,
   clientSubmissionId: z.string().uuid().optional(),
   turnstileToken: z.string().min(1).max(2048).optional(),
   grant: z.string().min(1).max(200).optional(),
-  hp: z.string().max(200).optional()
+  hp: z.string().max(200).optional(),
+  reporter: reporterContactSchema.optional(),
 });
 
 export const ATTACHMENT_KINDS = ['screenshot', 'replay'] as const;
@@ -109,3 +118,4 @@ export type ReportGrant = z.infer<typeof reportGrantSchema>;
 export type DistilledReport = z.infer<typeof distilledReportSchema>;
 export type SubmitResponse = z.infer<typeof submitResponseSchema>;
 export type UploadResponse = z.infer<typeof uploadResponseSchema>;
+export type ReporterContact = z.infer<typeof reporterContactSchema>;
