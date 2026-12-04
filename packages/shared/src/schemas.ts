@@ -37,7 +37,7 @@ export const contextSnapshotSchema = z.object({
 export const REPORTER_CONSENT_VERSION = 1;
 
 export const reporterContactSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  email: z.string().trim().toLowerCase().email().max(254),
   consent: z.literal(true),
   consentVersion: z.literal(REPORTER_CONSENT_VERSION)
 }).strict();
