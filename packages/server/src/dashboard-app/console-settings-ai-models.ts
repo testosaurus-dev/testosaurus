@@ -1,5 +1,5 @@
 import type { ModelCatalogModel, UsageDocument } from './api';
-import { meterEuroText } from './console-billing-parts';
+import { countText, meterEuroText, planKind, resourceRow } from './console-billing-parts';
 import { el } from './dom';
 import { buildAiSettingsPayload, estimateReportMicros, slugify, worstCallMicros } from './views-ai';
 
@@ -69,7 +69,23 @@ export function costLine(draft: RoutingDraft, serverDefault: string, models: Mod
   return `About ${meterEuroText(estimateReportMicros(summary))} per report with these models · at most ${meterEuroText(worst)} for a very long report.`;
 }
 
+export function sortingLocked(document: UsageDocument | null): boolean {
+  if (!document) return false;
+  const kind = planKind(document);
+  return kind !== 'internal' && kind !== 'enterprise';
+}
+
+export function lockedSortingLine(modelName: string | null): string {
+  return `AI sorting uses ${modelName ?? 'the standard model'} and is included in your plan.`;
+}
+
 export function usageLine(document: UsageDocument | null): string | null {
+  if (sortingLocked(document)) {
+    const sorted = document ? resourceRow(document, 'ai_reports') : null;
+    if (!sorted) return null;
+    if (sorted.included < 0) return `${countText(sorted.usage)} AI-sorted reports this month`;
+    return `${countText(sorted.usage)} of ${countText(sorted.included)} AI-sorted reports used this month`;
+  }
   const row = document?.resources?.find((item) => item.id === 'ai');
   if (!row) return null;
   if (row.included < 0) return `${meterEuroText(row.usage)} of AI analysis used this month`;

@@ -4,7 +4,7 @@ import { buildCodingRoleFields, buildCodingWorkflowCard, defaultCodingSettings }
 import { guardedForm } from './console-form';
 import { card, createLeaveGuard, disclosure, scopeLabel, toggleRow } from './console-kit';
 import type { ConsoleScreen, ConsoleScreenContext, ConsoleScreenHandle } from './console-screen';
-import { costLine, DEFAULT_MODEL_LABEL, memberModelText, modelLabel, modelSelect, setSelectValue, uniqueRoleSlug, usageLine } from './console-settings-ai-models';
+import { costLine, DEFAULT_MODEL_LABEL, lockedSortingLine, memberModelText, modelLabel, modelSelect, setSelectValue, sortingLocked, uniqueRoleSlug, usageLine } from './console-settings-ai-models';
 import type { RoleDraft, RoutingDraft } from './console-settings-ai-models';
 import { el } from './dom';
 import { createLoadController } from './skeleton';
@@ -80,12 +80,13 @@ function renderOwner(ctx: ConsoleScreenContext, loaded: Loaded): HTMLElement[] {
   const catalog = loaded.catalog as ModelCatalogResponse;
   const models = Array.isArray(catalog.models) ? catalog.models : [];
   const parsed = parseAiSettings(project.ai_settings);
+  const locked = sortingLocked(usage);
   const draft: PageDraft = {
     distillEnabled: project.distill_enabled !== false,
-    defaultModel: parsed.default,
-    visionModel: parsed.vision,
-    roles: parsed.roles.map((role) => structuredClone(role)),
-    categories: { bug: '', confusing: '', idea: '', other: '', ...parsed.categories }
+    defaultModel: locked ? '' : parsed.default,
+    visionModel: locked ? '' : parsed.vision,
+    roles: parsed.roles.filter((role) => !locked || role.kind === 'coding').map((role) => structuredClone(role)),
+    categories: locked ? { bug: '', confusing: '', idea: '', other: '' } : { bug: '', confusing: '', idea: '', other: '', ...parsed.categories }
   };
   let saved = JSON.stringify(draft);
   const guard = createLeaveGuard(ctx.signal);
@@ -162,17 +163,24 @@ function renderOwner(ctx: ConsoleScreenContext, loaded: Loaded): HTMLElement[] {
     link.setAttribute('data-cx-nav', '');
     usageNode.append(document.createTextNode(`${usageText} · `), link);
   }
-  const modelsCard = card({
-    heading: 'AI models by task',
-    level: 2,
-    id: 'cxa-ai-models-card',
-    children: [
-      taskRow('cxa-ai-default', 'Summarize reports', defaultSelect, defaultCurrent),
-      taskRow('cxa-ai-vision', 'Read screenshots', visionSelect, visionCurrent),
-      costNode,
-      ...(usageNode ? [usageNode] : [])
-    ]
-  });
+  const modelsCard = locked
+    ? card({
+      heading: 'AI sorting',
+      level: 2,
+      id: 'cxa-ai-models-card',
+      children: [paragraph('cxa-ai-line', lockedSortingLine(modelLabel(catalog.default, models)), 'cxa-ai-locked'), ...(usageNode ? [usageNode] : [])]
+    })
+    : card({
+      heading: 'AI models by task',
+      level: 2,
+      id: 'cxa-ai-models-card',
+      children: [
+        taskRow('cxa-ai-default', 'Summarize reports', defaultSelect, defaultCurrent),
+        taskRow('cxa-ai-vision', 'Read screenshots', visionSelect, visionCurrent),
+        costNode,
+        ...(usageNode ? [usageNode] : [])
+      ]
+    });
 
   const categoryRoles = el('div', { class: 'cxa-ai-list', id: 'cxa-ai-category-roles' });
   const routing = el('div', { class: 'cxa-ai-routing', id: 'cxa-ai-routing' });
@@ -317,7 +325,7 @@ function renderOwner(ctx: ConsoleScreenContext, loaded: Loaded): HTMLElement[] {
     ]
   });
 
-  const advanced = el('div', { class: 'cxa-ai-advanced' }, [categoriesDisclosure, fixesDisclosure]);
+  const advanced = el('div', { class: 'cxa-ai-advanced' }, locked ? [fixesDisclosure] : [categoriesDisclosure, fixesDisclosure]);
 
   const submit = button({ label: 'save', variant: 'primary', id: 'cxa-ai-save', type: 'submit' });
   const form = guardedForm({

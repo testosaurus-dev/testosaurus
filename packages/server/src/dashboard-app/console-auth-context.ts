@@ -24,7 +24,6 @@ export interface Invitations {
   beta: BetaEntry | null;
   workspace: WorkspaceEntry | null;
   referral: ReferralEntry | null;
-  discount: boolean;
   invited: boolean;
 }
 

@@ -298,7 +298,7 @@ export async function mountBeta(content: HTMLElement, isCurrent: () => boolean, 
   });
   content.replaceChildren(
     el('h1', { text: 'Beta access' }),
-    el('p', { class: 'muted', text: 'Invite people to build with us. Each verified account gets Pro until the end of the month in which 60 days pass, its monthly analysis allowance, and a one-time €10 AI grant.' }),
+    el('p', { class: 'muted', text: 'Invite people to build with us. Each verified account gets Pro-level access free until the end of the month in which 60 days pass, with the normal Pro limits and a one-time €10 grant for managed coding runs.' }),
     el('section', { class: 'panel section-card' }, [
       el('h2', { text: 'Invite a beta tester' }),
       el('p', { class: 'muted', text: 'The link is tied to this email. Works for accounts without current beta access; expired testers can claim again. You share it; no card is requested.' }),

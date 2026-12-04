@@ -558,8 +558,7 @@ describe('confirmed', () => {
 
   it.each([
     ['a beta invitation', () => sessionStorage.setItem('testosaurus.betaInvite', 'a'.repeat(64))],
-    ['a workspace invitation', () => sessionStorage.setItem('testosaurus_invite_token', 'b'.repeat(32))],
-    ['a discount invitation', () => sessionStorage.setItem('testosaurus.discountInvite', 'c'.repeat(64))]
+    ['a workspace invitation', () => sessionStorage.setItem('testosaurus_invite_token', 'b'.repeat(32))]
   ])('says Continue and leaves the address alone with %s', async (_name, store) => {
     env = await mount();
     window.history.replaceState({}, '', '/dashboard/?ui=console');

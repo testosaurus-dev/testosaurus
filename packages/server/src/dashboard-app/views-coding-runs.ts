@@ -1,5 +1,6 @@
 import { AuthError, apiFetch } from './api';
 import { el, formatEuros, formatWhen } from './dom';
+import { MANAGED_RUN_NOTE } from './plan-copy';
 import { updateSettingsSection } from './navigation';
 import { setActiveProject, switchView } from './state';
 import type { GuidanceSnapshot } from './guidance-api';
@@ -324,7 +325,7 @@ export function buildCodingPanel(report: CodingRunReport, onAuthError: () => voi
             submit.disabled = busy || guidanceBlocked() || !analysisCurrent() || roleBusy(run.roleSlug) || !editor.inspection || !editor.feedback.trim() || editor.feedback.trim().length > 4000;
           });
           form.append(el('label', { htmlFor: textarea.id, text: 'Review feedback' }), textarea);
-          if (editor.inspection) form.append(el('p', { class: 'coding-help', text: `${formatEuros(editor.inspection.maxRunMicros)} maximum for this revision using ${roleLabel(editor.inspection.roleSlug)}, reserved from prepaid credit. Unused credit is returned. This updates the same draft PR after its configured tests pass.` }));
+          if (editor.inspection) form.append(el('p', { class: 'coding-help', text: `${formatEuros(editor.inspection.maxRunMicros)} maximum for this revision using ${roleLabel(editor.inspection.roleSlug)}, reserved from your run credit. Unused credit is returned. This updates the same draft PR after its configured tests pass.` }));
           form.append(submit);
         }
         form.append(el('button', { class: 'btn-small coding-quiet', 'data-coding-focus': `inspect:${run.id}`, 'data-coding-revision-inspect': '', text: 'Refresh PR details', disabled: busy || guidanceBlocked() || roleBusy(run.roleSlug), onclick: () => void openRevision(run) }));
@@ -383,7 +384,7 @@ export function buildCodingPanel(report: CodingRunReport, onAuthError: () => voi
         composer.append(
           el('div', { class: 'coding-proposal-controls' }, [select, start]),
           el('p', { class: 'coding-model', text: role.model }),
-          el('p', { class: 'coding-help', text: `${formatEuros(role.maxRunMicros)} maximum per run, reserved from prepaid credit. Unused credit is returned. Inference uses your selected model through Vercel AI Gateway plus 5%.` })
+          el('p', { class: 'coding-help', text: `${formatEuros(role.maxRunMicros)} maximum per run, reserved from your run credit. Unused credit is returned. Inference uses your selected model through Vercel AI Gateway plus 5%. ${MANAGED_RUN_NOTE}` })
         );
         composer.append(el('p', { class: 'coding-help', text: `The coding workflow must be installed on ${role.baseBranch ?? 'the configured base branch'}. Manage installation in Coding role & workflow settings.` }));
         if (!report.distilled) composer.append(el('p', { class: 'coding-help', text: 'Analyze this report before requesting a fix.' }));

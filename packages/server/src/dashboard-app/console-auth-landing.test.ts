@@ -17,8 +17,8 @@ const TOKEN = 'a'.repeat(64);
 const INVITATION = `GET /api/beta/invitations/${TOKEN}`;
 const BETA_SESSION = { 'testosaurus.betaInvite': TOKEN };
 const LINES = {
-  promise: 'Beta: Pro until Dec 31, 2026. No card, no automatic charge.',
-  checks: ['10 apps and 5 seats', '10,000 reports a month', '€3 of AI analysis a month, plus a €10 AI grant']
+  promise: 'Founder beta: Pro-level access free until Dec 31, 2026. No card needed.',
+  checks: ['10 apps and unlimited teammates', '1,000 AI-sorted reports a month, up to 10,000 stored', 'A €10 grant for managed coding runs']
 };
 
 function preview(overrides: Record<string, unknown> = {}): ReturnType<typeof reply> {
@@ -63,12 +63,9 @@ describe('beta invitation landing', () => {
 
   it('computes the promise and the three lines from the real module and the preview', async () => {
     const harness = await landing(preview());
-    expect(text(harness.root.querySelector('.cxl-promise'))).toBe('Beta: Pro until Dec 31, 2026. No card, no automatic charge.');
+    expect(text(harness.root.querySelector('.cxl-promise'))).toBe('Founder beta: Pro-level access free until Dec 31, 2026. No card needed.');
     const checks = Array.from(harness.root.querySelectorAll('.cxl-checks li')).map((item) => text(item));
-    expect(checks).toHaveLength(3);
-    expect(checks[0]).toMatch(/^✓\d+ apps and \d+ seats$/);
-    expect(checks[1]).toMatch(/^✓[\d,]+ reports a month$/);
-    expect(checks[2]).toBe('✓€3 of included AI analysis a month, plus a €10 AI grant');
+    expect(checks).toEqual(['✓10 apps and unlimited teammates', '✓1,000 AI-sorted reports a month, up to 10,000 stored', '✓A €10 grant for managed coding runs']);
   });
 
   it('leaves out the address line when the preview has no masked address', async () => {
@@ -182,7 +179,7 @@ describe('workspace invitation', () => {
   });
 });
 
-describe('referral and discount offers', () => {
+describe('referral offers', () => {
   const REFERRAL = 'ef'.repeat(32);
   const PROGRAM = {
     termsVersion: 'terms-1',
@@ -194,8 +191,6 @@ describe('referral and discount offers', () => {
     friendRewardMicros: 5_000_000,
     rewardsPerMonth: 10,
     promoExpiryDays: 90,
-    discountPercent: 30,
-    discountMonths: 12,
     paidProgramEnabled: true,
     referralsEnabled: true,
     month: '2026-10'
@@ -273,10 +268,4 @@ describe('referral and discount offers', () => {
     expect(harness.root.getElementById('referral-accepted')).toBeNull();
   });
 
-  it('shows the discount terms as a note above the sign-up form', async () => {
-    const harness = await bootAuth('?ui=console', signedOutFixture(), { session: { 'testosaurus.discountInvite': TOKEN } });
-    expect(heading(harness)).toBe('›start free');
-    expect(text(harness.root.querySelector('.cxl-offer'))).toContain('30% off the first year of your first Pro subscription.');
-    expect(Array.from(harness.root.querySelectorAll('.cxc-foot .cxc-fact')).length).toBe(3);
-  });
 });

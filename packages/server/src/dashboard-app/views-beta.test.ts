@@ -14,8 +14,7 @@ interface Call {
 }
 
 const operatorOffers = {
-  program: { termsVersion: 't', referralProgram: 'beta', admissionCap: 0, admitted: 0, placesRemaining: 0, rewardMicros: 3_000_000, friendRewardMicros: 0, rewardsPerMonth: 5, promoExpiryDays: 180, discountPercent: 30, discountMonths: 12, paidProgramEnabled: false, referralsEnabled: false, month: '2026-10' },
-  discountInvites: [],
+  program: { termsVersion: 't', referralProgram: 'beta', admissionCap: 0, admitted: 0, placesRemaining: 0, rewardMicros: 3_000_000, friendRewardMicros: 0, rewardsPerMonth: 5, promoExpiryDays: 180, paidProgramEnabled: false, referralsEnabled: false, month: '2026-10' },
   referrals: [],
   metrics: { claimedPlaces: 0, pending: 0, underReview: 0, awarded: 0, creditGrantedMicros: 0, providerCostMicros: 0 }
 };

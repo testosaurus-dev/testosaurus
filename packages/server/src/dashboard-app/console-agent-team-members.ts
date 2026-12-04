@@ -1,8 +1,6 @@
 import { ApiError } from './http';
 import { consoleFailureText } from './console-form';
-import { formatEuros } from './dom';
 import { InviteBlockedError } from './members-api';
-import { keepAcceptingText } from './overage-pause';
 import type { InviteCreated, SeatsSummary, WorkspaceMember } from './members-api';
 
 export const INVITE_EMAIL_ERROR = 'Enter a valid email address, like you@example.com.';
@@ -31,19 +29,16 @@ export function inviteFailureText(error: unknown): string {
   return consoleFailureText(error);
 }
 
-export function freeWithoutSeats(seats: SeatsSummary): boolean {
-  return seats.plan === 'free' && seats.included >= 0 && seats.included <= 1 && !seats.overageAllowed;
+export function freeSeatsFull(seats: SeatsSummary): boolean {
+  return seats.plan === 'free' && seats.included >= 0 && seats.occupied >= seats.included;
 }
 
-export function extraSeatLine(seats: SeatsSummary): string | null {
-  if (!seats.overageAllowed || seats.rateMicros === null || seats.rateMicros <= 0) return null;
-  const rate = `Extra seats cost ${formatEuros(seats.rateMicros)} a month each.`;
-  return seats.overagePaused === true ? `${rate} Your credit does not cover another one: add credit to ${keepAcceptingText(['seats'])}.` : rate;
+export function showsSeatMeter(seats: SeatsSummary): boolean {
+  return seats.included >= 0 && seats.plan !== 'pro';
 }
 
 export function inviteToast(created: InviteCreated, email: string): string {
-  const base = created.emailSent ? `invite sent to ${email}` : `invite link ready for ${email}`;
-  return created.costWarning ? `${base}. ${created.costWarning}` : base;
+  return created.emailSent ? `invite sent to ${email}` : `invite link ready for ${email}`;
 }
 
 export function withInvite(items: WorkspaceMember[], created: InviteCreated): { items: WorkspaceMember[]; added: boolean } {

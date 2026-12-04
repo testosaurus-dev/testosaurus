@@ -3,7 +3,6 @@ import type { AuthFlow } from './console-auth-flow';
 import { CONFIRMED_BODY, CONFIRMED_LABEL_NEXT, CONFIRMED_LABEL_SETUP } from './console-auth-inbox-text';
 import { authHeading, stepStrip } from './console-canvas';
 import { readConnectRequest } from './connect-state';
-import { readDiscountInviteToken } from './offers';
 import { el } from './dom';
 import { getInviteToken } from './state';
 import { button } from './ui';
@@ -12,7 +11,7 @@ const SETUP_VIEW = 'setup';
 const INTERACTIVE = new Set(['BUTTON', 'A', 'INPUT', 'TEXTAREA', 'SELECT']);
 
 function nextScreenIsKnown(): boolean {
-  return readConnectRequest() !== null || readBetaInviteToken() !== null || getInviteToken() !== null || readDiscountInviteToken() !== null;
+  return readConnectRequest() !== null || readBetaInviteToken() !== null || getInviteToken() !== null;
 }
 
 function pointAtSetup(): void {

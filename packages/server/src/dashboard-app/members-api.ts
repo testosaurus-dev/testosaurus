@@ -16,9 +16,6 @@ export interface WorkspaceMember {
 export interface SeatsSummary {
   included: number;
   occupied: number;
-  rateMicros: number | null;
-  overageAllowed: boolean;
-  overagePaused?: boolean;
   plan: string;
 }
 
@@ -32,17 +29,8 @@ export function fetchMembers(): Promise<MembersResponse> {
 }
 
 export class InviteBlockedError extends Error {
-  readonly rateMicros: number | null;
-  readonly rate: string;
-  readonly included: number;
-  readonly occupied: number;
-
-  constructor(body: { error?: string; rateMicros?: number | null; rate?: string; included?: number; occupied?: number } | null) {
+  constructor(body: { error?: string } | null) {
     super(body?.error ?? 'invite blocked');
-    this.rateMicros = body?.rateMicros ?? null;
-    this.rate = body?.rate ?? '';
-    this.included = body?.included ?? 0;
-    this.occupied = body?.occupied ?? 0;
   }
 }
 
@@ -52,7 +40,6 @@ export interface InviteCreated {
   inviteUrl: string;
   emailSent: boolean;
   resent: boolean;
-  costWarning?: string;
 }
 
 export async function inviteMember(email: string): Promise<InviteCreated> {
@@ -62,8 +49,8 @@ export async function inviteMember(email: string): Promise<InviteCreated> {
     body: JSON.stringify({ email }),
     credentials: 'same-origin'
   });
-  let body: (InviteCreated & { error?: string; rate?: string; rateMicros?: number | null; included?: number; occupied?: number }) | null = null;
-  try { body = (await res.json()) as InviteCreated & { error?: string; rate?: string; rateMicros?: number | null; included?: number; occupied?: number }; } catch { body = null; }
+  let body: (InviteCreated & { error?: string }) | null = null;
+  try { body = (await res.json()) as InviteCreated & { error?: string }; } catch { body = null; }
   if (res.status === 401) throw new AuthError();
   if (res.status === 402) throw new InviteBlockedError(body);
   if (!res.ok) throw new Error(body?.error ?? 'invite failed');
@@ -73,8 +60,7 @@ export async function inviteMember(email: string): Promise<InviteCreated> {
     inviteToken: body.inviteToken,
     inviteUrl: body.inviteUrl,
     emailSent: body.emailSent === true,
-    resent: body.resent === true,
-    ...(body.costWarning ? { costWarning: body.costWarning } : {})
+    resent: body.resent === true
   };
 }
 

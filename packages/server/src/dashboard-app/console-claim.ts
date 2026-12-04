@@ -3,7 +3,6 @@ import type { BetaInvitationPreview } from './access-api';
 import type { AccountAccess } from './api';
 import { betaOfferLines } from './console-beta-lines';
 import { buildCanvas } from './console-canvas';
-import { mountDiscountClaim } from './console-claim-discount';
 import { runClaimScreen } from './console-claim-parts';
 import type { ClaimScreen } from './console-claim-parts';
 import { chooseReadyTarget } from './console-claim-ready';
@@ -12,15 +11,9 @@ import type { ReadyTarget } from './console-claim-views';
 import type { ConsoleSignedInHost } from './console-front';
 import { consoleFailureText, guardedForm } from './console-form';
 import { AuthError } from './http';
-import { readDiscountInviteToken } from './offers';
 import { button } from './ui';
 
 export function mountConsoleClaim(host: ConsoleSignedInHost): boolean {
-  const discount = readDiscountInviteToken();
-  if (discount) {
-    void mountDiscountClaim(host, discount);
-    return true;
-  }
   const token = readBetaInviteToken();
   if (!token) return false;
   void runClaimScreen(host, (screen) => runBetaClaim(screen, token));

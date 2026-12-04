@@ -24,14 +24,11 @@ afterEach(async () => {
 interface Seats {
   included: number;
   occupied: number;
-  rateMicros: number | null;
-  overageAllowed: boolean;
-  overagePaused?: boolean;
   plan: string;
 }
 
-const PRO: Seats = { included: 5, occupied: 3, rateMicros: null, overageAllowed: false, plan: 'pro' };
-const FREE: Seats = { included: 1, occupied: 1, rateMicros: null, overageAllowed: false, plan: 'free' };
+const PRO: Seats = { included: -1, occupied: 3, plan: 'pro' };
+const FREE: Seats = { included: 2, occupied: 2, plan: 'free' };
 
 function person(overrides: Record<string, unknown>): Record<string, unknown> {
   return { id: 'm', ownerId: 'u1', userId: 'u2', email: 'bob@example.com', role: 'member', status: 'active', invitedAt: '2026-10-10T10:00:00Z', acceptedAt: '2026-10-12T10:00:00Z', removedAt: null, ...overrides };
@@ -106,19 +103,15 @@ describe('the account pages at the console width', () => {
 });
 
 describe('team page for owners', () => {
-  it('shows the intro, the seats meter, the members table and the pending invites', async () => {
+  it('shows the intro, no seat limit on Pro, the members table and the pending invites', async () => {
     const fixture = createFixture();
     members(fixture, [BOB, SAM], PRO);
     const test = await mount({ fixture });
     expect(test.ctx.screen.querySelector('h1')?.textContent).toBe('›team');
     expect(test.ctx.screen.querySelector('.ui-page-scope')?.textContent).toBe('account · all apps');
     expect(text(test)).toContain('Invite teammates. Each member uses one seat.');
-    const meter = test.ctx.screen.querySelector('[role="meter"]')!;
-    expect(meter.getAttribute('aria-valuetext')).toBe('3 of 5');
-    expect(meter.getAttribute('aria-valuenow')).toBe('3');
-    expect(meter.getAttribute('aria-valuemax')).toBe('5');
-    expect(test.ctx.screen.querySelector('.ui-meter-label')?.textContent).toBe('seats');
-    expect(text(test)).not.toContain('Extra seats cost');
+    expect(test.ctx.screen.querySelector('[role="meter"]')).toBeNull();
+    expect(text(test)).not.toMatch(/seat limit|Extra seats|credit/);
     const rows = Array.from(test.ctx.screen.querySelectorAll<HTMLElement>('table tbody tr'));
     expect(rows.map((row) => row.querySelector('[data-col="email"]')?.textContent)).toEqual(['dev@example.com', 'bob@example.com']);
     expect(rows[0].querySelector('[data-col="role"]')?.textContent).toBe('owner');
@@ -133,37 +126,6 @@ describe('team page for owners', () => {
     expect(buttonNamed(pending, 'copy invite link')).toBeTruthy();
     expect(buttonNamed(pending, 'revoke')).toBeTruthy();
     expect(test.ctx.screen.querySelector('table')?.textContent).not.toContain('sam@example.com');
-  });
-
-  it('says what an extra seat costs only when the server allows it and gives a rate', async () => {
-    const fixture = createFixture();
-    members(fixture, [BOB], { included: 2, occupied: 2, rateMicros: 5_000_000, overageAllowed: true, plan: 'pro' });
-    const test = await mount({ fixture });
-    expect(text(test)).toContain('Extra seats cost €5 a month each.');
-    await test.destroy();
-    const other = createFixture();
-    members(other, [BOB], { included: 2, occupied: 2, rateMicros: 5_000_000, overageAllowed: false, plan: 'pro' });
-    const second = await mount({ fixture: other });
-    expect(text(second)).not.toContain('Extra seats cost');
-  });
-
-  it('says a paused extra seat needs credit when the server reports seat overage paused', async () => {
-    const fixture = createFixture();
-    members(fixture, [BOB], { included: 2, occupied: 2, rateMicros: 5_000_000, overageAllowed: true, overagePaused: true, plan: 'pro' });
-    const test = await mount({ fixture });
-    expect(text(test)).toContain(
-      'Extra seats cost €5 a month each. Your credit does not cover another one: add credit to keep accepting new members over your plan.'
-    );
-  });
-
-  it('shows a count instead of a meter when seats are unlimited', async () => {
-    const fixture = createFixture();
-    members(fixture, [BOB], { included: -1, occupied: 2, rateMicros: null, overageAllowed: false, plan: 'free' });
-    const test = await mount({ fixture });
-    expect(test.ctx.screen.querySelector('[role="meter"]')).toBeNull();
-    expect(text(test)).toContain('2 seats in use');
-    expect(test.ctx.screen.querySelector('#cxu-invite-email')).not.toBeNull();
-    expect(text(test)).not.toContain('Free includes one seat');
   });
 
   it('removes a member after a confirmation with the exact copy', async () => {
@@ -306,9 +268,9 @@ describe('inviting', () => {
 
   it('shows the server explanation in the form alert when the invite is blocked', async () => {
     const fixture = createFixture();
-    members(fixture, [BOB], { ...PRO, occupied: 5 });
-    const message = 'Your plan includes 5 seats and stops at the limit. Remove a member or enable seat overage billing to add more members.';
-    inviteRoute(fixture, () => undefined, { status: 402, data: { error: message, rateMicros: null, rate: '', included: 5, occupied: 5 } });
+    members(fixture, [BOB], FREE);
+    const message = 'Your plan includes 2 seats and stops at the limit. Remove a member to add more members.';
+    inviteRoute(fixture, () => undefined, { status: 402, data: { error: message } });
     const test = await mount({ fixture });
     test.ctx.screen.querySelector<HTMLInputElement>('#cxu-invite-email')!.value = 'teammate@example.com';
     buttonNamed(test.ctx.screen, 'invite').click();
@@ -332,29 +294,25 @@ describe('inviting', () => {
 });
 
 describe('team page on Free', () => {
-  it('replaces the invite form with the Free copy and a link to plans when no seat can be bought', async () => {
+  it('replaces the invite form with the Free copy and a link to plans when both seats are used', async () => {
     const fixture = createFixture();
     members(fixture, [], FREE);
     const test = await mount({ fixture });
-    expect(text(test)).toContain('Free includes one seat. Teammates come with Pro or the beta.');
+    expect(text(test)).toContain('Free includes you + 1 teammate. Upgrade to Pro for unlimited teammates.');
     expect(test.ctx.screen.querySelector('#cxu-invite-email')).toBeNull();
     const plans = Array.from(test.ctx.screen.querySelectorAll<HTMLAnchorElement>('a')).find((node) => node.textContent === 'see plans')!;
     expect(plans.getAttribute('href')).toContain('section=billing');
     expect(plans.hasAttribute('data-cx-nav')).toBe(true);
     expect(plans.className).toContain('ui-btn-primary');
-    const rows = Array.from(test.ctx.screen.querySelectorAll('table tbody tr'));
-    expect(rows).toHaveLength(1);
-    expect(rows[0].querySelector('[data-col="email"]')?.textContent).toBe('dev@example.com');
-    expect(test.ctx.screen.querySelector('[role="meter"]')).toBeNull();
+    expect(text(test)).not.toMatch(/per seat|from your credit|€5/);
   });
 
-  it('keeps the invite form when Free can buy seats', async () => {
+  it('keeps the invite form while the one free teammate seat is open', async () => {
     const fixture = createFixture();
-    members(fixture, [], { ...FREE, overageAllowed: true, rateMicros: 4_000_000 });
+    members(fixture, [], { ...FREE, occupied: 1 });
     const test = await mount({ fixture });
-    expect(text(test)).not.toContain('Free includes one seat');
+    expect(text(test)).toContain('Free includes you + 1 teammate. Upgrade to Pro for unlimited teammates.');
     expect(test.ctx.screen.querySelector('#cxu-invite-email')).not.toBeNull();
-    expect(text(test)).toContain('Extra seats cost €4 a month each.');
   });
 });
 
@@ -443,7 +401,7 @@ describe('late responses and recovery', () => {
     expect(test.ctx.screen.querySelector('[data-invite="m-new"]')?.textContent).toContain('old@example.com · invited');
   });
 
-  it('shows pending invites with a copy button on Free when seats cannot be bought', async () => {
+  it('shows pending invites with a copy button on Free when both seats are used', async () => {
     const fixture = createFixture();
     members(fixture, [SAM, EXPIRED], FREE);
     const test = await mount({ fixture });

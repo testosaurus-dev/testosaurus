@@ -1,6 +1,5 @@
 import { apiFetch } from './api';
 import type { AccountAccess } from './api';
-import { readDiscountInviteToken } from './offers';
 import { getInviteToken } from './state';
 import { readConnectRequest } from './connect-state';
 
@@ -146,8 +145,7 @@ export function verificationCallbackUrl(): string {
   const url = new URL('/dashboard/', window.location.origin);
   const pending: Array<[string, string | null]> = [
     ['betaInvite', readBetaInviteToken()],
-    ['invite', getInviteToken()],
-    ['discountInvite', readDiscountInviteToken()]
+    ['invite', getInviteToken()]
   ];
   for (const [name, token] of pending) {
     if (token) url.searchParams.set(name, token);

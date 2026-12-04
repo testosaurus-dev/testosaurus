@@ -18,19 +18,9 @@ export interface AccountAccess {
   sponsoredGrantedMicros: number;
 }
 
-export interface CommunityDiscountState {
-  percentOff: number;
-  durationMonths: number;
-  redeemBy: string | null;
-  activatedAt: string | null;
-  endsAt: string | null;
-  status: 'waiting_for_billing' | 'eligible' | 'expired' | 'redeemed';
-}
-
 export interface BillingState {
   plan: string;
   access?: AccountAccess;
-  communityDiscount?: CommunityDiscountState | null;
   balanceMicros: number;
   hasCustomer: boolean;
   billingMode?: BillingMode;
@@ -53,15 +43,8 @@ export interface UsageResourceRow {
   currentUnits?: number;
   included: number;
   remaining: number | null;
-  overageUnits: number;
-  rateMicros: number | null;
-  estimatedOverageMicros: number;
   chargedMicros: number;
   period: string;
-  overageAllowed: boolean;
-  overageAvailable: boolean;
-  overageBlocked?: boolean;
-  policy: 'overage' | 'stop' | 'included';
   alertThresholdPct: number;
   alertable: boolean;
   behavior: string;
@@ -91,7 +74,6 @@ export interface UsageCharges {
 export interface UsageHistoryEntry {
   period: string;
   submissions: number;
-  overageSubmissions: number;
   chargedMicros: number;
   charges: UsageCharges;
   closedAt: string;
@@ -102,13 +84,11 @@ export interface UsageDocument {
   plan: string;
   allowance: number;
   submissions: number;
-  overageSubmissions: number;
   storage: { usedBytes: number; quotaBytes: number; objectCount: number };
   balanceMicros?: number;
   promotionalMicros?: number;
   promotionalExpiresAt?: string | null;
   sponsoredMicros?: number;
-  balanceAlerts?: boolean;
   access?: AccountAccess;
   billingMode?: BillingMode;
   purchasesAllowed?: boolean;
@@ -130,14 +110,8 @@ export function fetchUsage(): Promise<UsageDocument> {
   return apiFetch('/api/usage');
 }
 
-export function updateResourceSettings(resource: string, patch: { overageAllowed?: boolean; alertThresholdPct?: number }): Promise<UsageResourceRow> {
+export function updateResourceSettings(resource: string, patch: { alertThresholdPct: number }): Promise<UsageResourceRow> {
   return apiFetch(`/api/usage/settings/${encodeURIComponent(resource)}`, undefined, { method: 'PATCH', body: JSON.stringify(patch) });
-}
-
-export const BALANCE_ALERT_THRESHOLD_PCT = 80;
-
-export function updateBalanceAlerts(enabled: boolean): Promise<{ balanceAlerts: boolean }> {
-  return apiFetch('/api/usage/settings/balance', undefined, { method: 'PATCH', body: JSON.stringify({ alertThresholdPct: enabled ? BALANCE_ALERT_THRESHOLD_PCT : 0 }) });
 }
 
 async function postCheckoutAttempt(path: string, body: Record<string, unknown>): Promise<{ url: string }> {
@@ -152,10 +126,6 @@ async function postCheckoutAttempt(path: string, body: Record<string, unknown>):
 
 export function startCheckout(plan: string): Promise<{ url: string }> {
   return postCheckoutAttempt('/api/billing/checkout', { plan });
-}
-
-export function startTopup(micros: number): Promise<{ url: string }> {
-  return postCheckoutAttempt('/api/billing/topup', { micros });
 }
 
 export function openPortal(): Promise<{ url: string }> {

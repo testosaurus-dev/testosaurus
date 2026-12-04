@@ -20,7 +20,11 @@ function count(value: number): string {
 
 export function freePromise(figures: FreePlanFigures = freePlanFigures()): string {
   const apps = figures.apps === 1 ? 'One app' : `${count(figures.apps)} apps`;
-  return `${apps}, ${count(figures.reports)} reports a month, no card.`;
+  return `${apps}, you + 1 teammate, ${count(figures.reports)} reports a month, all AI-sorted, no card.`;
+}
+
+export function proPromise(): string {
+  return 'Pro is EUR 9 a month, VAT included: 10 apps, unlimited teammates, 1,000 AI-sorted reports a month.';
 }
 
 export function freeFacts(figures: FreePlanFigures = freePlanFigures()): FactCell[] {

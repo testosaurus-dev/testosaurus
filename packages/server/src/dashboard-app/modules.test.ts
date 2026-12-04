@@ -13,7 +13,7 @@ const fs = await vi.importActual<NodeFs>('node:fs');
 const { URL: NodeURL } = await vi.importActual<NodeUrl>('node:url');
 
 const API_EXPORTS_AT_WAVE_START = [
-  'acceptInvite', 'addOrigin', 'apiFetch', 'archiveProject', 'AuthError', 'BALANCE_ALERT_THRESHOLD_PCT', 'createProject',
+  'acceptInvite', 'addOrigin', 'apiFetch', 'archiveProject', 'AuthError', 'createProject',
   'createToken', 'deleteAccount', 'deleteLinearIntegration', 'deleteProject', 'deleteStorageObject', 'deleteSubmission', 'deleteToken',
   'exportProjectData', 'exportSubmissions', 'fetchBillingState', 'fetchCodingWorkflow', 'fetchInsights', 'fetchIntegrations',
   'fetchInvitePreview', 'fetchIssue', 'fetchIssues', 'fetchLinearTeams', 'fetchManagementKeys', 'fetchMembers', 'fetchModels',
@@ -23,8 +23,8 @@ const API_EXPORTS_AT_WAVE_START = [
   'openPortal', 'purgeProjectSubmissions', 'raiseSubmission', 'reconcileIssueLink', 'reDistill', 'removeGithubIntegration',
   'removeOrigin', 'removeProjectGithub', 'removeProjectLinear', 'removeWorkspaceMember', 'renameProject', 'renameToken', 'resetPassword',
   'retryProvisionTurnstile', 'revokeManagementKey', 'saveProjectGithub', 'saveProjectNotifications', 'screenshotUrl', 'setLinearTeam',
-  'setSubmissionStatus', 'setTokenMode', 'signIn', 'signOut', 'signUp', 'splitIssue', 'startCheckout', 'startTopup', 'updateAiSettings',
-  'updateBalanceAlerts', 'updateProjectLinear', 'updateProjectTurnstile',
+  'setSubmissionStatus', 'setTokenMode', 'signIn', 'signOut', 'signUp', 'splitIssue', 'startCheckout', 'updateAiSettings',
+  'updateProjectLinear', 'updateProjectTurnstile',
   'updateProjectWidgetTheme', 'updateResourceSettings', 'updateTurnstileMode'
 ];
 
