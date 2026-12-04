@@ -3,7 +3,7 @@ import { signUp } from './auth-api';
 import { ACCESS_CODE_FROM_LINK, ACCESS_CODE_HINT, newPasswordIssue, nameIssue, PASSWORD_HINT, signUpEmailIssue, signUpFailureText, signUpFieldErrors } from './console-auth-fields';
 import { betaNotice, offerBlock, referralSignup, workspaceAside } from './console-auth-offers';
 import { betaIntro, invitedLine, promiseLine, switchLink } from './console-auth-parts';
-import { freeFacts, freePromise } from './console-auth-plan';
+import { freeFacts, freePromise, proPromise } from './console-auth-plan';
 import type { StateContext } from './console-auth-context';
 import type { AuthState } from './console-auth-flow';
 import { authHeading, factStrip } from './console-canvas';
@@ -119,7 +119,7 @@ export function renderSignUp(ctx: StateContext, state: SignUpState): void {
     email.root.after(invitedLine(landing.preview.maskedEmail));
   }
 
-  const freeIntro = (): HTMLElement[] => [authHeading('start free', 'free plan'), promiseLine(freePromise())];
+  const freeIntro = (): HTMLElement[] => [authHeading('start free', 'free plan'), promiseLine(freePromise()), promiseLine(proPromise())];
   const intro: HTMLElement[] = landing
     ? betaIntro(landing.lines)
     : joining

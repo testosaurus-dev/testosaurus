@@ -58,9 +58,10 @@ describe('console sign up: the page', () => {
     document.getElementById('root')?.remove();
     document.body.append(Object.assign(document.createElement('div'), { id: 'root' }));
     vi.resetModules();
-    const { freeFacts, freePromise } = await import('./console-auth-plan');
-    expect(freePromise({ apps: 1, reports: 100 })).toBe('One app, 100 reports a month, no card.');
-    expect(freePromise({ apps: 2, reports: 1500 })).toBe('2 apps, 1,500 reports a month, no card.');
+    const { freeFacts, freePromise, proPromise } = await import('./console-auth-plan');
+    expect(freePromise({ apps: 1, reports: 100 })).toBe('One app, you + 1 teammate, 100 reports a month, all AI-sorted, no card.');
+    expect(freePromise({ apps: 2, reports: 1500 })).toBe('2 apps, you + 1 teammate, 1,500 reports a month, all AI-sorted, no card.');
+    expect(proPromise()).toBe('Pro is EUR 9 a month, VAT included: 10 apps, unlimited teammates, 1,000 AI-sorted reports a month.');
     expect(freeFacts({ apps: 2, reports: 1500 }).map((cell) => `${cell.numeral} ${cell.label}`)).toEqual(['2 apps', '1,500 reports a month', '€0 no card']);
   });
 

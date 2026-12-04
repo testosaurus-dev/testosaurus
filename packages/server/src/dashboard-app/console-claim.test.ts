@@ -127,24 +127,12 @@ describe('console claim: the claim screen', () => {
     const harness = await open();
     const view = paper(harness);
     expect(text(view.querySelector('h2'))).toBe('What you get in the beta');
-    expect(text(view.querySelector('.cxb-promise'))).toBe('Beta: Pro until Dec 31, 2026. No card, no automatic charge.');
+    expect(text(view.querySelector('.cxb-promise'))).toBe('Founder beta: Pro-level access free until Dec 31, 2026. No card needed.');
     const checks = Array.from(view.querySelectorAll('.cxb-check')).map((node) => text(node.lastElementChild));
     expect(Array.from(view.querySelectorAll('.cxb-tick')).map((node) => text(node))).toEqual(['✓', '✓', '✓']);
     expect(checks).toHaveLength(3);
-    expect(checks[0]).toMatch(/^\d+ apps and \d+ seats$/);
-    expect(checks[1]).toMatch(/^[\d,]+ reports a month$/);
-    expect(checks[2]).toBe('€3 of included AI analysis a month, plus a €10 AI grant');
+    expect(checks).toEqual(['10 apps and unlimited teammates', '1,000 AI-sorted reports a month, up to 10,000 stored', 'A €10 grant for managed coding runs']);
     expect(text(button(harness, 'Claim beta access').querySelector('.hint'))).toBe('⏎');
-  });
-
-  it('follows a stubbed plan', async () => {
-    const harness = await open({}, () => {
-      vi.doMock('../plans', async () => {
-        const actual = await vi.importActual<typeof import('../plans')>('../plans');
-        return { ...actual, planFor: (id: Parameters<typeof actual.planFor>[0]) => ({ ...actual.planFor(id), projectLimit: id === 'pro' ? 7 : actual.planFor(id).projectLimit }) };
-      });
-    });
-    expect(text(paper(harness).querySelectorAll('.cxb-check')[0].lastElementChild)).toBe('7 apps and 5 seats');
   });
 
   it('leaves the offer block out when the preview lacks the end date or the grant', async () => {

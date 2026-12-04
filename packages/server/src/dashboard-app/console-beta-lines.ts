@@ -1,7 +1,5 @@
 import type { BetaInvitationPreview } from './access-api';
 import { formatDate, formatEuros } from './dom';
-import { RESOURCES_BY_ID } from '../monetization';
-import { planFor } from '../plans';
 
 export interface BetaOfferLines {
   promise: string;
@@ -16,26 +14,14 @@ export function betaEndDay(iso: string): string {
   return formatDate(iso, { utc: true, short: true });
 }
 
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function counted(value: number, noun: string): string {
-  return `${count(value)} ${noun}${value === 1 ? '' : 's'}`;
-}
-
-function includedOnPro(resourceId: string): number {
-  return RESOURCES_BY_ID[resourceId].included.pro;
-}
-
 export function betaOfferLines(preview: BetaInvitationPreview): BetaOfferLines | null {
   if (!preview.accessEndsAt || preview.grantMicros === null || preview.grantMicros === undefined) return null;
   return {
-    promise: `Beta: Pro until ${betaEndDate(preview.accessEndsAt)}. No card, no automatic charge.`,
+    promise: `Founder beta: Pro-level access free until ${betaEndDate(preview.accessEndsAt)}. No card needed.`,
     checks: [
-      `${counted(planFor('pro').projectLimit, 'app')} and ${counted(includedOnPro('seats'), 'seat')}`,
-      `${count(includedOnPro('submissions'))} reports a month`,
-      `${formatEuros(includedOnPro('ai'))} of included AI analysis a month, plus a ${formatEuros(preview.grantMicros)} AI grant`
+      '10 apps and unlimited teammates',
+      '1,000 AI-sorted reports a month, up to 10,000 stored',
+      `A ${formatEuros(preview.grantMicros)} grant for managed coding runs`
     ]
   };
 }
