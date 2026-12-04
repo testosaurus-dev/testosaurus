@@ -1,6 +1,7 @@
 import { ApiError, AuthError, apiFetch, fetchCodingWorkflow, installCodingWorkflow } from './api';
 import type { AiCategory, AiRoleSetting, CodingRoleSetting, CodingWorkflowState } from './api';
 import { el } from './dom';
+import { MANAGED_RUN_NOTE } from './plan-copy';
 import type { El } from './dom';
 
 export interface CodingWorkflowContext {
@@ -90,7 +91,7 @@ export function buildCodingRoleFields(role: Pick<AiRoleSetting, 'kind' | 'instru
     });
     auto.append(el('label', {}, [box, el('span', { text: category })]));
   }
-  fields.append(auto, el('p', { class: 'coding-note coding-wide', text: 'Coding roles propose draft pull requests and never merge them. Report text comes from anonymous visitors and can steer the agent, so every draft PR contains unreviewed AI code. Agent commits skip CI, but services that ignore [skip ci] (for example Vercel previews) may still build the branch with your secrets. Tests run in Node.js 22 containers without network access; the optional setup command runs with network access, so keep it to lockfile installs such as npm ci. While it is set the agent cannot edit package manifests, lockfiles or install configuration, but install hooks can still run other files, so keep any script that setup runs outside the allowed paths. A revision runs the setup command on the draft PR, which already contains earlier AI edits, so review the draft PR before requesting one. Each run reserves funds from your prepaid balance within these budgets; coding usage is separate from included AI credit and does not require an overage toggle. GitHub Actions usage is billed by GitHub.' }));
+  fields.append(auto, el('p', { class: 'coding-note coding-wide', text: `Coding roles propose draft pull requests and never merge them. Report text comes from anonymous visitors and can steer the agent, so every draft PR contains unreviewed AI code. Agent commits skip CI, but services that ignore [skip ci] (for example Vercel previews) may still build the branch with your secrets. Tests run in Node.js 22 containers without network access; the optional setup command runs with network access, so keep it to lockfile installs such as npm ci. While it is set the agent cannot edit package manifests, lockfiles or install configuration, but install hooks can still run other files, so keep any script that setup runs outside the allowed paths. A revision runs the setup command on the draft PR, which already contains earlier AI edits, so review the draft PR before requesting one. ${MANAGED_RUN_NOTE} GitHub Actions usage is billed by GitHub.` }));
   return fields;
 }
 
