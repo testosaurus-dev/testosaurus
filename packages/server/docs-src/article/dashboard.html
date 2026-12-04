@@ -31,7 +31,7 @@
       <li><strong>agent access</strong> — Connect a coding agent and your Access keys.</li>
       <li><strong>integrations</strong> — connect GitHub and Linear for the workspace; each project chooses its repository or team under Send issues to.</li>
       <li><strong>team</strong> — invitations, members and seats.</li>
-      <li><strong>billing &amp; usage</strong> — the meters, your plan, credit, usage alerts and the Stripe customer portal.</li>
+      <li><strong>billing &amp; usage</strong> — your plan, this month’s usage, usage alerts and the Stripe customer portal.</li>
     </ul>
   </li>
   <li><strong>you</strong>
@@ -43,23 +43,16 @@
 
 <p>The <strong>Connect a coding agent</strong> card under <strong>settings → agent access</strong> hands an agent a one-time setup prompt; see <a href="/docs/agents">Connect your coding agent</a>.</p>
 
-<h2>Limits &amp; spending policies</h2>
+<h2>Limits</h2>
 <table class="limits-table">
-  <thead><tr><th>Plan</th><th>Projects</th><th>Submissions / month</th><th>Included AI analysis</th></tr></thead>
+  <thead><tr><th>Plan</th><th>Apps</th><th>People</th><th>AI-sorted reports / month</th><th>Retention</th></tr></thead>
   <tbody>
-    <tr><td>Free</td><td>1</td><td>100</td><td>€1.00 / mo</td></tr>
-    <tr><td>Pro</td><td>10</td><td>10,000</td><td>€3.00 / mo</td></tr>
+    <tr><td>Free</td><td>1</td><td>You + 1 teammate</td><td>100</td><td>90 days</td></tr>
+    <tr><td>Pro (€9 a month, VAT included)</td><td>10</td><td>Unlimited</td><td>1,000</td><td>365 days</td></tr>
   </tbody>
 </table>
-<p>Need more? <a href="mailto:support@testosaurus.dev">Contact us</a> about custom resource allowances, included AI analysis and support terms.</p>
-<p>Submission and AI allowances reset monthly; reaching them stops new submissions or new AI processing. Storage and seats carry across months: free up storage for new uploads, or remove members for new invitations. An upgrade or eligible paid overage adds capacity. See <a href="/docs/pricing">Pricing</a>.</p>
-
-<h2>Overage is opt-in</h2>
-<p>Each metered resource on <strong>settings → billing &amp; usage</strong> stops at its included limit (the default) or continues as extra usage. On Pro and Enterprise the page has one line per resource, such as <strong>extra usage is off · turn on</strong>; turning it on shows the published rate and asks you to confirm, and <strong>turn off</strong> reverses it. Overage needs two yeses: a plan that supports it (Pro or Enterprise) and your opt-in for that resource. Missing either, usage stops at the included limit and nothing bills. With both, usage past the included allowance continues at the published rate while your credit covers this month's extra usage so far plus one more report, GB-month or seat-month; past that the line reads <strong>extra usage is on but paused</strong> and new reports, uploads or members over the plan are refused until you add credit. The month's extra usage is drawn from your prepaid balance at period close. Under <strong>usage alerts</strong>, <strong>email me at</strong> sets each resource's alert to off or 10% to 100% of the allowance, so surprises arrive as mail, not as charges.</p>
-<p>AI usage follows the same opt-in, metered at the current catalog base-token rates plus 5% against your plan's included AI analysis, then drawn from your prepaid balance in real time. When the included AI analysis and your credit both run out, new distillation stops; feedback stays available, and <a href="/docs/pricing">Pricing</a> covers the daily AI spend cap and how skipped reports are queued again. Free has no overage: its €1.00 of included AI analysis stops processing when used up. Alert thresholds apply to the included AI analysis. The <strong>AI analysis by model</strong> fold on the same page itemizes AI calls, tokens and metered euros per model.</p>
-
-<h2>Adding credit</h2>
-<p><strong>add credit</strong> on <strong>settings → billing &amp; usage</strong> opens Stripe Checkout for €10 to €10,000; VAT is added there where it applies. The credit arrives when the payment completes, rolls over, and pays for coding runs and, with extra usage on, for usage beyond your plan. Turn on <strong>Email me when credit runs low</strong> there to hear before it runs out. See <a href="/docs/pricing">Pricing &amp; limits</a>.</p>
+<p>Need more? <a href="mailto:support@testosaurus.dev">Contact us</a> about custom allowances and support terms.</p>
+<p>The flat price covers everything: nothing is charged beyond your plan. Report allowances reset on the 1st of each month. Free stops accepting reports at 100 a month. Pro keeps storing reports, and reports past the 1,000 AI-sorted ones wait unsorted and are sorted from the 1st of next month. Storage and teammates carry across months: free up storage for new uploads, or remove members for new invitations. <strong>settings → billing &amp; usage</strong> shows your plan and this month’s usage. Under <strong>usage alerts</strong>, <strong>email me at</strong> sets each allowance’s alert to off or 10% to 100% of the allowance. See <a href="/docs/pricing">Pricing</a>.</p>
 
 <h2>Export</h2>
 <p>Every plan can export a project as JSON, whenever you want: no lock-in, no ransom, no waiting on support. The export is a portable copy of your reports, not a backup.</p>
@@ -69,7 +62,7 @@
 <p>Every project gets a shared Cloudflare Turnstile widget in the mode you choose, so there is nothing to provision. <strong>Invisible</strong> (the default for new projects) runs silently; <strong>Managed</strong> can show an interactive challenge when needed. Choose the mode under <strong>settings → install &amp; domains → Bot protection</strong>, in the <strong>advanced bot protection</strong> fold. With your own Turnstile keys, set their mode in your Cloudflare dashboard and list <code>testosaurus.dev</code> in that widget's hostnames, because the challenge runs there.</p>
 
 <h2>AI settings</h2>
-<p>Distillation is controlled in <strong>settings → ai analysis</strong>. The <strong>Analysis</strong> card switches AI analysis on or off for the app; with it off, new reports are kept as they arrive, without an AI summary. The <strong>AI models by task</strong> card assigns models to roles instead of picking one provider, and each role meters tokens at its model's catalog rates plus 5%:</p>
+<p>Distillation is controlled in <strong>settings → ai analysis</strong>. The <strong>Analysis</strong> card switches AI sorting on or off for the app; with it off, new reports are kept as they arrive, without an AI summary. On Free and Pro, reports are sorted with the platform’s standard model. Other plans can assign models to roles with the <strong>AI models by task</strong> card:</p>
 <ul>
   <li><strong>Summarize reports</strong> (the Default) — matches differently worded reports and builds or refreshes shared issue summaries (exact known repeats reuse the existing analysis), and routes new issue analysis to a deeper analysis role when appropriate. It can stay on <strong>Testosaurus default</strong>.</li>
   <li><strong>Read screenshots</strong> (Vision) — optional. Takes the Default's place when a report carries a screenshot; the list only offers vision-capable models.</li>
@@ -77,11 +70,11 @@
   <li><strong>testosaurus-run fixes</strong> — in the other advanced fold, each fix setup (a coding role) has a model, instructions, base branch, allowed paths, test commands, an optional dependency setup command, and budgets per run and per month. Install the reviewed GitHub Actions workflow from the same fold, then use <strong>Propose fix</strong> on an analyzed report. Optional automatic categories start a fix setup after matching reports are distilled. Coding roles produce tested draft PRs for human review.</li>
 </ul>
 <p><strong>auto-assign</strong>, in the custom categories fold, fills the default model, a screenshot model and a deeper-analysis role from the model catalog in one click, preferring models with structured output (and vision, for screenshots). Everything stays editable, and nothing is saved until you press <strong>save</strong>. Under <strong>Send each category to</strong>, each of the four categories (bug, confusing, idea, other) can be pinned to one of your category roles, so, say, every bug report is deepened by the bug role's model. A rule beats the router when both would fire.</p>
-<p>The model lists show the chat models Testosaurus offers through the Vercel AI Gateway, by provider. Below them the card estimates what one report costs with your models and the most a very long report can cost, so you see the price before you save. The workspace owner also sees this month's AI analysis used against the included AI analysis, with a link to billing &amp; usage.</p>
-<p>A coding run reserves the role's maximum run budget from prepaid credit and meters actual model tokens at the same catalog rates plus 5%; unused reserved credit is returned once. Your GitHub Actions account runs the job, with no extra Testosaurus execution fee. Progress, test results, spending and the draft-PR link appear on the report. Only the workspace owner can start or cancel runs; a publication already in progress still completes its draft handoff. See <a href="/docs/reports">Reports &amp; distillation</a>.</p>
+<p>The model lists show the chat models Testosaurus offers through the Vercel AI Gateway, by provider. The workspace owner also sees this month’s AI-sorted reports used against the plan’s allowance, with a link to billing &amp; usage.</p>
+<p>A coding run reserves the role’s maximum run budget from the run credit on your account and returns what it does not use. Your GitHub Actions account runs the job. Progress, test results, spending and the draft-PR link appear on the report. Only the workspace owner can start or cancel runs; a publication already in progress still completes its draft handoff. See <a href="/docs/reports">Reports &amp; distillation</a>.</p>
 
 <h2>Invite your team</h2>
-<p>Invite teammates by email under <strong>settings → team</strong>; each invite also has a link to copy and send yourself if the email does not arrive. Invites expire after 14 days; re-invite or revoke an expired one any time. Accepting switches the teammate's dashboard to your workspace, where they read and triage reports; only you change settings, integrations, tokens, billing and storage. Teammates leave from <strong>settings → team → Leave workspace</strong>. Your plan's included seats cover you plus your teammates. A pending invitation holds a seat but is never billed: only accepted members count, each seat beyond the included ones bills the published seat rate from your prepaid balance, and removing a member frees the seat immediately. You delete your own account under <strong>settings → account &amp; security → Delete account</strong>.</p>
+<p>Invite teammates by email under <strong>settings → team</strong>; each invite also has a link to copy and send yourself if the email does not arrive. Invites expire after 14 days; re-invite or revoke an expired one any time. Accepting switches the teammate's dashboard to your workspace, where they read and sort through reports; only you change settings, integrations, tokens, billing and storage. Teammates leave from <strong>settings → team → Leave workspace</strong>. Free includes you plus one teammate; Pro has unlimited teammates. A pending invitation holds a seat, and removing a member frees the seat immediately. You delete your own account under <strong>settings → account &amp; security → Delete account</strong>.</p>
 
 <h2>Deep links</h2>
 <p>Submission detail views have stable URLs, so "look at this one" is a link you can paste into Slack or an issue: <code>/dashboard/?id=…</code></p>

@@ -2,7 +2,7 @@
 <p>Make feedback feel at home in your app. Choose a launcher, match your surface and decide how your users encounter capture choices.</p>
 <div class="doc-note">Open your project's <strong>settings → widget</strong>. The preview uses the same widget rendering as the SDK, so you can inspect changes before saving.</div>
 <h2 id="launcher">Choose your launcher</h2>
-<div class="launcher-grid"><div class="launcher-card"><span><img src="/assets/testo/testo-idle.png" alt="Testo" width="65" height="65" /></span><strong>Testo</strong><p>The familiar dinosaur, with its signature peek.</p></div><div class="launcher-card"><span class="launcher-bubble" aria-hidden="true">▤</span><strong>Bubble</strong><p>A compact feedback icon that stays out of the way.</p></div><div class="launcher-card"><span class="launcher-pill" aria-hidden="true"><i>▤ Feedback</i></span><strong>Feedback pill</strong><p>An icon and visible label for a clearer invitation.</p></div></div>
+<div class="launcher-grid"><div class="launcher-card"><span><img src="/assets/testo/testo-idle.png" alt="Testo" width="65" height="65" /></span><strong>Testo</strong><p>The familiar dinosaur, with its signature peek.</p></div><div class="launcher-card"><span class="launcher-bubble" aria-hidden="true">▤</span><strong>Bubble</strong><p>A compact feedback icon that stays out of the way.</p></div><div class="launcher-card"><span class="launcher-pill" aria-hidden="true"><i>▤ Report a problem</i></span><strong>Feedback pill</strong><p>An icon and the visible label “Report a problem” for a clearer invitation.</p></div></div>
 <p>All three styles are available on Free, and Testo is the default: its body peeks above the stationary hands on hover and keyboard focus, respecting reduced-motion preferences. Choose the bottom-left or bottom-right position.</p>
 <p>Only the visible part of Testo takes taps, the launcher sits above the bottom safe area, and it is smaller on phones, so it does not cover your tab bar or calls to action.</p>
 <h3 id="welcome">Welcome bubble</h3>
@@ -11,11 +11,21 @@
 <h2>Appearance</h2>
 <p>Every plan gets a light or dark panel surface. Pro and Enterprise add a custom accent color, used across controls and selected states, and removing the Testosaurus branding; check surface and accent together in the preview.</p>
 <h2>Content</h2>
-<p>On Pro and Enterprise, edit the panel title, welcome message, message placeholder, send-button label and feedback tags. Use labels that help your users describe what happened. Free projects use the default wording and tags.</p>
+<p>On Pro and Enterprise, edit the panel title, welcome message, message placeholder, send-button label and feedback tags. Use labels that help your users describe what happened. Free apps use the default wording and tags. The default launcher label and panel title are “Report a problem”.</p>
 <h2 id="capture">Capture choices</h2>
 <p>Every plan can choose among three consent presentations. They change how the choices appear; opening the widget never grants permission to capture a screenshot or replay. They apply to standard tokens only: test-session tokens show a full-screen consent card on page load instead.</p>
 <ul><li><strong>Wizard</strong> — a guided choice before composing the first report, including a message-only path.</li><li><strong>Inline checkboxes</strong> — screenshot and replay choices beside the message.</li><li><strong>Separate prompts</strong> — individual capture choices alongside the feedback flow.</li></ul>
 <p>Each answer is remembered in the visitor's browser until they change it in the widget, which shows the current choice with a Change control. Browser context and the user's message stay distinct from optional attachments, and replay inputs are masked by default. See <a href="/docs/privacy">Privacy &amp; consent</a> for the capture rules and test sessions.</p>
+<h2 id="reporter-emails">Reporters can hear back</h2>
+<p>An app owner can let reporters ask for a reply. It is off by default. Turn it on under <strong>settings → widget</strong> and give the address of your privacy policy; the widget shows that link next to the field, so your users can see how you handle their address. You are the controller of those addresses and Goose Data S.R.L. is your processor; the <a href="/docs/dpa">Data Processing Addendum</a> and the <a href="/docs/privacy-policy">Privacy Policy</a> describe it.</p>
+<ul>
+  <li><strong>What the reporter sees:</strong> an unticked box, “Email me about this report”. If they tick it, they enter an email address and see who gets it and a link to your privacy policy.</li>
+  <li><strong>What they get:</strong> a confirmation straight away, any reply you send from the console, and one email when the issue is resolved or its fix merges. You can turn the fixed email off in the same settings.</li>
+  <li><strong>Every email has a stop link.</strong> The reporter can stop emails about one report, or ask never to be emailed through Testosaurus again.</li>
+  <li><strong>When the address is erased:</strong> 30 days after the fixed email, when the reporter stops emails, after 180 days, or together with the report.</li>
+  <li><strong>Who never sees it:</strong> the address is not shown to coding agents, webhooks or AI models.</li>
+</ul>
+<p>Do not use reporter addresses or replies for marketing or unsolicited messages. The <a href="/docs/api">API reference</a> lists the <code>reporterEmail</code> option, the submit field and the config fields.</p>
 <h2>Preview before saving</h2>
 <p>Switch between desktop and mobile sizes, then inspect Welcome, Consent, Compose and Success. The isolated preview does not capture your screen, record a replay, send feedback or change your consent choices.</p>
 <p>Changes stay in a draft until saved. On Free, paid controls can be previewed and are clearly marked, but previewing a paid value does not publish it: save the settings your plan supports, upgrade for paid customization, or discard the draft.</p>

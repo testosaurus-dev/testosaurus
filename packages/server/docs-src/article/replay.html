@@ -7,7 +7,7 @@
   <li><strong>DOM changes</strong> — element insertions, moves, and visibility so the playback reconstructs the page.</li>
   <li><strong>Interactions</strong> — clicks, input focus, scroll position, and route changes.</li>
 </ul>
-<p>The feedback widget itself is never recorded, so the tester's message and the widget's own interface stay out of the playback.</p>
+<p>The feedback widget itself is never recorded, so the user's message and the widget's own interface stay out of the playback.</p>
 
 <h2>Masking</h2>
 <p>Input, textarea and select values and text typed in rich-text editors (any <code>contenteditable</code> region) are masked: you see that a field was filled, not what was typed. A masked select shows its first option, not the visitor's choice. Hidden inputs (<code>&lt;input type="hidden"&gt;</code>), which often carry CSRF tokens or account ids, are left out. Other visible page text is recorded; add <code>data-testosaurus-mask</code> to mask an element's text or <code>data-testosaurus-block</code> to leave it out.</p>
