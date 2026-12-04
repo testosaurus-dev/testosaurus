@@ -26,7 +26,7 @@ afterEach(async () => {
 function fixtureOf(project: Record<string, unknown> = {}, usage?: Record<string, unknown>): Fixture {
   const fixture = createFixture({ projects: [{ ...PROJECT, ...project }] });
   fixture.responses['/api/models'] = { default: 'acme/big', models: MODELS };
-  if (usage) fixture.usage = { ...fixture.usage, ...usage };
+  fixture.usage = { ...fixture.usage, plan: 'enterprise', ...usage };
   return fixture;
 }
 
@@ -57,7 +57,7 @@ function patches(fixture: Fixture): Array<{ url: string; body: unknown }> {
 }
 
 const AI_USAGE = {
-  resources: [{ id: 'ai', kind: 'metered', label: 'AI', unit: 'EUR', description: '', usage: 20000, usageLabel: '€0.02', included: 1000000, remaining: 980000, overageUnits: 0, rateMicros: null, estimatedOverageMicros: 0, chargedMicros: 0, period: '2026-10', overageAllowed: false, overageAvailable: false, policy: 'stop', alertThresholdPct: 80, alertable: false, behavior: '', requiredPlan: null }]
+  resources: [{ id: 'ai', kind: 'metered', label: 'AI', unit: 'EUR', description: '', usage: 20000, usageLabel: '€0.02', included: 1000000, remaining: 980000, chargedMicros: 0, period: '2026-10', alertThresholdPct: 80, alertable: false, behavior: '', requiredPlan: null }]
 };
 
 describe('ai analysis page frame', () => {
@@ -548,5 +548,40 @@ describe('loading', () => {
     fixture.route = ({ url }) => (url.pathname === '/api/models' ? { status: 401, data: { error: 'unauthorized' } } : undefined);
     const test = await mount(fixture);
     expect(test.calls.authErrors).toBeGreaterThan(0);
+  });
+});
+
+describe('sorting model lock on Free and Pro', () => {
+  const SORTED = { id: 'ai_reports', kind: 'metered', label: 'AI-sorted reports', unit: 'report', description: '', usage: 12, usageLabel: '12', included: 100, remaining: 88, chargedMicros: 0, period: '2026-10', alertThresholdPct: 80, alertable: false, behavior: '', requiredPlan: null };
+
+  for (const plan of ['free', 'pro']) {
+    it(`hides the sorting model pickers and says the model is included on ${plan}`, async () => {
+      const test = await mount(fixtureOf({ ai_settings: JSON.stringify({ default: 'acme/tiny-vision' }) }, { plan, resources: [SORTED] }));
+      expect(test.root.querySelector('#cxa-ai-default')).toBeNull();
+      expect(test.root.querySelector('#cxa-ai-vision')).toBeNull();
+      expect(test.root.querySelector('#cxa-ai-categories')).toBeNull();
+      expect(text(test.root.querySelector('#cxa-ai-locked'))).toBe('AI sorting uses Big Model and is included in your plan.');
+      expect(text(test.root.querySelector('#cxa-ai-usage'))).toBe('12 of 100 AI-sorted reports used this month · billing & usage');
+      expect(test.root.querySelector('#cxa-ai-fixes')).not.toBeNull();
+      expect(text(test.root)).not.toMatch(/credit|per report with these models/);
+    });
+  }
+
+  it('does not send a stored non-default sorting model when saving', async () => {
+    const fixture = fixtureOf({ ai_settings: JSON.stringify({ default: 'acme/tiny-vision' }) }, { plan: 'free', resources: [SORTED] });
+    const test = await mount(fixture);
+    const toggle = test.root.querySelector<HTMLInputElement>('#cxa-ai-distill')!;
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event('change', { bubbles: true }));
+    save(test);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const sent = patches(fixture)[0]?.body as { ai_settings?: unknown } | undefined;
+    expect(JSON.stringify(sent)).not.toContain('acme/tiny-vision');
+  });
+
+  it('keeps the pickers for internal accounts', async () => {
+    const test = await mount(fixtureOf({}, { plan: 'enterprise', access: { kind: 'internal' }, resources: [SORTED] }));
+    expect(test.root.querySelector('#cxa-ai-default')).not.toBeNull();
+    expect(test.root.querySelector('#cxa-ai-locked')).toBeNull();
   });
 });
