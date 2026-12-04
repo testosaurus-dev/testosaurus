@@ -124,6 +124,40 @@ describe('announceNewReport owner email', () => {
   });
 });
 
+describe('critical alerts while every-report is on', () => {
+  const critical = { ...analysed, severity: 'critical' as const };
+
+  it('are carried by the every-report email, with no second email', async () => {
+    const f = await withReport({ notifyEveryReport: 1 });
+    await announceNewReport(f.env, 's1', null, critical, true);
+    expect(f.env.sent).toHaveLength(1);
+    expect(f.env.sent[0].subject).toBe('[critical] New report on Acme Shop: Checkout down');
+  });
+
+  it('still reach the owner past the every-report cap', async () => {
+    const f = await reporterFixture();
+    for (let i = 0; i < 21; i += 1) await insertReport(f, `s${i}`);
+    for (let i = 0; i < 21; i += 1) await announceNewReport(f.env, `s${i}`, null, critical, true);
+    const subjects = f.env.sent.map((mail) => mail.subject);
+    expect(subjects.filter((subject) => subject.startsWith('[critical] New report on'))).toHaveLength(20);
+    expect(subjects).toContain('More reports are arriving on Acme Shop');
+    expect(subjects).toContain('[Critical] Acme Shop: Checkout down');
+  });
+
+  it('are not repeated past the cap when the severity did not warrant an alert', async () => {
+    const f = await reporterFixture();
+    for (let i = 0; i < 21; i += 1) await insertReport(f, `s${i}`);
+    for (let i = 0; i < 21; i += 1) await announceNewReport(f.env, `s${i}`, null, critical, false);
+    expect(f.env.sent.map((mail) => mail.subject)).not.toContain('[Critical] Acme Shop: Checkout down');
+  });
+
+  it('are sent on their own when a re-analysis raises the severity', async () => {
+    const f = await withReport({ notifyEveryReport: 1 });
+    expect(await sendHighSeverityAlert(f.env, 's1', critical, { standalone: true })).toBe(true);
+    expect(f.env.sent[0].subject).toBe('[Critical] Acme Shop: Checkout down');
+  });
+});
+
 describe('high severity email next to the every-report email', () => {
   it('sends nothing while every-report is on', async () => {
     const f = await withReport({ notifyEveryReport: 1 });

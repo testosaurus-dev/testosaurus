@@ -646,9 +646,10 @@ async function analyzeAndNotify(queued: DistillMessage, env: Env, run: AnalysisR
     } catch {
     }
   }
-  if (analyzed && report && alertWarranted(report, previousSeverity, issue.analyzed_evidence_revision > 0)) {
+  const severityAlertWarranted = analyzed && report !== null && alertWarranted(report, previousSeverity, issue.analyzed_evidence_revision > 0);
+  if (analyzed && report && severityAlertWarranted) {
     try {
-      await sendHighSeverityAlert(env, issue.representative_submission_id ?? message.id, report);
+      await sendHighSeverityAlert(env, issue.representative_submission_id ?? message.id, report, { standalone: queued.reason === 'refresh' });
     } catch (error) {
       logError('alert.send_failed', error, { submissionId: message.id });
     }
@@ -668,7 +669,7 @@ async function analyzeAndNotify(queued: DistillMessage, env: Env, run: AnalysisR
     }
   }
   if (unusableAnswer) await deliverDistillFailedWebhook(env, queued.id, issue.id);
-  if (queued.reason !== 'refresh') await announceNewReport(env, message.id, issue.id, report);
+  if (queued.reason !== 'refresh') await announceNewReport(env, message.id, issue.id, report, severityAlertWarranted);
   return outcome;
 }
 

@@ -204,7 +204,7 @@ async function sendNewReportOverflow(env: Env, to: string, projectId: string, ap
   return deliverEmail(env, { to, from: { email: mailboxAddress(env, 'reports'), name: 'Testosaurus reports' }, subject: `More reports are arriving on ${app}`, text: branded.text, html: branded.html, headers: listUnsubscribeHeaders(manageUrl) }, 'new_report_overflow');
 }
 
-async function sendNewReportEmail(env: Env, submissionId: string, report: DistilledReport | null): Promise<boolean> {
+async function sendNewReportEmail(env: Env, submissionId: string, report: DistilledReport | null, severityAlertWarranted: boolean): Promise<boolean> {
   const row = await findNewReportRow(env.DB, submissionId);
   if (!row?.owner_email || Number(row.notify_every_report ?? 1) !== 1) return false;
   if (!(await claimNewReportEmail(env, submissionId))) return false;
@@ -213,6 +213,7 @@ async function sendNewReportEmail(env: Env, submissionId: string, report: Distil
   const manageUrl = `${dashboardUrl}?view=settings&project=${encodeURIComponent(row.project_id)}&section=alerts`;
   if (!(await allowedNewReportEmail(env, 'new_report', row.project_id, NEW_REPORT_ALERTS_PER_PROJECT_HOUR))) {
     console.error(JSON.stringify({ event: 'email.suppressed', kind: 'new_report', projectId: row.project_id }));
+    if (report && severityAlertWarranted) await sendHighSeverityAlert(env, submissionId, report, { standalone: true });
     return sendNewReportOverflow(env, row.owner_email, row.project_id, app, manageUrl);
   }
   const title = report ? visitorLine(report.title, ALERT_TITLE_MAX) : visitorLine(row.raw, NEW_REPORT_TITLE_MAX);
@@ -241,10 +242,10 @@ async function sendNewReportEmail(env: Env, submissionId: string, report: Distil
   return deliverEmail(env, { to: row.owner_email, from: { email: mailboxAddress(env, 'reports'), name: 'Testosaurus reports' }, subject: `${prefix}New report on ${app}: ${title}`, text: branded.text, html: branded.html, headers: listUnsubscribeHeaders(manageUrl) }, 'new_report');
 }
 
-export async function announceNewReport(env: Env, submissionId: string, issueId: string | null, report: DistilledReport | null): Promise<void> {
+export async function announceNewReport(env: Env, submissionId: string, issueId: string | null, report: DistilledReport | null, severityAlertWarranted = false): Promise<void> {
   await deliverWebhook(env, submissionId, issueId, report);
   try {
-    await sendNewReportEmail(env, submissionId, report);
+    await sendNewReportEmail(env, submissionId, report, severityAlertWarranted);
   } catch (err) {
     logError('new_report.email_failed', err, { submissionId });
   }
@@ -302,13 +303,13 @@ async function countIssueReports(db: Env['DB'], submissionId: string): Promise<n
   }
 }
 
-export async function sendHighSeverityAlert(env: Env, submissionId: string, report: DistilledReport): Promise<boolean> {
+export async function sendHighSeverityAlert(env: Env, submissionId: string, report: DistilledReport, options: { standalone?: boolean } = {}): Promise<boolean> {
   if (report.severity !== 'high' && report.severity !== 'critical') return false;
   const row = await findOwnerForAlert(env.DB, submissionId);
   const to = row?.owner_email;
   if (!row || !to) return false;
   if (Number(row.notify_high_severity ?? 1) === 0) return false;
-  if (await announcesEveryReport(env.DB, row.project_id)) return false;
+  if (!options.standalone && (await announcesEveryReport(env.DB, row.project_id))) return false;
   if (!(await highSeverityAllowed(env, row.project_id))) return false;
   const project = singleLine(row.project_name ?? 'unknown', ALERT_PROJECT_MAX);
   const title = visitorLine(report.title, ALERT_TITLE_MAX);

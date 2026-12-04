@@ -9,9 +9,9 @@ import { sendConnectNotice } from './connect-notice';
 import { metricsDigestEmail } from './metrics-digest';
 import { sendDeadLetterAlert, sendHighSeverityAlert, sendMemberInviteEmail } from './notify';
 import { applyPlanSync, addTopupCredit } from './db/billing';
-import { putSample, setResourceSettings } from './db/metering';
+import { putSample } from './db/metering';
+import { insertUpload } from './db/storage';
 import { currentPeriod } from './db/usage';
-import { daysInMonth } from './monetization';
 import type { MetricsDocument } from './db/metrics';
 import type { Env } from './types';
 
@@ -117,6 +117,7 @@ beforeAll(async () => {
   const alertOwner = await owner(db, 'alert-owner@example.com');
   await seedAlertSubmission(db, alertOwner, 'p-critical', 's-critical');
   await seedAlertSubmission(db, alertOwner, 'p-high', 's-high');
+  await db.prepare('UPDATE projects SET notify_every_report = 0 WHERE owner_id = ?').bind(alertOwner).run();
   const report = { title: 'Saving a recipe fails with a server error', category: 'bug' as const, summary: 'Saving returns 500.', steps: ['Open a recipe', 'Tap save'] };
   await sendHighSeverityAlert(env, 's-critical', { ...report, severity: 'critical' });
   take('critical alert', 'alert-owner@example.com', 'You get this because email alerts are on for Pocket Recipes.', 'testo-error-outlined.png', '[Critical] Pocket Recipes: Saving a recipe fails with a server error');
@@ -139,9 +140,9 @@ beforeAll(async () => {
 
   const usageOwner = await owner(db, 'usage-owner@example.com');
   await applyPlanSync(db, usageOwner, 'pro', 'sub_usage');
-  await setResourceSettings(db, usageOwner, 'storage', { overageAllowed: true });
-  const period = currentPeriod();
-  for (let day = 1; day <= daysInMonth(period); day += 1) await putSample(db, usageOwner, 'storage', `${period}-${String(day).padStart(2, '0')}`, 0.9 * GB);
+  await db.prepare('INSERT INTO projects (id, owner_id, name, created_at) VALUES (?, ?, ?, ?)').bind('p-usage', usageOwner, 'Stored', new Date().toISOString()).run();
+  await insertUpload(db, 'shots/p-usage/usage.png', 'p-usage', 'screenshot', 0.9 * GB);
+  await putSample(db, usageOwner, 'storage', `${currentPeriod()}-01`, 0.9 * GB);
   await checkUsageAlerts(db, env, env.EMAIL);
   take('usage alert', 'usage-owner@example.com', 'You get this because usage alerts are on.', 'testo-loading.png');
 
@@ -240,12 +241,12 @@ describe('every mail the product sends', () => {
     }
   });
 
-  it('names coding runs and the add credit button in both balance mails', () => {
+  it('names coding runs and offers no way to buy credit in both balance mails', () => {
     for (const label of ['balance low', 'balance empty']) {
       const { mail } = collected.find((entry) => entry.label === label)!;
       expect(mail.text.toLowerCase(), label).toContain('coding runs');
-      expect(mail.html, label).toContain('>add credit</a>');
-      expect(visible(mail), label).not.toMatch(/overage|top up|top-up/i);
+      expect(mail.html, label).toContain('>open usage</a>');
+      expect(visible(mail), label).not.toMatch(/overage|top up|top-up|add credit|prepaid/i);
     }
   });
 
