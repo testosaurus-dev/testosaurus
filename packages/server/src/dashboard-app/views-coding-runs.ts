@@ -1,6 +1,6 @@
 import { AuthError, apiFetch } from './api';
 import { el, formatEuros, formatWhen } from './dom';
-import { MANAGED_RUN_NOTE } from './plan-copy';
+import { managedRunNote } from './plan-copy';
 import { updateSettingsSection } from './navigation';
 import { setActiveProject, switchView } from './state';
 import type { GuidanceSnapshot } from './guidance-api';
@@ -384,7 +384,7 @@ export function buildCodingPanel(report: CodingRunReport, onAuthError: () => voi
         composer.append(
           el('div', { class: 'coding-proposal-controls' }, [select, start]),
           el('p', { class: 'coding-model', text: role.model }),
-          el('p', { class: 'coding-help', text: `${formatEuros(role.maxRunMicros)} maximum per run, reserved from your run credit. Unused credit is returned. Inference uses your selected model through Vercel AI Gateway plus 5%. ${MANAGED_RUN_NOTE}` })
+          el('p', { class: 'coding-help', text: `${formatEuros(role.maxRunMicros)} maximum per run, reserved from your run credit. Unused credit is returned. Inference uses your selected model through Vercel AI Gateway plus 5%. ${managedRunNote()}` })
         );
         composer.append(el('p', { class: 'coding-help', text: `The coding workflow must be installed on ${role.baseBranch ?? 'the configured base branch'}. Manage installation in Coding role & workflow settings.` }));
         if (!report.distilled) composer.append(el('p', { class: 'coding-help', text: 'Analyze this report before requesting a fix.' }));
