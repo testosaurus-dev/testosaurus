@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#081e17" />
   <title>Webhooks &amp; alerts — Testosaurus</title>
-  <meta name="description" content="Signed deliveries, payload shape, and high-severity email alerts." />
+  <meta name="description" content="Signed deliveries, payload shape, and email alerts for every new report." />
   <link rel="canonical" href="https://testosaurus.dev/docs/webhooks" />
   <link rel="icon" type="image/png" href="/assets/favicon-128.png" />
   <link rel="preload" href="/assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
   <script>try { const theme = localStorage.getItem('testosaurus:docs-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
   <link rel="stylesheet" href="/docs/assets/docs.css" />
   <meta property="og:title" content="Webhooks &amp; alerts — Testosaurus" />
-  <meta property="og:description" content="Signed deliveries, payload shape, and high-severity email alerts." />
+  <meta property="og:description" content="Signed deliveries, payload shape, and email alerts for every new report." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://testosaurus.dev/docs/webhooks" />
   <meta property="og:image" content="https://testosaurus.dev/assets/og.png" />
@@ -20,7 +20,7 @@
   <meta property="og:site_name" content="Testosaurus" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Webhooks &amp; alerts — Testosaurus" />
-  <meta name="twitter:description" content="Signed deliveries, payload shape, and high-severity email alerts." />
+  <meta name="twitter:description" content="Signed deliveries, payload shape, and email alerts for every new report." />
   <meta name="twitter:image" content="https://testosaurus.dev/assets/og.png" />
   <meta name="twitter:image:alt" content="Testosaurus: testers report, your coding agent fixes" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://testosaurus.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://testosaurus.dev/docs/"},{"@type":"ListItem","position":3,"name":"Webhooks & alerts","item":"https://testosaurus.dev/docs/webhooks"}]}</script>
@@ -64,12 +64,14 @@
       <div class="sidebar-group">
         <h4>Resources</h4>
         <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/self-hosting">Self-hosting</a>
         <a href="/docs/changelog">Changelog</a>
       </div>
       <div class="sidebar-group">
         <h4>Legal</h4>
         <a href="/docs/terms">Terms of Service</a>
         <a href="/docs/privacy-policy">Privacy Policy</a>
+        <a href="/docs/dpa">Data Processing Addendum</a>
       </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
     </details>
     <main class="docs-main" id="main" tabindex="-1">
@@ -80,7 +82,8 @@
 <a class="toc-level-2" href="#submission-distill-failed" data-target="submission-distill-failed">submission.distill_failed</a>
 <a class="toc-level-2" href="#webhook-test" data-target="webhook-test">webhook.test</a>
 <a class="toc-level-2" href="#verify-the-signature" data-target="verify-the-signature">Verify the signature</a>
-<a class="toc-level-2" href="#high-severity-email-alerts" data-target="high-severity-email-alerts">High-severity email alerts</a>
+<a class="toc-level-2" href="#email-alerts" data-target="email-alerts">Email alerts</a>
+<a class="toc-level-3" href="#high-severity-email-alerts" data-target="high-severity-email-alerts">High-severity email alerts</a>
 <a class="toc-level-2" href="#chat-tools-and-trackers" data-target="chat-tools-and-trackers">Chat tools and trackers</a></nav></details>
       <article><h1>Webhooks &amp; alerts</h1>
 <img class="testo" src="/assets/testo/testo-tennis.png" alt="Testo playing tennis" width="120" height="120">
@@ -91,14 +94,14 @@
 <ul>
   <li><strong>Send a webhook for new reports</strong> gates the <code>submission.new</code> event.</li>
   <li><strong>Send a webhook when analysis fails</strong> gates the <code>submission.distill_failed</code> event.</li>
-  <li><strong>Email me about critical and high issues</strong> gates the email alert described below.</li>
+  <li><strong>Email me about every new report</strong> and <strong>Email me about critical and high issues</strong> gate the email alerts described below.</li>
 </ul>
 <p>Both webhook switches stay off until a webhook URL is saved.</p>
 
 <h2 id="delivery">Delivery<a class="heading-link" href="#delivery" aria-label="Link to Delivery"><span aria-hidden="true">#</span></a></h2>
 <ul>
   <li><strong>Method:</strong> JSON <code>POST</code> with <code>content-type: application/json</code>.</li>
-  <li><strong>When:</strong> after the report has been analyzed, or once its analysis ends without a result: skipped (AI paused, or out of credit), no usable answer, or failed for good. The alert email and automatic coding runs go first, so a slow endpoint never delays them.</li>
+  <li><strong>When:</strong> after the report has been analyzed, or once its analysis ends without a result: skipped (AI sorting paused or at its monthly allowance), no usable answer, or failed for good. The alert email and automatic coding runs go first, so a slow endpoint never delays them.</li>
   <li><strong>At most once:</strong> each report is delivered once, with a 10 second timeout and no retries. Re-analyzing, merging or splitting issues never sends <code>submission.new</code> again. Make your receiver answer quickly with a 2xx status.</li>
   <li><strong>Signature:</strong> every delivery carries an <code>x-testosaurus-signature</code> header, described under <em>Verify the signature</em>.</li>
 </ul>
@@ -181,8 +184,10 @@ export function isFromTestosaurus(rawBody, signature, secret) {
 }</code></pre>
 </div>
 
-<h2 id="high-severity-email-alerts">High-severity email alerts<a class="heading-link" href="#high-severity-email-alerts" aria-label="Link to High-severity email alerts"><span aria-hidden="true">#</span></a></h2>
-<p>For reports rated high or critical, Testosaurus emails the workspace owner's account address; team members do not receive it. It arrives once per issue: re-analyzing, merging or splitting does not repeat it, and only a re-analysis that raises the severity above the earlier one sends it again. Switch it per project with <strong>Email me about critical and high issues</strong> in the Notifications card on <strong>settings → alerts</strong>. Lower severities stay in the dashboard and the webhook.</p>
+<h2 id="email-alerts">Email alerts<a class="heading-link" href="#email-alerts" aria-label="Link to Email alerts"><span aria-hidden="true">#</span></a></h2>
+<p><strong>Email me about every new report</strong> is on by default for each app. It emails the workspace owner's account address shortly after a report is grouped, so the email can say how many times the problem has been reported; team members do not receive it. The subject carries the severity, and the email says if the reporter asked to hear back. It is capped at 20 emails an hour per app; after that you get one “more reports are arriving” email for the hour, and the rest are in the console. While it is on, it replaces the separate critical and high email, so you never get two emails for one report. Switch it per project in the Notifications card on <strong>settings → alerts</strong>.</p>
+<h3 id="high-severity-email-alerts">High-severity email alerts<a class="heading-link" href="#high-severity-email-alerts" aria-label="Link to High-severity email alerts"><span aria-hidden="true">#</span></a></h3>
+<p>With <strong>Email me about every new report</strong> off, Testosaurus emails the workspace owner's account address about reports rated high or critical. It arrives once per issue: re-analyzing, merging or splitting does not repeat it, and only a re-analysis that raises the severity above the earlier one sends it again. Switch it per project with <strong>Email me about critical and high issues</strong> in the same card. Lower severities stay in the dashboard and the webhook.</p>
 
 <h2 id="chat-tools-and-trackers">Chat tools and trackers<a class="heading-link" href="#chat-tools-and-trackers" aria-label="Link to Chat tools and trackers"><span aria-hidden="true">#</span></a></h2>
 <ul>
@@ -200,10 +205,11 @@ export function isFromTestosaurus(rawBody, signature, secret) {
 <a class="toc-level-2" href="#submission-distill-failed" data-target="submission-distill-failed">submission.distill_failed</a>
 <a class="toc-level-2" href="#webhook-test" data-target="webhook-test">webhook.test</a>
 <a class="toc-level-2" href="#verify-the-signature" data-target="verify-the-signature">Verify the signature</a>
-<a class="toc-level-2" href="#high-severity-email-alerts" data-target="high-severity-email-alerts">High-severity email alerts</a>
+<a class="toc-level-2" href="#email-alerts" data-target="email-alerts">Email alerts</a>
+<a class="toc-level-3" href="#high-severity-email-alerts" data-target="high-severity-email-alerts">High-severity email alerts</a>
 <a class="toc-level-2" href="#chat-tools-and-trackers" data-target="chat-tools-and-trackers">Chat tools and trackers</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
   </div>
-  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>The report-a-problem button that gets bugs fixed.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="/docs/dpa">DPA</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
   <script src="/docs/assets/docs.js" defer></script>
   <script src="/testosaurus.latest.js"></script>
   <script src="/assets/site-widget.js" defer></script>

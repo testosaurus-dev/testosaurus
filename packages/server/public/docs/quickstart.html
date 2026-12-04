@@ -64,12 +64,14 @@
       <div class="sidebar-group">
         <h4>Resources</h4>
         <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/self-hosting">Self-hosting</a>
         <a href="/docs/changelog">Changelog</a>
       </div>
       <div class="sidebar-group">
         <h4>Legal</h4>
         <a href="/docs/terms">Terms of Service</a>
         <a href="/docs/privacy-policy">Privacy Policy</a>
+        <a href="/docs/dpa">Data Processing Addendum</a>
       </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
     </details>
     <main class="docs-main" id="main" tabindex="-1">
@@ -87,15 +89,15 @@
 <a class="toc-level-2" href="#csp" data-target="csp">Content Security Policy</a></nav></details>
       <article><h1>Quickstart</h1>
 <img class="testo" src="/assets/testo/testo-typing-240.png" alt="Testo typing" width="120" height="120">
-<p>Connect your app to a project, invite your testers, and let your coding agent fix what they report.</p>
-<div class="doc-note"><strong>Before you start:</strong> <a href="/dashboard/?auth=signup">create an account</a>, confirm your email address and create a project. Got a beta invitation? Start on Free first: <a href="#beta-invitation">the invitation upgrades the same account</a>. Setup asks where your widget will run (a hostname, no port or path) and shows the install snippet with your project's public <code>pk_…</code> app token.</div>
+<p>Connect your app to a project, put the report button in front of your users, and let your coding agent fix what they report.</p>
+<div class="doc-note"><strong>Before you start:</strong> <a href="/dashboard/?auth=signup">create an account</a>, confirm your email address and create a project. Invited to the founder beta? Start on Free first: <a href="#beta-invitation">the invitation upgrades the same account</a>. Setup asks where your widget will run (a hostname, no port or path) and shows the install snippet with your project's public <code>pk_…</code> app token.</div>
 
 <h2 id="1-add-the-script-tag">1. Add the script tag<a class="heading-link" href="#1-add-the-script-tag" aria-label="Link to 1. Add the script tag"><span aria-hidden="true">#</span></a></h2>
 <p>Add the queue stub and the deferred, versioned bundle once, in the layout or head every page uses. <code>defer</code> keeps rendering unblocked, and the stub queues <code>Testosaurus.init</code> calls made before the bundle runs, so the tags work anywhere in the page. The <code>?v=</code> hash changes only with SDK updates. Next.js or Vite? See <a href="#bundler-apps">Next.js and Vite</a>.</p>
 <div class="code-block">
   <div class="code-header"><span>html</span><button class="copy-btn">Copy</button></div>
   <pre><code>&lt;script&gt;window.Testosaurus = window.Testosaurus || { q: [] }; window.Testosaurus.init = function (o) { this.q.push(o); };&lt;/script&gt;
-&lt;script defer src="https://testosaurus.dev/testosaurus.js?v=2f6e47bd21e8"&gt;&lt;/script&gt;</code></pre>
+&lt;script defer src="https://testosaurus.dev/testosaurus.js?v=dab197e87460"&gt;&lt;/script&gt;</code></pre>
 </div>
 
 <h2 id="2-initialize">2. Initialize<a class="heading-link" href="#2-initialize" aria-label="Link to 2. Initialize"><span aria-hidden="true">#</span></a></h2>
@@ -141,14 +143,14 @@
 <p><a href="/docs/agents">Connect your coding agent</a> has the install commands, key scopes and safety model.</p>
 
 <h2 id="beta-invitation">Got a beta invitation?<a class="heading-link" href="#beta-invitation" aria-label="Link to Got a beta invitation?"><span aria-hidden="true">#</span></a></h2>
-<p>Start on Free. Free is not a trial and has no end date. Open the invitation link while you are signed in with the address that was invited: it upgrades the same account to Pro-level access (10 projects, 10,000 reports and €3 of included AI analysis a month), with no card and nothing charged automatically. Your project, tokens and reports stay as they are. <a href="/docs/pricing#beta-invitation">Pricing &amp; limits</a> has everything else the beta includes, how long it lasts and what happens when it ends.</p>
+<p>Start on Free. Free is not a trial and has no end date. Open the invitation link while you are signed in with the address that was invited: it upgrades the same account to Pro-level access, with no card and nothing charged automatically. Invited to the founder beta? You keep your free Pro-level access until its end date, with no card. Your app, tokens and reports stay as they are. <a href="/docs/pricing#beta-invitation">Pricing &amp; limits</a> has the rest.</p>
 
 <h2 id="done">Done<a class="heading-link" href="#done" aria-label="Link to Done"><span aria-hidden="true">#</span></a></h2>
 <p>A button appears in the bottom-right corner; click it to open the feedback panel. Reports land in your dashboard under the token's project, grouped into issues with a severity, category and summary (see <a href="/docs/reports">Reports &amp; distillation</a>).</p>
-<p>Testers do not need an account. Share your app’s URL; they use the button in the corner.</p>
+<p>Your users do not need an account. Share your app’s URL; they use the “Report a problem” button in the corner.</p>
 <p>If the panel says <em>Feedback isn't available on this page yet.</em>, the host is missing from your allowed addresses or bot protection is still being set up. Fix it and reload; <a href="/docs/troubleshooting">Troubleshooting</a> lists the console message that names the cause.</p>
 <p>To test the loop without touching your app, open the integration playground at <code>https://testosaurus.dev/integration.html?token=pk_…</code> with your app token. It embeds the widget like this guide and sends a real report into your project.</p>
-<p>Before inviting testers, review your stop-at-limit policy, optional paid overage and usage alerts in <a href="/docs/dashboard">Dashboard &amp; data</a>. Then choose Testo, Bubble or a Feedback pill in <a href="/docs/widget-customization">Widget customization</a> (users can decline screenshot and replay and still send a message), read the <a href="/docs/api">API reference</a> or try the <a href="/docs/live-demo">live demo</a>.</p>
+<p>Before sharing the app, review your usage alerts in <a href="/docs/dashboard">Dashboard &amp; data</a>. Then choose Testo, Bubble or a Feedback pill in <a href="/docs/widget-customization">Widget customization</a> (users can decline screenshot and replay and still send a message), read the <a href="/docs/api">API reference</a> or try the <a href="/docs/live-demo">live demo</a>.</p>
 
 <h2 id="bundler-apps">Next.js and Vite<a class="heading-link" href="#bundler-apps" aria-label="Link to Next.js and Vite"><span aria-hidden="true">#</span></a></h2>
 <p>Bundler apps use the same tags as steps 1 and 2, all in the browser: the queue stub, the bundle, then the <code>init</code> call. The <code>?v=</code> hash is the one from step 1.</p>
@@ -169,7 +171,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 window.Testosaurus.init = function (o) { this.q.push(o); };
 Testosaurus.init({ endpoint: 'https://testosaurus.dev', apiKey: 'pk_your_app_token' });`}
         &lt;/Script&gt;
-        &lt;Script src="https://testosaurus.dev/testosaurus.js?v=2f6e47bd21e8" strategy="afterInteractive" /&gt;
+        &lt;Script src="https://testosaurus.dev/testosaurus.js?v=dab197e87460" strategy="afterInteractive" /&gt;
       &lt;/body&gt;
     &lt;/html&gt;
   );
@@ -182,7 +184,7 @@ Testosaurus.init({ endpoint: 'https://testosaurus.dev', apiKey: 'pk_your_app_tok
 <div class="code-block">
   <div class="code-header"><span>html</span><button class="copy-btn">Copy</button></div>
   <pre><code>&lt;script&gt;window.Testosaurus = window.Testosaurus || { q: [] }; window.Testosaurus.init = function (o) { this.q.push(o); };&lt;/script&gt;
-&lt;script defer src="https://testosaurus.dev/testosaurus.js?v=2f6e47bd21e8"&gt;&lt;/script&gt;
+&lt;script defer src="https://testosaurus.dev/testosaurus.js?v=dab197e87460"&gt;&lt;/script&gt;
 &lt;script&gt;Testosaurus.init({ endpoint: 'https://testosaurus.dev', apiKey: 'pk_your_app_token' });&lt;/script&gt;</code></pre>
 </div>
 <p>React, Vue, Svelte, Angular and Nuxt apps work the same way: put the three tags in the root HTML template or layout, and keep the <code>init</code> call in the browser, never during server rendering.</p>
@@ -221,7 +223,7 @@ img-src data:</code></pre>
 <a class="toc-level-3" href="#vite" data-target="vite">Vite</a>
 <a class="toc-level-2" href="#csp" data-target="csp">Content Security Policy</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
   </div>
-  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>The report-a-problem button that gets bugs fixed.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="/docs/dpa">DPA</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
   <script src="/docs/assets/docs.js" defer></script>
   <script src="/testosaurus.latest.js"></script>
   <script src="/assets/site-widget.js" defer></script>

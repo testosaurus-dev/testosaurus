@@ -64,12 +64,14 @@
       <div class="sidebar-group">
         <h4>Resources</h4>
         <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/self-hosting">Self-hosting</a>
         <a href="/docs/changelog">Changelog</a>
       </div>
       <div class="sidebar-group">
         <h4>Legal</h4>
         <a href="/docs/terms">Terms of Service</a>
         <a href="/docs/privacy-policy">Privacy Policy</a>
+        <a href="/docs/dpa">Data Processing Addendum</a>
       </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
     </details>
     <main class="docs-main" id="main" tabindex="-1">
@@ -78,22 +80,22 @@
 <a class="toc-level-2" href="#what-happens-to-a-saved-report" data-target="what-happens-to-a-saved-report">What happens to a saved report</a></nav></details>
       <article><h1>Offline queue</h1>
 <img class="testo" src="/assets/testo/testo-error.png" alt="Testo tangled in wires" width="120" height="120">
-<p>Testers work in elevators, on trains, and behind corporate proxies. When the connection is gone or a request does not finish, the report is saved in the browser and sent later. The tester sees one calm line: <em>Saved. It will send when you're back online.</em> when offline, or <em>Saved. We'll send it again shortly.</em> when online but the request failed.</p>
+<p>Users work in elevators, on trains, and behind corporate proxies. When the connection is gone or a request does not finish, the report is saved in the browser and sent later. The user sees one calm line: <em>Saved. It will send when you're back online.</em> when offline, or <em>Saved. We'll send it again shortly.</em> when online but the request failed.</p>
 
 <h2 id="how-it-works">How it works<a class="heading-link" href="#how-it-works" aria-label="Link to How it works"><span aria-hidden="true">#</span></a></h2>
 <ul>
   <li><strong>Offline reports skip the bot check:</strong> when the browser reports it is offline, the report is saved at once without asking Turnstile for a token. A fresh token is requested for each saved report when it is sent.</li>
   <li><strong>Text only:</strong> the message and the browser context are saved. Screenshot and replay uploads need a connection, so an offline report has no attachments, and when screenshot capture was allowed the report records that the screenshot could not be uploaded.</li>
-  <li><strong>Storage:</strong> pending reports live in <code>localStorage['testosaurus:pending']</code>. If the browser blocks storage, nothing can be saved: the tester sees "Couldn't send this report right now. Your text is still here." and can try again.</li>
+  <li><strong>Storage:</strong> pending reports live in <code>localStorage['testosaurus:pending']</code>. If the browser blocks storage, nothing can be saved: the user sees "Couldn't send this report right now. Your text is still here." and can try again.</li>
   <li><strong>Capacity:</strong> the queue holds at most 5 reports; the oldest is dropped when a 6th arrives. Bugs from this morning outrank a screenshot from last week.</li>
-  <li><strong>Flush:</strong> the queue is sent when the browser comes back online, right after another report is delivered, and on the next page load. When the browser is online and a flush leaves reports behind, or a live send was saved after a server error, the widget tries again about 45 seconds later, at most twice. Only one flush runs at a time, and it pauses while a tester is sending a report.</li>
-  <li><strong>Timeouts:</strong> a report request that gets no answer within 30 seconds is saved for later instead of leaving the widget on "Sending…". The bot check asks once more after 20 seconds without an answer and gives up after the second try, or after two minutes once a challenge is showing to the tester. Screenshot uploads stop after 60 seconds and replay uploads after 120 seconds; the report then goes out without the attachment.</li>
+  <li><strong>Flush:</strong> the queue is sent when the browser comes back online, right after another report is delivered, and on the next page load. When the browser is online and a flush leaves reports behind, or a live send was saved after a server error, the widget tries again about 45 seconds later, at most twice. Only one flush runs at a time, and it pauses while a user is sending a report.</li>
+  <li><strong>Timeouts:</strong> a report request that gets no answer within 30 seconds is saved for later instead of leaving the widget on "Sending…". The bot check asks once more after 20 seconds without an answer and gives up after the second try, or after two minutes once a challenge is showing to the user. Screenshot uploads stop after 60 seconds and replay uploads after 120 seconds; the report then goes out without the attachment.</li>
   <li><strong>Retries keep their identity:</strong> each report gets a random <code>clientSubmissionId</code> when it is created and keeps it in the queue, so the server can recognize a retry of a report it already received.</li>
 </ul>
 
 <h2 id="what-happens-to-a-saved-report">What happens to a saved report<a class="heading-link" href="#what-happens-to-a-saved-report" aria-label="Link to What happens to a saved report"><span aria-hidden="true">#</span></a></h2>
 <table>
-  <thead><tr><th>Server answer</th><th>Saved report</th><th>What the tester sees when sending live</th></tr></thead>
+  <thead><tr><th>Server answer</th><th>Saved report</th><th>What the user sees when sending live</th></tr></thead>
   <tbody>
     <tr><td>Browser offline</td><td>Saved without a token, sent when the connection returns</td><td>"Saved. It will send when you're back online."</td></tr>
     <tr><td>Network error, timeout, <code>408</code>, <code>5xx</code> while online</td><td>Kept and retried</td><td>"Saved. We'll send it again shortly."</td></tr>
@@ -103,7 +105,7 @@
     <tr><td><code>400</code>, <code>401</code>, <code>404</code>, <code>413</code>, <code>422</code>, <code>403</code> <code>domain_mismatch</code></td><td>Dropped</td><td>"Couldn't send this report right now. Your text is still here." (a bare link gets "Add a few words about what went wrong.")</td></tr>
   </tbody>
 </table>
-<p>Testers never see a raw server message. Developers do: every rejection is logged to the browser console as <code>[testosaurus] report rejected</code> with the status, the code and a hint, and every report dropped from the queue is logged as <code>[testosaurus] queued report dropped</code>. The widget's own messages are left out of reports.</p>
+<p>Users never see a raw server message. Developers do: every rejection is logged to the browser console as <code>[testosaurus] report rejected</code> with the status, the code and a hint, and every report dropped from the queue is logged as <code>[testosaurus] queued report dropped</code>. The widget's own messages are left out of reports.</p>
 
 <div class="doc-note">A disallowed origin (<code>403</code> <code>domain_mismatch</code>) is the most common rejection. Register every host a widget lives on under <strong>settings → install &amp; domains → Allowed addresses</strong>.</div>
 </article>
@@ -113,7 +115,7 @@
     <aside class="docs-toc"><span class="toc-title">On this page</span><nav aria-label="On this page" data-toc-nav><a class="toc-level-2" href="#how-it-works" data-target="how-it-works">How it works</a>
 <a class="toc-level-2" href="#what-happens-to-a-saved-report" data-target="what-happens-to-a-saved-report">What happens to a saved report</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
   </div>
-  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>The report-a-problem button that gets bugs fixed.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="/docs/dpa">DPA</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
   <script src="/docs/assets/docs.js" defer></script>
   <script src="/testosaurus.latest.js"></script>
   <script src="/assets/site-widget.js" defer></script>

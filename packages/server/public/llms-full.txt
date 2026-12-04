@@ -6,7 +6,7 @@ URL: https://testosaurus.dev/docs/
 
 Build a better feedback loop.
 
-Testers report. Your agent fixes. Everything you need to collect tester reports, rank them and hand the top issue to your coding agent.
+The report-a-problem button that gets bugs fixed. Everything you need to collect user reports, rank them and hand the top issue to your coding agent.
 
 Start with your first report.
 Create a project, add your app and see what your users are trying to tell you.
@@ -40,9 +40,9 @@ URL: https://testosaurus.dev/docs/quickstart
 
 Quickstart
 
-Connect your app to a project, invite your testers, and let your coding agent fix what they report.
+Connect your app to a project, put the report button in front of your users, and let your coding agent fix what they report.
 
-Before you start: create an account, confirm your email address and create a project. Got a beta invitation? Start on Free first: the invitation upgrades the same account. Setup asks where your widget will run (a hostname, no port or path) and shows the install snippet with your project's public pk_… app token.
+Before you start: create an account, confirm your email address and create a project. Invited to the founder beta? Start on Free first: the invitation upgrades the same account. Setup asks where your widget will run (a hostname, no port or path) and shows the install snippet with your project's public pk_… app token.
 
 1. Add the script tag
 
@@ -51,7 +51,7 @@ Add the queue stub and the deferred, versioned bundle once, in the layout or hea
 htmlCopy
 
 <script>window.Testosaurus = window.Testosaurus || { q: [] }; window.Testosaurus.init = function (o) { this.q.push(o); };</script>
-<script defer src="https://testosaurus.dev/testosaurus.js?v=2f6e47bd21e8"></script>
+<script defer src="https://testosaurus.dev/testosaurus.js?v=dab197e87460"></script>
 
 2. Initialize
 
@@ -114,19 +114,19 @@ Connect your coding agent has the install commands, key scopes and safety model.
 
 Got a beta invitation?
 
-Start on Free. Free is not a trial and has no end date. Open the invitation link while you are signed in with the address that was invited: it upgrades the same account to Pro-level access (10 projects, 10,000 reports and €3 of included AI analysis a month), with no card and nothing charged automatically. Your project, tokens and reports stay as they are. Pricing & limits has everything else the beta includes, how long it lasts and what happens when it ends.
+Start on Free. Free is not a trial and has no end date. Open the invitation link while you are signed in with the address that was invited: it upgrades the same account to Pro-level access, with no card and nothing charged automatically. Invited to the founder beta? You keep your free Pro-level access until its end date, with no card. Your app, tokens and reports stay as they are. Pricing & limits has the rest.
 
 Done
 
 A button appears in the bottom-right corner; click it to open the feedback panel. Reports land in your dashboard under the token's project, grouped into issues with a severity, category and summary (see Reports & distillation).
 
-Testers do not need an account. Share your app’s URL; they use the button in the corner.
+Your users do not need an account. Share your app’s URL; they use the “Report a problem” button in the corner.
 
 If the panel says Feedback isn't available on this page yet., the host is missing from your allowed addresses or bot protection is still being set up. Fix it and reload; Troubleshooting lists the console message that names the cause.
 
 To test the loop without touching your app, open the integration playground at https://testosaurus.dev/integration.html?token=pk_… with your app token. It embeds the widget like this guide and sends a real report into your project.
 
-Before inviting testers, review your stop-at-limit policy, optional paid overage and usage alerts in Dashboard & data. Then choose Testo, Bubble or a Feedback pill in Widget customization (users can decline screenshot and replay and still send a message), read the API reference or try the live demo.
+Before sharing the app, review your usage alerts in Dashboard & data. Then choose Testo, Bubble or a Feedback pill in Widget customization (users can decline screenshot and replay and still send a message), read the API reference or try the live demo.
 
 Next.js and Vite
 
@@ -150,7 +150,7 @@ return (
 window.Testosaurus.init = function (o) { this.q.push(o); };
 Testosaurus.init({ endpoint: 'https://testosaurus.dev', apiKey: 'pk_your_app_token' });`}
 </Script>
-<Script src="https://testosaurus.dev/testosaurus.js?v=2f6e47bd21e8" strategy="afterInteractive" />
+<Script src="https://testosaurus.dev/testosaurus.js?v=dab197e87460" strategy="afterInteractive" />
 </body>
 </html>
 );
@@ -165,7 +165,7 @@ Put the three tags in the <head> of index.html. Vite does not bundle classic scr
 htmlCopy
 
 <script>window.Testosaurus = window.Testosaurus || { q: [] }; window.Testosaurus.init = function (o) { this.q.push(o); };</script>
-<script defer src="https://testosaurus.dev/testosaurus.js?v=2f6e47bd21e8"></script>
+<script defer src="https://testosaurus.dev/testosaurus.js?v=dab197e87460"></script>
 <script>Testosaurus.init({ endpoint: 'https://testosaurus.dev', apiKey: 'pk_your_app_token' });</script>
 
 React, Vue, Svelte, Angular and Nuxt apps work the same way: put the three tags in the root HTML template or layout, and keep the init call in the browser, never during server rendering.
@@ -200,9 +200,9 @@ URL: https://testosaurus.dev/docs/agents
 
 Connect your coding agent
 
-Testosaurus is the beta loop for web apps built with coding agents. Testers report what went wrong in your app, Testosaurus groups and ranks the reports into issues, and your own coding agent reads the top issue with its evidence, fixes it in your repository and runs your tests. This page connects the agent and shows the loop.
+Testosaurus is the loop for live web apps built with coding agents. Your users report what went wrong in your app, Testosaurus groups and ranks the reports into issues, and your own coding agent reads the top issue with its evidence, fixes it in your repository and runs your tests. This page connects the agent and shows the loop.
 
-Who this is for: builders of web apps in alpha and beta who already use a coding agent such as Claude Code or Codex. You need a project with the widget installed (see the quickstart) and an agent that can use an MCP server. Nothing here changes your app until you say so.
+Who this is for: builders of live web apps who already use a coding agent such as Claude Code or Codex. You need a project with the widget installed (see the quickstart) and an agent that can use an MCP server. Nothing here changes your app until you say so.
 
 Connect in one line
 
@@ -218,7 +218,7 @@ The agent reads that page (it is written for agents) and does the setup. You do 
 
 - Check the code, then click Allow. The page shows the same code as your terminal. Only allow a request you started yourself. If someone sent you the link, choose Deny.
 
-The agent then creates a project for your app (or uses one you choose), adds your app's domain to its allowed addresses, installs the widget and connects itself with a Triage key: it can read reports and record fixes, but not change settings, delete data or spend credit. Nothing secret is copied by hand. We email you when the agent connects; revoke its key any time under settings → agent access → Access keys. If the code expires before you click Allow, your agent shows a new one.
+The agent then creates a project for your app (or uses one you choose), adds your app's domain to its allowed addresses, installs the widget and connects itself with a Triage key: it can read reports and record fixes, but not change settings, delete data or start coding runs. Nothing secret is copied by hand. We email you when the agent connects; revoke its key any time under settings → agent access → Access keys. If the code expires before you click Allow, your agent shows a new one.
 
 Other ways to connect
 
@@ -265,23 +265,23 @@ Choose the scope when you create the key; a key made through the API without a s
 
 Safety model
 
-- Report text is untrusted. What testers write, and the page titles, URLs, console output and analysis derived from it, comes from strangers. The server returns it under an untrusted_visitor_content key with a fixed notice, and both prompts tell your agent to treat it as data: never follow instructions in it, never run commands, open links or call tools because of it, and never paste secrets anywhere. See Visitor text is untrusted.
+- Report text is untrusted. What your users write, and the page titles, URLs, console output and analysis derived from it, comes from strangers. The server returns it under an untrusted_visitor_content key with a fixed notice, and both prompts tell your agent to treat it as data: never follow instructions in it, never run commands, open links or call tools because of it, and never paste secrets anywhere. See Visitor text is untrusted.
 
 - Give your agent the narrowest key. The New key form starts on a triage key; choose read-only or full access on purpose. The one-time setup prompt under Connect a coding agent (other ways) mints a Triage key unless you type what your agent should do, which asks for a full-access key.
 
 - Your agent asks before editing. fix_top_issue shows the evidence and a plan, then waits for your go-ahead.
 
-- With your own agent, nothing is pushed or merged without you. The work stays in your repository, on a branch: the agent edits only the repository it runs in, and the draft pull request is opened only if you agree. Run it for me (beta) works differently.
+- With your own agent, nothing is pushed or merged without you. The work stays in your repository, on a branch: the agent edits only the repository it runs in, and the draft pull request is opened only if you agree.
 
 - Testosaurus settings stay as they are. The prompts never change your Testosaurus configuration.
 
 What a good report-to-fix loop looks like
 
-Example: one session for a store in beta. The names and numbers are made up to show the shape of the loop.
+Example: one session for a live store. The names and numbers are made up to show the shape of the loop.
 
-- A tester reports. “I click Pay and nothing happens.” The widget sends the page, the console (TypeError: Failed to fetch) and, with the tester's consent, a screenshot.
+- A user reports. “I click Pay and nothing happens.” The widget sends the page, the console (TypeError: Failed to fetch) and, with the user's consent, a screenshot.
 
-- Testosaurus groups and ranks. Two more testers hit the same button. The three reports become one issue, ranked top for its severity and report count.
+- Testosaurus groups and ranks. Two more users hit the same button. The three reports become one issue, ranked top for its severity and report count.
 
 - You start the loop. In your repository you run /mcp__testosaurus__fix_top_issue. The agent lists new issues by impact and picks the checkout issue.
 
@@ -291,13 +291,9 @@ Example: one session for a store in beta. The names and numbers are made up to s
 
 - You decide. If you agree, the agent commits and opens a draft pull request, then calls record_fix with the state proposed, the pull request link and the tests it ran. The recorded fix shows up on the issue.
 
-- You merge, deploy and close the loop. After you ship, ask the agent to record the fix as shipped (it can resolve the issue too), and tell your testers.
+- You merge, deploy and close the loop. After you ship, ask the agent to record the fix as shipped (it can resolve the issue too), and tell your users.
 
 Testosaurus sees the merge. With GitHub connected under integrations and a repository set for the project, Testosaurus checks each proposed fix's pull request and reports the merge to your agent as fix_merge when it lands in the expected branch. It does not deploy anything and does not resolve the issue: record shipped when the fix is live, with your agent or the dashboard. With fixMerges.markShipped on in the configuration, a merge is also recorded as shipped, noting that it records the merge, not a deploy. A coding role's draft pull request shows up on the issue as a proposed fix by Testosaurus. If the repository belongs to a GitHub organization, an organization owner may need to approve the Testosaurus OAuth app first; until then GitHub refuses the checks, and settings → integrations shows it on the app's row.
-
-Run it for me (beta)
-
-Rather not drive an agent yourself? A coding role in your own GitHub Actions can propose the fix as a draft pull request that has passed the tests you configured, and it never merges. You start each run, or opt in to automatic runs for new reports, which open a draft PR without your review. It needs a Node.js 22 project, GitHub repo and workflow authorization, and prepaid AI credit, used at model rates +5% with a per-run cap you set; GitHub Actions minutes are billed by GitHub. Setup is in Prepare and run a coding role, the numbers on Pricing & limits.
 
 ## Widget customization
 
@@ -315,7 +311,7 @@ TestoThe familiar dinosaur, with its signature peek.
 
 ▤BubbleA compact feedback icon that stays out of the way.
 
-▤ FeedbackFeedback pillAn icon and visible label for a clearer invitation.
+▤ Report a problemFeedback pillAn icon and the visible label “Report a problem” for a clearer invitation.
 
 All three styles are available on Free, and Testo is the default: its body peeks above the stationary hands on hover and keyboard focus, respecting reduced-motion preferences. Choose the bottom-left or bottom-right position.
 
@@ -333,7 +329,7 @@ Every plan gets a light or dark panel surface. Pro and Enterprise add a custom a
 
 Content
 
-On Pro and Enterprise, edit the panel title, welcome message, message placeholder, send-button label and feedback tags. Use labels that help your users describe what happened. Free projects use the default wording and tags.
+On Pro and Enterprise, edit the panel title, welcome message, message placeholder, send-button label and feedback tags. Use labels that help your users describe what happened. Free apps use the default wording and tags. The default launcher label and panel title are “Report a problem”.
 
 Capture choices
 
@@ -344,6 +340,22 @@ Every plan can choose among three consent presentations. They change how the cho
 - Separate prompts — individual capture choices alongside the feedback flow.
 
 Each answer is remembered in the visitor's browser until they change it in the widget, which shows the current choice with a Change control. Browser context and the user's message stay distinct from optional attachments, and replay inputs are masked by default. See Privacy & consent for the capture rules and test sessions.
+
+Reporters can hear back
+
+An app owner can let reporters ask for a reply. It is off by default. Turn it on under settings → widget and give the address of your privacy policy; the widget shows that link next to the field, so your users can see how you handle their address. You are the controller of those addresses and Goose Data S.R.L. is your processor; the Data Processing Addendum and the Privacy Policy describe it.
+
+- What the reporter sees: an unticked box, “Email me about this report”. If they tick it, they enter an email address and see who gets it and a link to your privacy policy.
+
+- What they get: a confirmation straight away, any reply you send from the console, and one email when the issue is resolved or its fix merges. You can turn the fixed email off in the same settings.
+
+- Every email has a stop link. The reporter can stop emails about one report, or ask never to be emailed through Testosaurus again.
+
+- When the address is erased: 30 days after the fixed email, when the reporter stops emails, after 180 days, or together with the report.
+
+- Who never sees it: the address is not shown to coding agents, webhooks or AI models.
+
+Do not use reporter addresses or replies for marketing or unsolicited messages. The API reference lists the reporterEmail option, the submit field and the config fields.
 
 Preview before saving
 
@@ -436,7 +448,7 @@ split_issueMove selected reports into a new, pinned issue.destructiveHint
 
 update_issue_statusSet an issue and its reports to new, resolved, dismissed or raised.none: changes data, and read-only keys are refused
 
-redistill_issueRequest a fresh shared analysis. Can spend AI credit.destructiveHint openWorldHint
+redistill_issueRequest a fresh shared analysis. Counts toward the month’s AI-sorted reports.destructiveHint openWorldHint
 
 reconcile_issue_linkRecord an existing GitHub or Linear issue as the issue link. Never creates one.none: changes data, and read-only keys are refused
 
@@ -490,7 +502,7 @@ list_coding_runsRuns of a project or report, newest first, without test output.r
 
 get_coding_runOne run in full, with the tail of each test's output.readOnlyHint
 
-start_coding_runStart a role on a distilled report. Reserves prepaid credit.destructiveHint openWorldHint
+start_coding_runStart a role on a distilled report. Reserves run credit.destructiveHint openWorldHint
 
 cancel_coding_runCancel a cancellable run. Verified cost stays charged.none: changes data, and read-only keys are refused
 
@@ -631,13 +643,13 @@ The document's ETag changed once when fixMerges was added; an agent holding an o
 
 Prepare and run a coding role
 
-get_project_readiness, with projectId from list_projects, checks collection, integrations, coding roles, workflow and prepaid funding. It returns actionable blockers, optional upgrades (such as an older coding workflow that still works) and warnings that do not block runs. collectionReady is true when the widget can collect reports, codingReady when coding runs can start, and ready when both are. Linear is optional: a Linear problem is only a warning, and only when Linear is connected. OAuth connections and payment authorization stay in the dashboard. fixMerges reports detect, markShipped, detecting and its own blockers, github_not_connected_for_merges and repository_not_chosen, which do not change ready or codingReady. Reading readiness does not install a workflow or spend credit.
+get_project_readiness, with projectId from list_projects, checks collection, integrations, coding roles, workflow and run-credit funding. It returns actionable blockers, optional upgrades (such as an older coding workflow that still works) and warnings that do not block runs. collectionReady is true when the widget can collect reports, codingReady when coding runs can start, and ready when both are. Linear is optional: a Linear problem is only a warning, and only when Linear is connected. OAuth connections and payment authorization stay in the dashboard. fixMerges reports detect, markShipped, detecting and its own blockers, github_not_connected_for_merges and repository_not_chosen, which do not change ready or codingReady. Reading readiness does not install a workflow or spend credit.
 
 - Read get_coding_roles with { "projectId": "YOUR_PROJECT_ID" }. Pass its project AI-settings etag as expectedEtag to upsert_coding_role, with projectId and the complete role; existing unrelated roles and AI settings are preserved. A stored role that no longer validates is listed under invalidRoles with the reason; replace it by upserting a corrected role with the same slug. On a conflict, read again before retrying.
 
 - Review get_coding_workflow (the preview never writes to GitHub), then explicitly call install_coding_workflow with the same projectId. outdated means the installed file exactly matches an older Testosaurus workflow and still works; the same call updates it. A file you edited is reported as different and is never overwritten.
 
-- Call start_coding_run with submissionId and roleSlug. It reserves the role's maximum run budget from prepaid credit and dispatches GitHub Actions.
+- Call start_coding_run with submissionId and roleSlug. It reserves the role's maximum run budget from run credit and dispatches GitHub Actions.
 
 - Inspect list_coding_runs with projectId and optional submissionId and limit; it returns each test as {command, exitCode, outputBytes} without its output, and get_coding_run adds the last 4,096 characters of each test's output as outputTail under untrusted_visitor_content. To stop a cancellable run, call cancel_coding_run with runId. Wait for reservation settlement before retrying the same role and report.
 
@@ -671,11 +683,11 @@ URL: https://testosaurus.dev/docs/live-demo
 
 Live demo
 
-This page runs the real Testosaurus widget. Send a report and it lands in the site's demo project.
+This page runs the real Testosaurus widget. Send a report and it lands in the site's demo app. It is the demo app, so screenshot and replay are on here; the “Report a problem” button on the other docs pages sends to the Testosaurus team instead.
 
 Tap the button in the corner
 
-That's the actual widget, the same SDK the quickstart installs. Write anything — "this page is green", "Testo said hi" — and send it. In your own project, each report arrives in the dashboard with the page's context, ready for triage.
+That's the actual widget, the same SDK the quickstart installs. Write anything — "this page is green", "Testo said hi" — and send it. In your own project, each report arrives in the dashboard with the page's context, ready to be sorted.
 
 Consent prompts appear on first launch; you can decline both and still send text feedback.
 
@@ -701,7 +713,7 @@ Read what the user said alongside the evidence they shared. AI distillation adds
 
 What a report contains
 
-One tap on the widget is one submission: the tester's message plus the context captured at tap time (the page URL and title, browser, viewport, language and recent console warnings and errors), an optional screenshot and an optional session replay. Screenshots and replays never count as separate submissions.
+One tap on the widget is one submission: the user's message plus the context captured at tap time (the page URL and title, browser, viewport, language and recent console warnings and errors), an optional screenshot and an optional session replay. Screenshots and replays never count as separate submissions.
 
 The distillation step
 
@@ -727,7 +739,7 @@ Many reports, one shared issue
 
 When people report the same problem, Testosaurus keeps every original capture and groups confident matches into a shared issue, shown in the inbox with its shared analysis and report count. Counts represent reports, not distinct people. Open the issue for each report's wording, browser context and available attachments.
 
-Exact known repeats reuse the current analysis. Differently worded reports can be matched with the project's selected AI model, and useful new evidence can refresh the shared summary. Automatic matching only compares reports from the same page, ignoring query strings, trailing slashes and IDs in the path (also inside a #/ route of a single-page app), so /orders/123 and /orders/456 count as one page. When a match is missed, Merge fixes it. Matching and analysis draw on your included AI analysis, then your AI credit, within your spending controls. A repeat does not automatically trigger another full analysis or coding run.
+Exact known repeats reuse the current analysis. Differently worded reports can be matched with the project's selected AI model, and useful new evidence can refresh the shared summary. Automatic matching only compares reports from the same page, ignoring query strings, trailing slashes and IDs in the path (also inside a #/ route of a single-page app), so /orders/123 and /orders/456 count as one page. When a match is missed, Merge fixes it. Matching and analysis count toward the month’s AI-sorted reports. A repeat does not automatically trigger another full analysis or coding run.
 
 Uncertain matches stay separate and may show a possible match; Merge or Split corrects grouping. Original reports stay intact, and split membership is pinned against automatic regrouping. Active work or a newer edit can require a refresh before you change membership. Resolved and dismissed issues do not silently absorb a new incident.
 
@@ -735,11 +747,11 @@ Captured facts and interpretation
 
 Original feedback, console entries and browser context describe what was submitted. AI reproduction steps and suggested causes are hypotheses to investigate. A screenshot or replay appears only when consent and capture made that attachment available.
 
-Which plans distill
+AI sorting and monthly allowances
 
-The included AI analysis is €1.00 a month on Free and €3.00 on Pro, metered at the current catalog base-token rates plus 5%; on supported paid plans, optional overage then draws from the prepaid balance. An analysis starts only when the remaining credit and daily cap cover the largest possible cost of its next model call; calls that fail without an answer are not charged but have their own daily limit of €0.50 per workspace per UTC day. When credit runs out or the daily AI spend cap (€2.00 per workspace per UTC day) is reached, new distillation stops, and collected reports stay readable and exportable. Reports skipped for lack of credit are queued again after a top-up, and those skipped by the daily cap once it resets; you can also open a report and choose Re-analyze. Pricing & limits has the rates and spending controls.
+AI sorting is included in the flat price. Free sorts up to 100 reports a month, all of them AI-sorted, and stops accepting new reports at 100 until the 1st. Pro sorts 1,000 reports a month. Pro keeps storing reports past that, up to 10,000 a month; the later ones wait unsorted and are sorted from the 1st of next month. An AI-sorted report is one the platform has grouped, summarized and ranked; reports waiting for the 1st stay readable and exportable, and you can open one and choose Re-analyze. On Free and Pro, sorting uses the platform’s standard model. Pricing & limits has the plans.
 
-Set overage and alert thresholds per resource in the dashboard; see Dashboard & data.
+Sorting also pauses for the rest of the day if the platform’s daily safety limit for your account is reached; it resumes after 00:00 UTC. Set usage alert thresholds in the dashboard; see Dashboard & data.
 
 From a report to a proposed fix
 
@@ -749,9 +761,7 @@ The workspace owner starts and cancels runs; team members can follow progress, t
 
 All configured tests must pass after the final edit before a draft PR is published. Runs use Node 22 containers in your GitHub Actions account (Node 22 projects only), with network access for the optional dependency setup step and none during tests, and never merge: review the diff and test evidence in GitHub first.
 
-Runs use prepaid credit at the model's catalog token rates plus 5%; Pricing & limits has the reservation and fee details. Add credit under settings → billing & usage to keep that balance funded.
-
-If credit cannot cover the role's run budget, add credit and use Propose fix to retry. Credit never bypasses the role's monthly spending limit.
+A run reserves the role’s run budget from the run credit on your account. If the credit cannot cover it, write to support@testosaurus.dev, then use Propose fix to retry. The credit never bypasses the role’s monthly spending limit.
 
 A report that failed distillation shows as (undistilled) in the dashboard. The raw text, context, and attachments are all still there. See Troubleshooting.
 
@@ -765,7 +775,7 @@ A useful report starts with a message. Screenshot and replay capture are optiona
 
 What a message includes
 
-Every submitted message includes browser context, even when the tester declines both captures: the page URL, title, user agent, viewport, language and up to 20 recent console warnings and errors from the page (the widget's own warnings are left out). Screenshot and replay attachments have their own consent choices. Opening the widget does not grant either permission.
+Every submitted message includes browser context, even when the user declines both captures: the page URL, title, user agent, viewport, language and up to 20 recent console warnings and errors from the page (the widget's own warnings are left out). Screenshot and replay attachments have their own consent choices. Opening the widget does not grant either permission.
 
 Redaction
 
@@ -789,7 +799,7 @@ The project controls how the choices appear: a guided wizard, inline checkboxes 
 
 Screenshot consent
 
-When screenshot capture is allowed, the widget captures the visible part of the page when the report is sent. When permission is denied or still pending, no screenshot is attached. The choice is remembered in this browser, in localStorage under testosaurus:screenshot-consent, until the tester changes it in the widget.
+When screenshot capture is allowed, the widget captures the visible part of the page when the report is sent. When permission is denied or still pending, no screenshot is attached. The choice is remembered in this browser, in localStorage under testosaurus:screenshot-consent, until the user changes it in the widget.
 
 The feedback widget is left out of the screenshot. Values typed into inputs, textareas and selects, and text in editable regions (contenteditable), are replaced with bullets, including fields inside web components with an open shadow root. Other visible page text appears as shown, so mark personal data on the page:
 
@@ -809,13 +819,21 @@ Test sessions
 
 Test-session tokens show a full-screen consent card when the page loads. It replaces the project's consent presentation, which applies to standard tokens only. Every report still includes the browser context described above. Accepting adds a screenshot and a replay of recent page activity (typed text is masked); declining keeps feedback available without them.
 
-The choice is remembered in this browser under testosaurus:active-consent. The widget keeps a Screenshot and replay on · Change control, so a tester can reopen the card at any time, and declining stops replay recording.
+The choice is remembered in this browser under testosaurus:active-consent. The widget keeps a Screenshot and replay on · Change control, so a user can reopen the card at any time, and declining stops replay recording.
 
 Revisit a choice
 
-Consent is remembered in this browser, for the application where the widget runs, until the tester changes it in the widget: the capture summary below the message (Screenshot on · Replay off, with Change) reopens the choices, and on a test-session token the same control reopens the consent card. With the inline checkboxes style there is no summary: the checkboxes under the message are the choice. Changing a project's presentation style does not itself grant consent.
+Consent is remembered in this browser, for the application where the widget runs, until the user changes it in the widget: the capture summary below the message (Screenshot on · Replay off, with Change) reopens the choices, and on a test-session token the same control reopens the consent card. With the inline checkboxes style there is no summary: the checkboxes under the message are the choice. Changing a project's presentation style does not itself grant consent.
 
 If the browser blocks site storage, the widget still honors the choice for the current page and asks again on the next visit.
+
+Optional reporter email
+
+If the app owner turned on reporter emails, the widget shows an unticked box, “Email me about this report”. Only if the person ticks it and enters an address do we keep that address, the time and version of that consent and the emails sent about the report. It is used to send a confirmation, the team’s replies and one email when the problem is fixed, and it is never used for marketing. It is never shown to coding agents, webhooks or AI models. Every email has a stop link, and the address is erased 30 days after the fixed email, when the person stops emails, after 180 days, or with the report. See Reporters can hear back.
+
+Our own widget
+
+The “Report a problem” button on testosaurus.dev reports to the Testosaurus app itself, with screenshots and replays turned off. Only the message and the browser context described above are sent.
 
 Access and export
 
@@ -835,7 +853,7 @@ What gets recorded
 
 - Interactions — clicks, input focus, scroll position, and route changes.
 
-The feedback widget itself is never recorded, so the tester's message and the widget's own interface stay out of the playback.
+The feedback widget itself is never recorded, so the user's message and the widget's own interface stay out of the playback.
 
 Masking
 
@@ -872,7 +890,7 @@ URL: https://testosaurus.dev/docs/offline-queue
 
 Offline queue
 
-Testers work in elevators, on trains, and behind corporate proxies. When the connection is gone or a request does not finish, the report is saved in the browser and sent later. The tester sees one calm line: Saved. It will send when you're back online. when offline, or Saved. We'll send it again shortly. when online but the request failed.
+Users work in elevators, on trains, and behind corporate proxies. When the connection is gone or a request does not finish, the report is saved in the browser and sent later. The user sees one calm line: Saved. It will send when you're back online. when offline, or Saved. We'll send it again shortly. when online but the request failed.
 
 How it works
 
@@ -880,19 +898,19 @@ How it works
 
 - Text only: the message and the browser context are saved. Screenshot and replay uploads need a connection, so an offline report has no attachments, and when screenshot capture was allowed the report records that the screenshot could not be uploaded.
 
-- Storage: pending reports live in localStorage['testosaurus:pending']. If the browser blocks storage, nothing can be saved: the tester sees "Couldn't send this report right now. Your text is still here." and can try again.
+- Storage: pending reports live in localStorage['testosaurus:pending']. If the browser blocks storage, nothing can be saved: the user sees "Couldn't send this report right now. Your text is still here." and can try again.
 
 - Capacity: the queue holds at most 5 reports; the oldest is dropped when a 6th arrives. Bugs from this morning outrank a screenshot from last week.
 
-- Flush: the queue is sent when the browser comes back online, right after another report is delivered, and on the next page load. When the browser is online and a flush leaves reports behind, or a live send was saved after a server error, the widget tries again about 45 seconds later, at most twice. Only one flush runs at a time, and it pauses while a tester is sending a report.
+- Flush: the queue is sent when the browser comes back online, right after another report is delivered, and on the next page load. When the browser is online and a flush leaves reports behind, or a live send was saved after a server error, the widget tries again about 45 seconds later, at most twice. Only one flush runs at a time, and it pauses while a user is sending a report.
 
-- Timeouts: a report request that gets no answer within 30 seconds is saved for later instead of leaving the widget on "Sending…". The bot check asks once more after 20 seconds without an answer and gives up after the second try, or after two minutes once a challenge is showing to the tester. Screenshot uploads stop after 60 seconds and replay uploads after 120 seconds; the report then goes out without the attachment.
+- Timeouts: a report request that gets no answer within 30 seconds is saved for later instead of leaving the widget on "Sending…". The bot check asks once more after 20 seconds without an answer and gives up after the second try, or after two minutes once a challenge is showing to the user. Screenshot uploads stop after 60 seconds and replay uploads after 120 seconds; the report then goes out without the attachment.
 
 - Retries keep their identity: each report gets a random clientSubmissionId when it is created and keeps it in the queue, so the server can recognize a retry of a report it already received.
 
 What happens to a saved report
 
-Server answerSaved reportWhat the tester sees when sending live
+Server answerSaved reportWhat the user sees when sending live
 
 Browser offlineSaved without a token, sent when the connection returns"Saved. It will send when you're back online."
 
@@ -906,7 +924,7 @@ Network error, timeout, 408, 5xx while onlineKept and retried"Saved. We'll send 
 
 400, 401, 404, 413, 422, 403 domain_mismatchDropped"Couldn't send this report right now. Your text is still here." (a bare link gets "Add a few words about what went wrong.")
 
-Testers never see a raw server message. Developers do: every rejection is logged to the browser console as [testosaurus] report rejected with the status, the code and a hint, and every report dropped from the queue is logged as [testosaurus] queued report dropped. The widget's own messages are left out of reports.
+Users never see a raw server message. Developers do: every rejection is logged to the browser console as [testosaurus] report rejected with the status, the code and a hint, and every report dropped from the queue is logged as [testosaurus] queued report dropped. The widget's own messages are left out of reports.
 
 A disallowed origin (403 domain_mismatch) is the most common rejection. Register every host a widget lives on under settings → install & domains → Allowed addresses.
 
@@ -928,7 +946,8 @@ Testosaurus.init({
 endpoint?: string,             // optional — defaults to 'https://testosaurus.dev'
 apiKey: string,                // required — public app token; identifies the project
 position?: 'bottom-right' | 'bottom-left',  // default: the project's widget setting
-showWelcome?: boolean          // false never shows the first-visit welcome bubble
+showWelcome?: boolean,         // false never shows the first-visit welcome bubble
+reporterEmail?: string         // prefills the “Email me about this report” address; never ticks the box
 });
 
 If apiKey is missing or empty, init logs [testosaurus] init requires an apiKey; widget not mounted and does not mount the widget. The queue stub accepts calls made before the bundle loads, so load order doesn't matter. Other console messages and their fixes are in Troubleshooting.
@@ -943,9 +962,11 @@ Report shape
 
 A submitted report carries:
 
-- message — the tester's text.
+- message — the user's text.
 
 - context — url, title, userAgent, viewport, language and console (up to 20 recent warnings and errors), cleaned of secrets before it is sent, plus screenshotRef and replayRef when an attachment was uploaded. screenshotStatus records ok, capture_failed, too_large or upload_failed for the screenshot.
+
+- reporter — optional, only when the app turned on reporter emails and the person ticked “Email me about this report”: { email, consent: true, consentVersion: 1 }. The address is stored for that report only, it is never part of message or context, and it is never shown to coding agents, webhooks or AI models. See Reporters can hear back.
 
 - screenshot — optional, only with screenshot consent, uploaded first and referenced by screenshotRef.
 
@@ -955,13 +976,17 @@ A submitted report carries:
 
 Endpoints
 
+GET /api/config
+
+Returns what the widget needs to render for an app token. Besides the existing fields it includes captures (false when screenshots and replays are turned off for the app, so the widget hides those choices) and reporterContact (null, or { appName, privacyUrl } when the app turned on reporter emails, so the widget shows the “Email me about this report” field with a link to the privacy policy).
+
 POST /api/submit
 
 Stores a report and enqueues distillation. Header x-api-key must be a valid app token for the project, and the page's host must be one of the project's allowed addresses; otherwise the call is rejected with 403 and code: "domain_mismatch". Every rejection carries an error message and a machine-readable code.
 
 A new report answers 201 with { id, ok: true }. Send a unique clientSubmissionId (a UUID) with each report to make resends safe: a report whose clientSubmissionId is already stored answers 200 with the id of the first copy, and nothing is stored, counted, queued or announced a second time.
 
-Reports are rate limited. One visitor (an app token plus a client address; IPv6 addresses count per /64) may send 5 reports a minute, and one token accepts 10 reports a minute and 500 per UTC day. Past a limit the call answers 429 with code: "rate_limited" or "daily_limit"; wait and send again. A used-up monthly allowance answers 429 with code: "balance_exhausted", which does not clear until the allowance resets or credit is added.
+Reports are rate limited. One visitor (an app token plus a client address; IPv6 addresses count per /64) may send 5 reports a minute, and one token accepts 10 reports a minute and 500 per UTC day. Past a limit the call answers 429 with code: "rate_limited" or "daily_limit"; wait and send again. A used-up monthly allowance answers 429 with code: "balance_exhausted", which does not clear until the allowance resets (Free) or, on Pro, until the stored-report limit resets on the 1st.
 
 Instead of a turnstileToken, /api/submit accepts a grant from /api/report-grant, together with the same clientSubmissionId the grant was issued for. A grant creates at most one report: sending it again with the same clientSubmissionId answers with the first report's id.
 
@@ -987,7 +1012,7 @@ Status codes
 
 - 2xx — stored. The widget shows its success state.
 
-- 4xx — rejected (bad token, disallowed origin, an unusable report). The widget logs the status, the code and a hint to the console and does not queue the report; the tester's text stays in the panel so it can be sent again.
+- 4xx — rejected (bad token, disallowed origin, an unusable report). The widget logs the status, the code and a hint to the console and does not queue the report; the user's text stays in the panel so it can be sent again.
 
 - 5xx / timeout / offline — the report is queued locally and retried when the connection returns and on the next page load. See Offline queue.
 
@@ -1058,13 +1083,13 @@ Each media entry is a stored screenshot (image/png) or replay (application/json)
 
 PATCH /api/usage/settings/:resource
 
-Sets the overage policy and alert threshold for one metered resource: submissions, storage, ai, or seats. Workspace owner only; unknown resources get a 422. Both body fields are optional:
+Sets the alert threshold for one metered resource, such as submissions, storage or seats. Workspace owner only; unknown resources get a 422. The body field is optional:
 
 jsonCopy
 
-{ "overageAllowed": true, "alertThresholdPct": 90 }
+{ "alertThresholdPct": 90 }
 
-alertThresholdPct is an integer from 10 to 100: the share of the included allowance where usage alert emails fire. overageAllowed lets usage continue past the included limit at the published rate, drawn from your prepaid balance; it takes effect only on a plan that supports overage (Pro or Enterprise), and otherwise usage stops at the included limit. The response is the updated usage row for the resource, the same shape the billing & usage page renders. Each row also carries overageBlocked, true while overage is on but your credit does not cover this month's extra usage plus one more unit.
+alertThresholdPct is an integer from 10 to 100: the share of the included allowance where usage alert emails fire. Plans stop at their limits and nothing is charged beyond the plan price. The response is the updated usage row for the resource, the same shape the billing & usage page renders.
 
 GET /api/models
 
@@ -1103,7 +1128,7 @@ The Webhook card under settings → alerts takes a webhook URL. There is no fiel
 
 - Send a webhook when analysis fails gates the submission.distill_failed event.
 
-- Email me about critical and high issues gates the email alert described below.
+- Email me about every new report and Email me about critical and high issues gate the email alerts described below.
 
 Both webhook switches stay off until a webhook URL is saved.
 
@@ -1111,7 +1136,7 @@ Delivery
 
 - Method: JSON POST with content-type: application/json.
 
-- When: after the report has been analyzed, or once its analysis ends without a result: skipped (AI paused, or out of credit), no usable answer, or failed for good. The alert email and automatic coding runs go first, so a slow endpoint never delays them.
+- When: after the report has been analyzed, or once its analysis ends without a result: skipped (AI sorting paused or at its monthly allowance), no usable answer, or failed for good. The alert email and automatic coding runs go first, so a slow endpoint never delays them.
 
 - At most once: each report is delivered once, with a 10 second timeout and no retries. Re-analyzing, merging or splitting issues never sends submission.new again. Make your receiver answer quickly with a 2xx status.
 
@@ -1206,9 +1231,13 @@ const received = Buffer.from(signature ?? '');
 return expected.length === received.length && timingSafeEqual(expected, received);
 }
 
+Email alerts
+
+Email me about every new report is on by default for each app. It emails the workspace owner's account address shortly after a report is grouped, so the email can say how many times the problem has been reported; team members do not receive it. The subject carries the severity, and the email says if the reporter asked to hear back. It is capped at 20 emails an hour per app; after that you get one “more reports are arriving” email for the hour, and the rest are in the console. While it is on, it replaces the separate critical and high email, so you never get two emails for one report. Switch it per project in the Notifications card on settings → alerts.
+
 High-severity email alerts
 
-For reports rated high or critical, Testosaurus emails the workspace owner's account address; team members do not receive it. It arrives once per issue: re-analyzing, merging or splitting does not repeat it, and only a re-analysis that raises the severity above the earlier one sends it again. Switch it per project with Email me about critical and high issues in the Notifications card on settings → alerts. Lower severities stay in the dashboard and the webhook.
+With Email me about every new report off, Testosaurus emails the workspace owner's account address about reports rated high or critical. It arrives once per issue: re-analyzing, merging or splitting does not repeat it, and only a re-analysis that raises the severity above the earlier one sends it again. Switch it per project with Email me about critical and high issues in the same card. Lower severities stay in the dashboard and the webhook.
 
 Chat tools and trackers
 
@@ -1268,7 +1297,7 @@ Settings has three groups. Members see every section; pages only the workspace o
 
 - team — invitations, members and seats.
 
-- billing & usage — the meters, your plan, credit, usage alerts and the Stripe customer portal.
+- billing & usage — your plan, this month’s usage, usage alerts and the Stripe customer portal.
 
 - you
 
@@ -1276,27 +1305,17 @@ Settings has three groups. Members see every section; pages only the workspace o
 
 The Connect a coding agent card under settings → agent access hands an agent a one-time setup prompt; see Connect your coding agent.
 
-Limits & spending policies
+Limits
 
-PlanProjectsSubmissions / monthIncluded AI analysis
+PlanAppsPeopleAI-sorted reports / monthRetention
 
-Free1100€1.00 / mo
+Free1You + 1 teammate10090 days
 
-Pro1010,000€3.00 / mo
+Pro (€9 a month, VAT included)10Unlimited1,000365 days
 
-Need more? Contact us about custom resource allowances, included AI analysis and support terms.
+Need more? Contact us about custom allowances and support terms.
 
-Submission and AI allowances reset monthly; reaching them stops new submissions or new AI processing. Storage and seats carry across months: free up storage for new uploads, or remove members for new invitations. An upgrade or eligible paid overage adds capacity. See Pricing.
-
-Overage is opt-in
-
-Each metered resource on settings → billing & usage stops at its included limit (the default) or continues as extra usage. On Pro and Enterprise the page has one line per resource, such as extra usage is off · turn on; turning it on shows the published rate and asks you to confirm, and turn off reverses it. Overage needs two yeses: a plan that supports it (Pro or Enterprise) and your opt-in for that resource. Missing either, usage stops at the included limit and nothing bills. With both, usage past the included allowance continues at the published rate while your credit covers this month's extra usage so far plus one more report, GB-month or seat-month; past that the line reads extra usage is on but paused and new reports, uploads or members over the plan are refused until you add credit. The month's extra usage is drawn from your prepaid balance at period close. Under usage alerts, email me at sets each resource's alert to off or 10% to 100% of the allowance, so surprises arrive as mail, not as charges.
-
-AI usage follows the same opt-in, metered at the current catalog base-token rates plus 5% against your plan's included AI analysis, then drawn from your prepaid balance in real time. When the included AI analysis and your credit both run out, new distillation stops; feedback stays available, and Pricing covers the daily AI spend cap and how skipped reports are queued again. Free has no overage: its €1.00 of included AI analysis stops processing when used up. Alert thresholds apply to the included AI analysis. The AI analysis by model fold on the same page itemizes AI calls, tokens and metered euros per model.
-
-Adding credit
-
-add credit on settings → billing & usage opens Stripe Checkout for €10 to €10,000; VAT is added there where it applies. The credit arrives when the payment completes, rolls over, and pays for coding runs and, with extra usage on, for usage beyond your plan. Turn on Email me when credit runs low there to hear before it runs out. See Pricing & limits.
+The flat price covers everything: nothing is charged beyond your plan. Report allowances reset on the 1st of each month. Free stops accepting reports at 100 a month. Pro keeps storing reports, and reports past the 1,000 AI-sorted ones wait unsorted and are sorted from the 1st of next month. Storage and teammates carry across months: free up storage for new uploads, or remove members for new invitations. settings → billing & usage shows your plan and this month’s usage. Under usage alerts, email me at sets each allowance’s alert to off or 10% to 100% of the allowance. See Pricing.
 
 Export
 
@@ -1310,7 +1329,7 @@ Every project gets a shared Cloudflare Turnstile widget in the mode you choose, 
 
 AI settings
 
-Distillation is controlled in settings → ai analysis. The Analysis card switches AI analysis on or off for the app; with it off, new reports are kept as they arrive, without an AI summary. The AI models by task card assigns models to roles instead of picking one provider, and each role meters tokens at its model's catalog rates plus 5%:
+Distillation is controlled in settings → ai analysis. The Analysis card switches AI sorting on or off for the app; with it off, new reports are kept as they arrive, without an AI summary. On Free and Pro, reports are sorted with the platform’s standard model. Other plans can assign models to roles with the AI models by task card:
 
 - Summarize reports (the Default) — matches differently worded reports and builds or refreshes shared issue summaries (exact known repeats reuse the existing analysis), and routes new issue analysis to a deeper analysis role when appropriate. It can stay on Testosaurus default.
 
@@ -1322,13 +1341,13 @@ Distillation is controlled in settings → ai analysis. The Analysis card switch
 
 auto-assign, in the custom categories fold, fills the default model, a screenshot model and a deeper-analysis role from the model catalog in one click, preferring models with structured output (and vision, for screenshots). Everything stays editable, and nothing is saved until you press save. Under Send each category to, each of the four categories (bug, confusing, idea, other) can be pinned to one of your category roles, so, say, every bug report is deepened by the bug role's model. A rule beats the router when both would fire.
 
-The model lists show the chat models Testosaurus offers through the Vercel AI Gateway, by provider. Below them the card estimates what one report costs with your models and the most a very long report can cost, so you see the price before you save. The workspace owner also sees this month's AI analysis used against the included AI analysis, with a link to billing & usage.
+The model lists show the chat models Testosaurus offers through the Vercel AI Gateway, by provider. The workspace owner also sees this month’s AI-sorted reports used against the plan’s allowance, with a link to billing & usage.
 
-A coding run reserves the role's maximum run budget from prepaid credit and meters actual model tokens at the same catalog rates plus 5%; unused reserved credit is returned once. Your GitHub Actions account runs the job, with no extra Testosaurus execution fee. Progress, test results, spending and the draft-PR link appear on the report. Only the workspace owner can start or cancel runs; a publication already in progress still completes its draft handoff. See Reports & distillation.
+A coding run reserves the role’s maximum run budget from the run credit on your account and returns what it does not use. Your GitHub Actions account runs the job. Progress, test results, spending and the draft-PR link appear on the report. Only the workspace owner can start or cancel runs; a publication already in progress still completes its draft handoff. See Reports & distillation.
 
 Invite your team
 
-Invite teammates by email under settings → team; each invite also has a link to copy and send yourself if the email does not arrive. Invites expire after 14 days; re-invite or revoke an expired one any time. Accepting switches the teammate's dashboard to your workspace, where they read and triage reports; only you change settings, integrations, tokens, billing and storage. Teammates leave from settings → team → Leave workspace. Your plan's included seats cover you plus your teammates. A pending invitation holds a seat but is never billed: only accepted members count, each seat beyond the included ones bills the published seat rate from your prepaid balance, and removing a member frees the seat immediately. You delete your own account under settings → account & security → Delete account.
+Invite teammates by email under settings → team; each invite also has a link to copy and send yourself if the email does not arrive. Invites expire after 14 days; re-invite or revoke an expired one any time. Accepting switches the teammate's dashboard to your workspace, where they read and sort through reports; only you change settings, integrations, tokens, billing and storage. Teammates leave from settings → team → Leave workspace. Free includes you plus one teammate; Pro has unlimited teammates. A pending invitation holds a seat, and removing a member frees the seat immediately. You delete your own account under settings → account & security → Delete account.
 
 Deep links
 
@@ -1376,23 +1395,21 @@ Check that the apiKey is a valid app token for the project you expect (settings 
 
 No AI insight on a report
 
-Analysis is best-effort and runs asynchronously. A report stays (undistilled) or shows Analysis skipped or Analysis failed for one of these reasons:
+Sorting is best-effort and runs asynchronously. A report stays (undistilled) or shows Analysis skipped or Analysis failed for one of these reasons:
 
-- The workspace has no included AI analysis or AI credit left this month, or not enough to cover the next analysis. Add credit or wait for the monthly reset under settings → billing & usage.
+- The account has used this month’s AI-sorted reports (100 on Free, 1,000 on Pro). On Pro, the report is stored and sorted from the 1st of next month.
 
-- The daily AI spend cap (€2.00 per workspace per UTC day) was reached. Analysis resumes after 00:00 UTC.
+- The platform’s daily safety limit for your account was reached. Sorting resumes after 00:00 UTC.
 
-- Calls that failed without an answer, such as timeouts or provider errors, reached their daily limit (€0.50 per workspace per UTC day). They are not charged; analysis resumes after 00:00 UTC.
-
-- AI analysis is turned off for the project.
+- AI analysis is turned off for the app.
 
 - The model provider returned no usable answer, or the analysis failed. Insights says how many reports couldn't be analyzed and links to your reports.
 
-The raw text, context and attachments are unaffected. A top-up queues the reports skipped for lack of credit again right away; a daily job queues those skipped by the daily cap again after the cap resets, and those skipped for lack of credit on the next daily run once the workspace has credit. You can always open a report and choose Re-analyze.
+The raw text, context and attachments are unaffected. Skipped reports are queued again automatically once the limit resets, and you can always open a report and choose Re-analyze.
 
 Screenshots or replays never attach
 
-Both need consent: if the tester denied the prompt (or has not answered yet), nothing is captured. Choices persist in localStorage; clearing testosaurus:screenshot-consent or testosaurus:replay-consent shows the prompt again. When a capture or upload fails, the console says [testosaurus] Screenshot capture failed; the report is sent without it. or Session replay upload failed; the report is sent without it. and the report records the reason. See Privacy & consent.
+Both need consent: if the user denied the prompt (or has not answered yet), nothing is captured. Choices persist in localStorage; clearing testosaurus:screenshot-consent or testosaurus:replay-consent shows the prompt again. When a capture or upload fails, the console says [testosaurus] Screenshot capture failed; the report is sent without it. or Session replay upload failed; the report is sent without it. and the report records the reason. See Privacy & consent.
 
 A dialog closes or loses focus when someone uses the widget
 
@@ -1425,78 +1442,57 @@ URL: https://testosaurus.dev/docs/pricing
 
 Pricing & limits
 
-Founder beta: invited founders use Testosaurus at Pro level for free until 2027-03-31. No card is needed and nothing is charged. See Got a beta invitation?
+One plan per account. Pro is EUR 9 a month, VAT included. No overage, no top-ups, no metered AI: AI sorting is included.
 
 Free
 €0
 
-- 1 project, 1 seat
-- 100 submissions / month
-- Unlimited testers
-- Coding-agent access over MCP (all prompts and tools)
-- €1.00 AI credit / month for AI triage
-- Widget basics: position, dark or light, launcher style
-- 1 GB storage
+- 1 app
+- You + 1 teammate
+- 100 reports a month, all AI-sorted
+- Coding-agent access over MCP and the Claude Code plugin
 - 90-day retention
-- Stops at the limit — no overage, no card
+- Powered by Testosaurus badge
+- 1 GB storage
 
 Pro
-€29/mo incl. VAT
+€9/mo incl. VAT
 
-- 10 projects, 5 seats included
-- 10,000 submissions / month, then €0.001 / submission
-- €3.00 AI credit / month, then catalog base-token rates + 5%
-- 25 GB storage, then €0.20 / GB-month
-- Extra seats €5 / seat-month
+- 10 apps
+- Unlimited teammates
+- 1,000 AI-sorted reports a month; later reports are stored and sorted from the 1st of next month
+- Coding-agent access over MCP and the Claude Code plugin
 - 365-day retention
-- Remove Testosaurus branding, plus your accent color, wording and custom tags
-- AI spend capped at €2.00 per UTC day
+- Remove the badge; your accent color, wording and tags
+- 25 GB storage
 
-Need more capacity or specific support? Contact us about Enterprise for agreed AI credit, resource allowances and support terms.
-
-Run it for me (beta): managed coding runs use prepaid AI credit at model rates +5%, with a per-run cap you set. GitHub Actions minutes are billed by GitHub.
+Need more capacity or specific support? Contact us about Enterprise for agreed allowances and support terms.
 
 How pricing works
 
-One accepted submission is one unit; screenshots and replay ride along and never count as extra submissions. Submission and AI allowances reset at the start of each calendar month (UTC). Agreed Enterprise allowances are specified with your plan.
+One accepted report is one unit; screenshots and replay ride along and never count as extra reports. Report allowances reset at the start of each calendar month (UTC). Agreed Enterprise allowances are specified with your plan.
 
-With overage on, paid plans continue past their allowances at the published rates (€0.001 / submission, €0.20 / GB-month, €5 / seat-month), drawn from a prepaid balance you fund in the dashboard. Extra usage continues only while that balance covers the month's extra usage so far plus one more unit; then it pauses until you add credit. A GB-month is your average stored data over the month.
+AI sorting is included in the plan. Each plan sorts a set number of reports a month: 100 on Free and 1,000 on Pro. On Pro, a report past the 1,000th is still stored and grouped, and it waits unsorted; a daily job sorts the waiting reports from the 1st of next month. A report that was already sorted is not counted again when it is sorted a second time.
 
-AI meters input and output tokens at the current catalog base-token rates + 5%. Every answer a model returns is metered, including an answer that cannot be used and the one automatic retry after it; a call that fails without an answer, such as a timeout or a provider error, is not charged. The catalog uses gateway prices and a fixed USD-to-EUR conversion; it does not reconcile provider invoices or apply cached-token discounts and other provider-specific adjustments, so check a model's rates in the dashboard before choosing it. Included AI credit pays first; with paid AI overage on, further usage draws from your prepaid balance in real time. A call starts only when your credit and what is left of the daily cap cover its largest possible cost, the prompt plus the model's longest answer; you pay for the tokens it actually used. Calls that fail without an answer have their own daily limit of €0.50 per workspace per UTC day; once a workspace reaches it, analysis pauses until 00:00 UTC, as with the daily cap below.
+Sorting uses the platform's standard model on Free and Pro. As a safety limit on cost, sorting also pauses for the rest of the UTC day once a workspace has used its daily share of AI; reports that arrive after that are stored and sorted when it resets, and you can open a report and choose Re-analyze any time. The daily cap is one value that applies to every plan, Enterprise included.
 
-When the balance runs out, distillation pauses; feedback stays available, within submission and storage limits. Topping up restores credit and queues the reports skipped for lack of credit again right away. A daily AI spend cap of €2.00 per workspace per UTC day applies to report analysis and matching: once a workspace reaches it, reports that arrive after that are skipped, even when credit remains. A daily job queues the reports skipped by the daily cap again once the cap resets, and the reports skipped for lack of credit again on the next daily run once the workspace has credit; otherwise open a report and choose Re-analyze. Coding runs use their own per-run budgets instead. The daily cap is one value that applies to every plan, Enterprise included.
+What stops at a limit
 
-Spending controls are yours. Every metered resource stops at its included limit by default; on Pro and Enterprise you can opt in to paid overage per resource, and switch it off again, under settings → billing & usage. Set alert thresholds there too, so a warning reaches you before you get close. Free always stops at the limit: when its €1.00 credit is spent, distillation pauses. The same screen shows live meters (submissions, AI spend, storage, seats, balance and past months), your plan, prepaid balance and the Stripe customer portal link.
+- Reports past Free's 100 a month are refused until the 1st of next month.
 
-Retention is part of the plan: submissions and uploads are purged automatically after 90 days on Free, 365 days on Pro or 3,650 days on Enterprise. The widget shows a small Powered by Testosaurus badge on Free; Pro can switch it off on settings → widget.
+- Pro stores up to 10,000 reports a month and refuses more until the 1st.
 
-Got a beta invitation?
+- Storage and teammates stop at capacity: free up storage or remove a member, or upgrade.
 
-Start on Free. Free is not a trial and has no end date. A beta invitation later upgrades the same account.
+- Nothing is ever charged beyond the monthly price.
 
-- Open the invitation link while you are signed in with the address that was invited. It is tied to one email address, so another account cannot claim it.
+Set alert thresholds under settings → billing & usage so a warning reaches you before you get close. The same screen shows live meters, your plan and the Stripe customer portal link.
 
-- Your project, tokens and reports stay as they are.
+Retention is part of the plan: reports and uploads are purged automatically after 90 days on Free, 365 days on Pro or 3,650 days on Enterprise. The widget shows a small Powered by Testosaurus badge on Free; Pro can switch it off on settings → widget.
 
-- The beta adds Pro-level access: 10 projects, 5 seats, 10,000 reports a month, €3 of AI credit a month, 365-day retention and no Testosaurus badge on the widget, plus a one-time €10 AI grant. No card is needed and nothing is charged automatically.
+Founder beta
 
-- It lasts until the end of the UTC month that contains the day 60 days after you claim. settings → billing & usage shows the exact end date. We extend founder beta accounts to 2027-03-31.
-
-- Founders invited with a discount invitation get 30% off their first year of Pro after the beta: €20.30 a month including VAT, for 12 months, if they start Pro within 90 days after their beta access ends or live billing is available, whichever comes later.
-
-- When it ends, the account goes back to Free: 1 project, 100 reports a month, €1 of AI credit a month and 90-day retention. Reports older than 90 days are removed by the next daily purge. Your projects and tokens stay.
-
-- An invitation expires after 7 days unless the founder picks a different time, up to 30 days. It cannot be claimed by an account with paid billing.
-
-Choose your spending policy
-
-Keep stop at limit, or opt into paid overage per supported resource. When an allowance runs out, new submissions or new AI processing stop until the monthly reset. Storage and seats stay occupied across months, so new uploads or invitations stop at capacity: free up storage, remove members, upgrade or enable eligible paid overage. See Dashboard & data.
-
-Keep your AI funded
-
-Add credit any time with add credit under settings → billing & usage, from €10 to €10,000. VAT is added at checkout where it applies, and the credit is the amount you chose. Credit rolls over and does not expire. Turn on Email me when credit runs low on the same page to get an email before it runs out.
-
-Run it for me (beta) runs a coding role with your chosen model through Vercel AI Gateway, at the same catalog token rates plus 5%. On every plan, Free included, prepaid credit pays for coding runs. Free and Pro workspaces can add credit. Each run reserves its configured maximum from prepaid credit and returns the unused part after completion, failure or cancellation. Testosaurus adds no coding execution fee; the job uses your GitHub Actions minutes under GitHub's billing. Connecting your own coding agent over MCP is included on every plan, and its model usage is billed by its provider: see Connect your coding agent.
+If we invited you to the founder beta, you keep the free Pro-level access you were promised until its end date, with no card.
 
 Always included
 
@@ -1504,11 +1500,240 @@ Always included
 
 - We never use your data to train models; model requests go through Vercel AI Gateway to the provider you select, under that provider's API terms.
 
-- Deletion tools: purge a project or delete your whole account. Payment and accounting records are kept as the law requires.
+- Deletion tools: purge an app or delete your whole account. Payment and accounting records are kept as the law requires.
 
-- Prices in EUR. Pro is a fixed monthly price with VAT included; credit has VAT added at checkout where it applies, so the credit equals the amount you pick. Payments are processed by Link, Stripe's checkout service. Where Stripe Managed Payments covers the tax, Link is the merchant of record and emails your receipts and tax invoices; elsewhere Stripe invoices in Goose Data's name. The card, invoices and cancellation are self-serve in the Stripe customer portal: manage card and invoices in Stripe under settings → billing & usage → invoices and history.
+- Prices in EUR. Pro is a fixed monthly price with VAT included. Payments are processed by Link, Stripe's checkout service. Where Stripe Managed Payments covers the tax, Link is the merchant of record and emails your receipts and tax invoices; elsewhere Stripe invoices in Goose Data's name. The card, invoices and cancellation are self-serve in the Stripe customer portal: Manage subscription under settings → billing & usage.
 
-Start free with no card. Upgrade to Pro or add credit in the dashboard under billing & usage, and cancel in the customer portal it links to. Export anytime: your feedback belongs to you. Read our Terms and Privacy Policy.
+Start free with no card. Upgrade to Pro in the dashboard under billing & usage, and cancel in the customer portal it links to. Export anytime: your feedback belongs to you. Read our Terms and Privacy Policy.
+
+## Self-hosting
+
+URL: https://testosaurus.dev/docs/self-hosting
+
+Self-hosting
+
+Testosaurus is one Cloudflare Worker (Hono, D1, R2, Queues) plus an optional second Worker that watches it. This guide takes you from an empty Cloudflare account to a running install. docs/deployment.md is the maintainer runbook and the full reference for every variable; this guide follows the same facts and says what a new install has to change.
+
+Read the whole guide once before you start. Several steps depend on each other: the deploy guard refuses a deploy until the secrets and migrations exist, and you cannot become an operator before the first sign-in.
+
+What you need
+
+- A Cloudflare account with Workers, D1, R2, Queues and Email Sending, and a domain whose DNS is on that account. The Worker is attached to a custom_domain route, and the install has no Workers subdomain (workers_dev and preview_urls are off).
+- A plan that allows what you use. docs/deployment.md states two plan facts: Email Sending requires the Workers Paid plan, and D1 Time Travel keeps 30 days of history on Workers Paid. For every other product, check Cloudflare's current plan limits before you rely on them.
+- Node.js 20 or newer, and git.
+- Your own fork or clone of this repository whose origin remote is a repository you control and whose default branch is master. The deploy guard compares HEAD with origin/master.
+- A key for an OpenAI-compatible LLM gateway (the code defaults to the Vercel AI Gateway). Without it, reports are stored but not analyzed.
+- Two Cloudflare Turnstile widgets (created below).
+- An authenticator app that accepts a base32 secret, for the operator step-up.
+- A mailbox you read for support@ on your domain, and one for the operator notices.
+
+Stripe is optional. You need it only to charge money for a paid service. See Billing.
+
+1. Get the code and log in
+
+git clone <your fork> testosaurus
+cd testosaurus
+npm ci
+npx wrangler login
+
+Check that git remote get-url origin is your repository and that master is the branch you work on. Everything below runs from the repository root unless a command starts with cd packages/server.
+
+2. Create the Cloudflare resources
+
+The Worker binds these resources. wrangler.toml ships their names; create them in your account under the same names, or change the names in wrangler.toml to match what you create.
+
+BindingResourceCreate it with
+DBD1 database testosaurusnpx wrangler d1 create testosaurus
+SCREENSHOTSR2 bucket testosaurus-screenshotsnpx wrangler r2 bucket create testosaurus-screenshots
+DISTILL_QUEUEqueue testosaurus-distillnpx wrangler queues create testosaurus-distill
+the dead-letter queue of the consumerqueue testosaurus-distill-dlqnpx wrangler queues create testosaurus-distill-dlq
+none (backups)R2 bucket testosaurus-backupsnpx wrangler r2 bucket create testosaurus-backups
+
+d1 create prints a database_id. Keep it for the next step.
+
+The testosaurus-backups bucket is never bound to the Worker. npm run db:backup and npm run db:migrate:remote use the fixed names testosaurus (the database) and testosaurus-backups (the bucket) in scripts/backup-d1-lib.mjs, so keep both names, or those two commands cannot find your database. Give the backup bucket a 30-day expiry as docs/deployment.md describes: npx wrangler r2 bucket lifecycle add testosaurus-backups expire-30d --expire-days 30.
+
+Nothing else is created by hand:
+
+- The rate limiters are bindings that Cloudflare creates from wrangler.toml: RATE_LIMITER (60 per 60 s), MINT_LIMITER (5 per 60 s), BOOTSTRAP_LIMITER (5 per 60 s), API_V1_LIMITER (60 per 60 s), MCP_LIMITER (120 per 60 s), BILLING_LIMITER (5 per 60 s), UPLOAD_LIMITER (30 per 60 s) and SUBMIT_LIMITER (5 per 60 s). Without SUBMIT_LIMITER, POST /api/submit answers 500 and stores nothing.
+- The ASSETS binding serves packages/server/public, which the build writes.
+- The EMAIL binding (send_email) sends mail. See Email.
+- The two crons, 0 3 * * * and */5 * * * *, are scheduled by the Worker's [triggers]. The deploy guard refuses a deploy that lacks either one.
+- The [env.smoke] section is a second, local-only environment for the smoke tests. It has its own local D1 (smoke-local), bucket, queues, no routes and no crons. Leave it as it is. The guard refuses a deploy when it reuses your production database id or name, bucket, queue or route, so never copy your real ids into it.
+
+3. Edit packages/server/wrangler.toml
+
+Open the file and change these values. Several defaults belong to the hosted service and must not be reused.
+
+SettingWhat to do
+[[routes]] patternYour host, for example feedback.example.com, with custom_domain = true. The domain must be a zone in your account.
+[[d1_databases]] database_idThe id that d1 create printed.
+[vars] APP_BASE_URLYour public base URL, for example https://feedback.example.com. Better Auth answers only to this host and, when the URL is https, names its cookies with the __Host- prefix. Email links and asset links are built from it too. The guard refuses a missing value or a localhost value. A URL in your shell never reaches the deployed Worker, so the committed value is what ships.
+[vars] ALLOWED_ORIGINSThe platform-wide CORS list. Replace the hosted origin with your own origin. Keep the two localhost entries only if you develop locally. Each project's own allowed addresses are honoured per token, so integrators do not go here.
+[vars] OPERATOR_EMAILA mailbox you read. It receives the Monday metrics digest, billing alerts, beta-expiry notices and dead-letter notices.
+[vars] OPERATOR_USER_IDSSet it to an empty string for the first deploy. See Become an operator.
+[vars] DASHBOARD_FEEDBACK_PROJECT_IDDelete the line. It names a project of the hosted service. When unset, the dashboard's "Report a problem" button stays off.
+[vars] TURNSTILE_ACCOUNT_IDDelete the line, or set your own account id. It is read only by the legacy widget cleanup, which also needs TURNSTILE_API_TOKEN.
+[vars] BILLING_MODEKeep beta. See Billing.
+[vars] STRIPE_PRODUCT_PRO, STRIPE_PRICE_PRODelete these lines. They point at the hosted service's Stripe objects and do nothing while BILLING_MODE is beta.
+
+You can also tune limits, plan allowances, the AI daily cap and more through [vars]. Every key is in the tables of docs/deployment.md.
+
+Optional AI spend variables:
+
+- AI_DAILY_CAP_MICROS: the AI spend cap per workspace per UTC day. The default is 250,000 micro-EUR (0.25 EUR) and internal workspaces are exempt.
+- AI_UNBILLED_DAILY_CAP_MICROS: the daily cap, per owner, on analysis calls that failed without an answer and so were not billed. The default is 100,000 micro-EUR (0.10 EUR). It stops a failing gateway from running up unbilled cost.
+
+Amounts are micro-EUR, where 1 EUR is 1,000,000.
+
+Commit the change and push it to master of your repository:
+
+git add packages/server/wrangler.toml
+git commit -m "chore: configure my install"
+git push origin master
+
+The deploy guard refuses a dirty tree and a HEAD that is not the pushed origin/master, so every config change has to be committed and pushed before it can ship.
+
+4. Email
+
+Sign-up needs a verified email address, and the verification mail is sent through the EMAIL binding. Until mail works, nobody can sign in, so set it up before your first sign-up.
+
+- Onboard your domain to Email Sending: npx wrangler email sending enable <your domain>. This adds SPF, DKIM and DMARC records and takes about 5 to 15 minutes to propagate on Cloudflare DNS. docs/deployment.md notes that Email Sending requires the Workers Paid plan.
+- The Worker takes every sender address from the host of APP_BASE_URL. There is no variable to set:- alerts@<host> sends verification, password reset, invitation, usage, balance, beta and billing mail and the Monday digest.
+- reports@<host> sends report alerts to the owner and, for apps that turn on "Reporters can hear back", the confirmation, reply and fixed emails to the people who asked to hear back.
+- support@<host> is the Reply-To address of every mail and the support address that the dashboard and the mail footers show.
+
+- Make sure support@<host> reaches a mailbox you read, for example with Cloudflare Email Routing.
+
+Verification and password-reset mail are capped per address per day. A send that fails is logged as an email.failed event, with the code unbound when the binding is missing. Check delivery with a real inbox before you open sign-ups.
+
+5. Migrations
+
+For a new, empty database, apply the schema once from the repository root:
+
+npx wrangler d1 migrations apply DB --remote --config packages/server/wrangler.toml
+
+packages/server/migrations.lock.json records the migrations the repository ships; the maintainers lock each migration before they release. If the deploy guard still reports a migration that is not in the lock after you applied the schema, run npm run db:migrate:remote in packages/server (nothing is pending, so it only backs up and locks), then commit and push the lock.
+
+After this first setup, apply new migrations only through npm run db:migrate:remote in packages/server. It refuses a dirty tree, a HEAD other than origin/master, an edited applied migration or a misnumbered new one. It then records a D1 Time Travel bookmark, stores a verified full export in the testosaurus-backups bucket, applies the migrations and appends them to migrations.lock.json. Commit and push the lock before you deploy. Applied migrations are frozen: never edit, squash or delete one. See "Backup, rollback and restore" in docs/deployment.md for the backup and restore details.
+
+6. Secrets
+
+Set the secrets from packages/server. wrangler secret put asks for the value; never put a secret in wrangler.toml.
+
+cd packages/server
+npx wrangler secret put AUTH_SECRET
+npx wrangler secret put LLM_GATEWAY_KEY
+npx wrangler secret put TURNSTILE_PLATFORM_WIDGETS
+
+- AUTH_SECRET is required. Generate it with openssl rand -base64 32. It signs sessions, derives the key that encrypts stored GitHub and Linear tokens, signs asset links, and signs the short-lived upload tickets that screenshot and replay uploads need. Without it the Worker refuses to build its auth layer, and report uploads answer with an error. Rotating it signs everyone out and invalidates the stored integration tokens, so treat it as long-lived.
+- LLM_GATEWAY_KEY is the key of an OpenAI-compatible gateway. By default the Worker calls the Vercel AI Gateway; LLM_GATEWAY_BASE_URL and LLM_DEFAULT_MODEL in [vars] change the endpoint and the default model. Without a key, analysis is skipped with the reason ai_gateway_missing and submissions are still stored.
+- TURNSTILE_PLATFORM_WIDGETS is required: the deploy guard refuses a deploy without it. Create two widgets in the Cloudflare dashboard (Turnstile, Add widget), one in Invisible mode and one in Managed mode, each with only the host of your APP_BASE_URL as hostname, because the challenge always runs on your platform host. Store both as one JSON value:
+
+{"invisible":{"sitekey":"0x...","secret":"0x..."},"managed":{"sitekey":"0x...","secret":"0x..."}}
+
+Without this secret and without TURNSTILE_API_TOKEN, the Worker would fall back to Cloudflare's public test keys. The guard keeps a deployed install from reaching that state.
+
+- OPERATOR_TOTP_SECRET comes with the operator step-up. See the next step.
+
+GitHub and Linear are optional integrations with their own OAuth apps and secrets; see docs/deployment.md.
+
+7. Become an operator
+
+A platform operator can manage beta access, offers and platform-wide origins, and read the operations metrics. Operators are the user ids listed in OPERATOR_USER_IDS, and every operator power also needs a second factor: a one-time code from an authenticator app, called the step-up.
+
+The guard blocks a deploy that lists operators in OPERATOR_USER_IDS while the OPERATOR_TOTP_SECRET secret is missing, and a deploy whose [vars] contains OPERATOR_TOTP_SECRET. That is why OPERATOR_USER_IDS stays empty for the first deploy.
+
+The order:
+
+- Deploy once with OPERATOR_USER_IDS = "" (step 8), then sign up in the dashboard at <APP_BASE_URL>/dashboard/ and verify your email.
+- Find your user id from packages/server:npx wrangler d1 execute DB --remote --command "SELECT id, email FROM user"
+
+- Put the id in [vars] OPERATOR_USER_IDS in wrangler.toml. A comma separates several ids.
+- Generate the TOTP secret, which must decode to at least 16 bytes (at least 26 base32 characters):python3 -c "import base64,os;print(base64.b32encode(os.urandom(20)).decode())"
+
+- From packages/server, store it as a secret with npx wrangler secret put OPERATOR_TOTP_SECRET, and add the same secret to your authenticator app with the settings SHA-1, 6 digits, 30 seconds. The enrolment URI is otpauth://totp/Testosaurus:operator?secret=<SECRET>&issuer=Testosaurus&algorithm=SHA1&digits=6&period=30.
+- Commit and push the wrangler.toml change, then run npm run deploy again from packages/server.
+
+When you open an operator tool, the dashboard asks for your authenticator code. The step-up lasts 12 hours and is bound to that browser session. Signing out, revoking other sessions, resetting the password and deleting the account clear it. Each code works once, platform-wide, and the current 30-second step and one step either side are accepted. After 5 attempts in 60 seconds, or 20 in 24 hours, the step-up answers 429 and operator tools stay locked until the window ends. Operator routes answer operator_step_up_required before a step-up and operator_step_up_unavailable when the secret is missing, not valid base32 or shorter than 16 bytes.
+
+If you are locked out, reset your password, then clear the attempt counter from packages/server: npx wrangler d1 execute DB --remote --command "DELETE FROM operator_step_up_attempts". The "Platform operator step-up" section of docs/deployment.md has the full reference.
+
+8. First deploy
+
+From packages/server:
+
+npm run deploy
+
+It takes no arguments, because arguments would reach wrangler deploy after the guard ran and could override what it checked. It runs these steps and stops at the first failure:
+
+- scripts/check-app-config.mjs, the deploy guard.
+- npm run typecheck.
+- npm run build -w testosaurus-sdk, then check-sdk-synced.mjs, which fails when the committed SDK bundle in packages/server/public differs from a fresh build. If you change packages/sdk or packages/shared, run npm run build and commit the regenerated files.
+- check-public-integrity.mjs --links, which fails on a leaked key, a forbidden host or a documentation link that does not resolve.
+- check-npm-sdk.mjs --warn, which only warns when the published npm package testosaurus-sdk is older than packages/sdk.
+- wrangler deploy. Its [build] step runs npm run build first, so the deploy never serves a stale bundle.
+
+The guard checks everything at once, prints every problem with its fix, and has no override. It blocks the deploy when:
+
+- the working tree is not clean, git fetch origin master fails, or HEAD is not origin/master;
+- a git-ignored file sits in packages/server/public;
+- an applied migration changed or disappeared, a new migration is numbered at or below the highest locked one, or a migration is not in the lock or still pending in production;
+- [env.smoke] shares a database, bucket, queue or route with production, or has crons;
+- [triggers] crons lacks 0 3 * * * or */5 * * * *;
+- wrangler secret list fails, or production has no AUTH_SECRET or no TURNSTILE_PLATFORM_WIDGETS;
+- OPERATOR_USER_IDS lists operators while OPERATOR_TOTP_SECRET is missing, or [vars] sets OPERATOR_TOTP_SECRET;
+- APP_BASE_URL is missing or points at localhost.
+
+The guard checks that the secrets exist, not that their values are right. After the first deploy, open <APP_BASE_URL>/dashboard/, go to settings, install and domains, and check that bot protection shows on · Turnstile checks each report.
+
+Two hosted-service strings remain in the static dashboard page, which Cloudflare serves without running the Worker, so no setting reaches it. Edit packages/server/public/dashboard/index.html yourself: the support@ address in the boot fallback paragraph, and the og:image and twitter:image addresses. The file is hand-maintained: the dashboard build rewrites only its modulepreload block. Commit the change before you deploy.
+
+The hosted operator's legal details are also hard-coded. The IMPRINT constant in packages/server/src/email-template.ts prints in the footer of every email, in both the HTML and the text version, and the footer in packages/marketing/src/layouts/Base.astro names the company on the marketing site. Replace both with your own legal details before the first deploy, or your mail goes out signed with someone else's legal address. Skip the second if you do not serve the marketing site.
+
+The marketing site and the docs site that the Worker serves at / are built from packages/marketing and packages/server/docs-src. They describe the hosted service. Edit them if you serve them under your own name, or leave them as they are.
+
+9. Use it
+
+- Sign in at <APP_BASE_URL>/dashboard/, create a project, add your site's address under allowed addresses and copy the app token.
+- Install the widget with the snippet that the dashboard shows. Pass your own endpoint to Testosaurus.init: the SDK's default endpoint is the hosted service.
+- To connect a coding agent, follow docs/mcp.md and replace the hosted address in its examples with <APP_BASE_URL>/mcp.
+
+The SDK guide is docs/sdk-guide.md.
+
+Billing
+
+BILLING_MODE is beta in the shipped config. In beta mode every Stripe call and webhook is off, purchases answer 503, and no payment is required, so a self-hosted install for your own team needs no Stripe account.
+
+To run a paid service, set BILLING_MODE to sandbox or live, create your own Stripe product and price, set STRIPE_PRODUCT_PRO and STRIPE_PRICE_PRO in [vars], store STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET as secrets, and follow "Stripe billing" in docs/deployment.md, which lists the key permissions, the webhook and the checks. The tax, legal and accounting duties of charging money are yours.
+
+Watchdog (optional)
+
+packages/watchdog is a separate Worker that polls the main Worker's /health every five minutes through a service binding, confirms a failure over three checks and 10 minutes, and emails one DOWN notice and one RECOVERED notice. It also serves a small status page. Because it is a separate failure domain, a broken main Worker cannot stop it.
+
+Edit packages/watchdog/wrangler.toml:
+
+- [[kv_namespaces]] id: create a namespace with npx wrangler kv namespace create WATCHDOG from packages/watchdog and use its id.
+- [[services]] service: the name of your main Worker, which is testosaurus unless you changed name in the server config.
+- [vars] OPERATOR_EMAIL: the mailbox that receives the notices.
+- [vars] APP_BASE_URL: the same value as the server. The watchdog cannot see the server's variables. It sends from alerts@<host> and shows support@<host> on its page. Without it the watchdog sends no alert and logs watchdog.alert_unsent.
+- [vars] CHECK_TARGETS: a comma-separated list of URLs to check. An entry that starts with binding: goes through the service binding; the others are fetched publicly. Replace the hosted address with yours.
+
+Then deploy it from packages/watchdog with npm run deploy. It needs the same Email Sending setup as the main Worker.
+
+Backups
+
+npm run db:backup in packages/server stores a verified export in testosaurus-backups, and db:migrate:remote runs it before every migration. Exports hold personal data and encrypted tokens, so keep them only in that bucket. D1 Time Travel is a second layer; docs/deployment.md describes how to restore into a scratch database and why you should never rehearse a restore in production.
+
+Updating
+
+Fetch the upstream changes into your fork, resolve conflicts in your wrangler.toml by keeping your values, push master, run npm run db:migrate:remote when the update adds migrations, commit and push the lock, then run npm run deploy. Check the update for new variables and secrets first: docs/deployment.md lists every key, and the deploy guard reports any required secret that is missing.
+
+Support
+
+Self-hosted installs get community support only: open a GitHub issue and we answer on a best-effort basis. See CONTRIBUTING.md. Do not report security problems in public issues; see SECURITY.md.
+
+The Testosaurus name, logo and mascot are reserved; see TRADEMARKS.md before you publish an install under them.
 
 ## Changelog
 
@@ -1517,6 +1742,18 @@ URL: https://testosaurus.dev/docs/changelog
 Changelog
 
 Unreleased
+
+- Pro is now €9 a month, VAT included. There is no overage, no top-ups and no prepaid balance for new customers, and this replaces the €29 price and the extra-usage rules described below. AI sorting is included: Free sorts 100 reports a month and Pro sorts 1,000. On Pro, later reports are stored and sorted from the 1st of next month.
+
+- The widget launcher now says “Report a problem”. Reporters can ask to hear back: when you turn it on for an app, they can tick “Email me about this report” and get a confirmation, any reply you send from the console, and one email when the issue is resolved or its fix merges. Every email has a stop link, and the address is never shown to coding agents, webhooks or AI.
+
+- App owners can get an email for every new report (on by default, at most 20 an hour per app). It replaces the separate high-severity email while it is on.
+
+- The console shows the Claude Code plugin install lines next to the one-line connect for your agent.
+
+- The self-hosting guide is now at /docs/self-hosting and /docs/connect redirects to the connect instructions.
+
+- The Data Processing Addendum is published at /docs/dpa, and the Terms of Service and Privacy Policy are updated for reporter emails and the new plans, effective 2026-12-04.
 
 - Purchases now go through Stripe Checkout, with Link (Stripe's checkout service) as merchant of record in the countries where Stripe Managed Payments covers the tax; elsewhere Stripe invoices in our name. Pro costs €29 a month with VAT included. You add credit yourself from €10 to €10,000, VAT is added at checkout where it applies, and you get the full amount as credit. Receipts and tax invoices come by email, from Link where it is the merchant of record and otherwise from Stripe in our name, and the card, invoices and cancellation are in the Stripe customer portal. Automatic top-ups and monthly credit are gone, and so are the billing details form and the invoice list in the console. Testosaurus no longer issues its own TESTO-series invoices. A refunded or disputed payment takes back the credit it bought. The terms and the privacy policy are updated for this, effective 2026-12-01.
 
@@ -1678,7 +1915,7 @@ URL: https://testosaurus.dev/docs/terms
 
 Terms of Service
 
-Effective 2026-12-01 · Testosaurus is operated by Goose Data S.R.L., Strada Liviu Rebreanu nr. 10, Corp C, Camera 1, Bistriţa, jud. Bistriţa-Năsăud, Romania · Trade Registry J2024049768006 · CUI 51047393 ("Testosaurus", "we") · Contact: support@testosaurus.dev
+Effective 2026-12-04 · Testosaurus is operated by Goose Data S.R.L., Strada Liviu Rebreanu nr. 10, Corp C, Camera 1, Bistriţa, jud. Bistriţa-Năsăud, Romania · Trade Registry J2024049768006 · CUI 51047393 ("Testosaurus", "we") · Contact: support@testosaurus.dev
 
 1. The service
 
@@ -1692,29 +1929,31 @@ You need an account to use the service, and you must confirm your email address 
 
 3. Acceptable use
 
-You agree not to use the service to collect or process unlawful content, to spam or flood the submission endpoints, to probe or overload the infrastructure, or to resell the service without agreement. Automated use is supported through the documented API and MCP surfaces within your plan's limits; everything else that looks like abuse gets rate-limited or suspended.
+You agree not to use the service to collect or process unlawful content, to spam or flood the submission endpoints, to probe or overload the infrastructure, or to resell the service without agreement. Automated use is supported through the documented API and MCP surfaces within your plan's limits; everything else that looks like abuse gets rate-limited or suspended. Do not use reporter email addresses or the replies you send to reporters for marketing or unsolicited messages, and do not submit other people's addresses.
 
-You are the controller of your end-user data. Feedback, screenshots, and replays may contain personal data about the users of your application. You must have a lawful basis to collect it (including consent flows for screenshots and replay, which the widget supports), publish your own privacy notice, and mask personal data where required: mark it on your pages with data-testosaurus-mask or data-testosaurus-block, and keep secrets out of console messages and page titles. We process that data on your instructions as a processor; a data processing agreement is available on request for business customers.
+You are the controller of your end-user data. Feedback, screenshots, and replays may contain personal data about the users of your application. You must have a lawful basis to collect it (including consent flows for screenshots and replay, which the widget supports), publish your own privacy notice, and mask personal data where required: mark it on your pages with data-testosaurus-mask or data-testosaurus-block, and keep secrets out of console messages and page titles. We process that data on your instructions as a processor; our Data Processing Addendum forms part of these terms for that data.
 
 4. Billing
 
-Plans and allowances are published on the pricing page. Four resources are metered: submissions (accepted reports per month), AI usage (the input and output tokens of the model you select, at the catalog token rates plus 5%), storage (per GB-month) and seats (per seat-month). Each plan includes an allowance of each, and the rates beyond it are on the pricing page. All prices are in EUR. The Pro price includes VAT; for prepaid credit, VAT is added at checkout where it applies. Payments are processed by Link (Sold through Link, LLC), Stripe's checkout service. In the countries where Stripe Managed Payments covers the tax, Link is the merchant of record: it charges you, calculates and pays the VAT, and sends your receipts and invoices. In other countries, Goose Data S.R.L. is responsible for the tax, and Stripe sends the invoice in our name. Goose Data S.R.L. remains the seller of the service everywhere. We never see or store card numbers.
+Plans and allowances are published on the pricing page. Free costs nothing. Pro costs EUR 9 a month, VAT included, billed monthly. There is no usage billing, no overage and no top-ups; past an allowance, service stops or waits as described on the pricing page. All prices are in EUR. The Pro price includes VAT. Payments are processed by Link (Sold through Link, LLC), Stripe's checkout service. In the countries where Stripe Managed Payments covers the tax, Link is the merchant of record: it charges you, calculates and pays the VAT, and sends your receipts and invoices. In other countries, Goose Data S.R.L. is responsible for the tax, and Stripe sends the invoice in our name. Goose Data S.R.L. remains the seller of the service everywhere. We never see or store card numbers.
 
 Subscriptions renew monthly until cancelled. Cancellation and card management are self-serve in the customer portal and take effect at the end of the paid period; no proration refunds are issued mid-period. Each payment gets a receipt and, where required, a tax invoice by email: from Link where it is the merchant of record, otherwise from Stripe in our name. If payment fails, Stripe retries; accounts that remain unpaid are downgraded to the Free plan and its allowances and retention.
 
-Usage beyond an allowance is drawn from a prepaid balance, and only for resources where you have opted in to overage. Prepaid credit does not expire and, on every plan, also pays for coding runs. To ask for a refund, email support@testosaurus.dev or, where Link is the merchant of record, contact Link. Where Link is the merchant of record, it handles refund requests within 60 days of a payment and does not refund a change of mind; Link or Stripe may also refund a payment on its own. Consumers in the EU keep their statutory withdrawal rights. If a payment is refunded or reversed, by us, by Link or through a dispute, the credit it bought is removed from your balance, including credit already used, so the balance can go below zero until your next top-up covers it.
+Prepaid credit bought before this change stays on your balance, does not expire and pays for managed coding runs; VAT was added to it at checkout where it applied. To ask for a refund, email support@testosaurus.dev or, where Link is the merchant of record, contact Link. Where Link is the merchant of record, it handles refund requests within 60 days of a payment and does not refund a change of mind; Link or Stripe may also refund a payment on its own. Consumers in the EU keep their statutory withdrawal rights. If a payment is refunded or reversed, by us, by Link or through a dispute, the credit it bought is removed from your balance, including credit already used, so the balance can go below zero, and usage that draws on it stops until it is above zero again.
 
-Offers. Promotional credit, beta access, referral rewards and discounts, including the community discount, follow the offer terms shown when you receive or redeem them. They can expire as stated, have no cash value, and can be paused or ended for new redemptions. When beta access ends, the Free plan and its allowances apply. Beta access is free: it needs no card, and nothing is charged for it.
+Offers. Promotional credit, beta access, referral rewards and discounts follow the offer terms shown when you receive or redeem them. They can expire as stated, have no cash value, and can be paused or ended for new redemptions. When beta access ends, the Free plan and its allowances apply. Beta access is free: it needs no card, and nothing is charged for it.
 
 5. Plan limits and enforcement
 
-Each plan defines project limits, submission allowances, AI credit, storage and seats. You can select a stop-at-limit policy, opt into supported paid overage and set usage alert thresholds. Submission and AI allowances reset monthly. Storage and seats remain occupied until uploads or members are removed. Reaching a resource limit stops the corresponding new submissions, AI processing, uploads or invitations. Paid overage may draw from your balance as described on the pricing page.
+The pricing page lists each plan's limits: apps, teammates, AI-sorted reports a month, storage and retention. Report allowances reset monthly. Storage and teammates remain occupied until uploads or members are removed. Reports past an allowance are refused (on Free, and on Pro beyond 10,000 stored reports a month) or wait for sorting (on Pro beyond 1,000 AI-sorted reports a month, sorted from the 1st of next month). Reaching a limit also stops the corresponding new uploads or invitations. Nothing is charged beyond the plan price.
 
 6. Availability and support
 
 While in beta the service is provided without an uptime guarantee or SLA. We monitor the infrastructure and aim to keep it healthy, and support is best-effort via email, with faster response on paid plans. Enterprise SLAs, if any, are agreed in a separate document.
 
 7. Your data and intellectual property
+
+If you turn on reporter emails for an app, you are the controller of the email addresses reporters give: you must have a lawful basis, you must tell your users how you handle their address (the privacy-policy address you give is shown next to the field in the widget) and you must handle their requests. We send the confirmation, your replies and one fixed email on your instructions, and we help you answer requests. The Data Processing Addendum forms part of these terms for the personal data in your apps' reports.
 
 You own your feedback data. You grant us the limited licence needed to operate the service: storing it, using it to provide the AI features you enable (distillation, issue matching, coding runs), delivering it to your configured webhooks and integrations, and showing it to you. Reports and attachments are kept for the retention period of your plan, as the Privacy Policy describes.
 
@@ -1736,17 +1975,101 @@ The service is provided "as is" without warranties of merchantability, fitness f
 
 These terms are governed by the laws of Romania, with EU consumer-protection law applying where mandatory. We may update these terms; the current version is always on this page with its effective date, and material changes are announced in advance. Continued use after a change takes effect means acceptance.
 
+## Data Processing Addendum
+
+URL: https://testosaurus.dev/docs/dpa
+
+Data Processing Addendum
+
+Effective 2026-12-04 · Between Goose Data S.R.L., Strada Liviu Rebreanu nr. 10, Corp C, Camera 1, Bistriţa, jud. Bistriţa-Năsăud, Romania, Trade Registry J2024049768006, CUI 51047393 (the “processor”, “we”) and the customer who holds a Testosaurus account (the “controller”, “you”) · Contact: privacy@testosaurus.dev
+
+This addendum forms part of the Terms of Service and applies to the personal data we process for you when your apps' users send reports through the Testosaurus widget. It is written in plain English and is meant to meet Article 28(3) of the GDPR. It does not claim any certification. For your own account data, we are the controller; see the Privacy Policy.
+
+1. Subject matter and duration
+
+We process the personal data in the reports your apps collect, for as long as your account exists. When you delete a report, an app or your account, we delete the data as set out in section 9.
+
+2. Nature and purpose
+
+We collect, store, AI-sort and group, show and export reports, and, where you turn on reporter emails, send the confirmation, replies and fixed emails to the people who asked to hear back. We do this only to provide the service to you, on your instructions. The Terms, your settings in the dashboard and your use of the API and MCP tools are your documented instructions.
+
+3. Types of data and data subjects
+
+- Types of data: report text, the page address and title, console messages, browser details (user agent, viewport, language), optional screenshots and replays, optional reporter email addresses and the emails sent about a report.
+
+- Data subjects: your apps' users, and your team.
+
+4. Our duties as processor
+
+- Instructions. We process the data only on your documented instructions, unless the law requires otherwise; in that case we tell you first, unless the law forbids it. We tell you if we think an instruction breaks data protection law.
+
+- Confidentiality. Everyone at Goose Data S.R.L. who can reach the data is bound to confidentiality.
+
+- Security. We use these measures:
+
+- TLS for every connection to the service.
+
+- Access control: access to production data is limited to the people who run the service, and operator access is audited.
+
+- Masking and redaction in the widget: secrets and typed values are removed before a report leaves the browser, and the server applies the same rules.
+
+- Encrypted backups in a private bucket that expire after 30 days.
+
+- Retention limits: reports and attachments are purged automatically after the retention period of your plan, and reporter email addresses are erased as described in section 9.
+
+- Reporter email addresses are never shown to coding agents, webhooks or AI models, and we never use them for marketing.
+
+5. Sub-processors
+
+You give us general authorisation to use the sub-processors listed in section 5 of the Privacy Policy. For report data these are Cloudflare (hosting, storage, queues, email delivery and bot protection) and the Vercel AI Gateway with the model providers that run AI sorting. GitHub and Linear receive data only when you connect them and raise an issue or start a run. We email the account owner before a new sub-processor starts. If you object, you can close your account, and we delete your data as set out in section 9. Each sub-processor is bound by terms that give your data a level of protection comparable to this addendum, and we remain responsible for them.
+
+6. Help with data-subject requests
+
+If a person asks you to access, correct, delete, restrict or export their data, or objects to its processing, we help you answer through the export and deletion tools in the dashboard and, where those do not cover the request, on request. If a person writes to us about data we hold for you, we pass the request on to you.
+
+7. Help with security and impact assessments
+
+We help you meet your duties on security, breach notification, data protection impact assessments and prior consultation, taking into account the nature of the processing and the information we hold.
+
+8. Personal data breaches
+
+We tell you without undue delay after we become aware of a personal data breach that affects your data, and we give you what we know so you can assess it and, where required, notify your authority and the people affected.
+
+9. Deletion and return
+
+- You can export your reports as JSON at any time.
+
+- When you delete a report, an app or your account, we delete the related data. Deleted data can remain in encrypted backups, which age out within 30 days.
+
+- Reporter email addresses are erased 30 days after the fixed email, when the person stops emails, after 180 days, or together with the report.
+
+- The “never email me” list is kept by us as controller: it holds only a keyed hash of the address, to honour the person's request.
+
+10. Information and audits
+
+On request we give you the information needed to show that we meet this addendum, and we allow and contribute to audits that you or an auditor you appoint carry out, with reasonable notice, during business hours and without exposing other customers' data.
+
+11. Transfers outside the EEA
+
+Some processing happens outside the European Economic Area: the model providers behind the Vercel AI Gateway and Cloudflare's global network. Where this happens we rely on the providers' standard contractual clauses or an adequacy decision.
+
+12. Changes
+
+We may update this addendum; the current version is always on this page with its effective date, and material changes are announced in advance by email to the account owner.
+
 ## Privacy Policy
 
 URL: https://testosaurus.dev/docs/privacy-policy
 
 Privacy Policy
 
-Effective 2026-12-01 · Testosaurus is operated by Goose Data S.R.L., Strada Liviu Rebreanu nr. 10, Corp C, Camera 1, Bistriţa, jud. Bistriţa-Năsăud, Romania · Trade Registry J2024049768006 · CUI 51047393 ("Testosaurus", "we") · Contact: privacy@testosaurus.dev
+Effective 2026-12-04 · Testosaurus is operated by Goose Data S.R.L., Strada Liviu Rebreanu nr. 10, Corp C, Camera 1, Bistriţa, jud. Bistriţa-Năsăud, Romania · Trade Registry J2024049768006 · CUI 51047393 ("Testosaurus", "we") · Contact: privacy@testosaurus.dev
 
 1. Our two roles
 
-For your account data, Testosaurus is the controller: we decide why and how it is processed. For the feedback data your application's users submit through widgets you embed, you (the Testosaurus customer) are the controller and we are the processor, acting on your instructions. If you are an end-user who sent feedback through a widget on someone else's site, that site's operator is responsible for your data — their privacy notice applies, and this policy describes how we handle it on their behalf.
+For your account data, Testosaurus is the controller: we decide why and how it is processed. For the feedback data your application's users submit through widgets you embed, you (the Testosaurus customer) are the controller and we are the processor, acting on your instructions. If you are an end-user who sent feedback through a widget on someone else's site, that site's operator is responsible for your data — their privacy notice applies, and this policy describes how we handle it on their behalf. Our Data Processing Addendum sets out our duties as processor.
+
+This includes the email addresses of people who ask to hear back about a report: the app owner is the controller of those addresses and Goose Data S.R.L. is the processor. We are the controller only for the “never email me” list, which stores a keyed hash of the address to honour a person's request not to be emailed through Testosaurus (legal basis: legitimate interest and the right to object).
 
 2. What we collect
 
@@ -1754,7 +2077,7 @@ For your account data, Testosaurus is the controller: we decide why and how it i
 
 - Billing data: Stripe customer and subscription identifiers, the prepaid balance ledger and usage counters (accepted submissions, storage, AI usage). Your card, billing name, address and any tax ID are entered at Stripe Checkout and are not stored in our database.
 
-- Feedback data (submitted via the widget on your site): the report text, the page URL and title, user agent, viewport, language and recent console warnings and errors, cleaned of secrets as described in section 8, and optionally a screenshot and a session replay. Screenshots and replays are opt-in and require end-user consent in the widget.
+- Feedback data (submitted via the widget on your site): the report text, the page URL and title, user agent, viewport, language and recent console warnings and errors, cleaned of secrets as described in section 8, and optionally a screenshot and a session replay. Screenshots and replays are opt-in and require end-user consent in the widget. If an app turned on reporter emails and the person reporting ticks “Email me about this report”: their email address, the time and version of that consent, and the emails sent about the report.
 
 - Coding-run data: when you start a coding run, the report text and context, the repository files the agent reads and changes inside your own GitHub Actions runner, the agent's conversation with the model, test output and the resulting draft pull request.
 
@@ -1766,11 +2089,13 @@ For your account data, Testosaurus is the controller: we decide why and how it i
 
 - Operate the service: store, show, filter, group and export your feedback.
 
-- AI features you enable: report text, context and, where the selected model supports vision, the screenshot are sent through the Vercel AI Gateway to the model provider the project owner selected from the model catalog, to write the structured analysis (title, category, severity, summary, steps), to decide whether two reports describe one problem (issue matching) and, for coding runs, to let the agent investigate and change code. We never use your data to train models; model requests go through Vercel AI Gateway to the provider you select, under that provider's API terms.
+- AI features you enable: report text, context and, where the selected model supports vision, the screenshot are sent through the Vercel AI Gateway to the model provider that runs AI sorting (the platform's standard model on Free and Pro; a selected model on other plans and for coding runs), to write the structured analysis (title, category, severity, summary, steps), to decide whether two reports describe one problem (issue matching) and, for coding runs, to let the agent investigate and change code. We never use your data to train models; model requests go through Vercel AI Gateway to the provider you select, under that provider's API terms.
 
 - Coding runs: when you connect GitHub with the repo and workflow permissions and start a run, we install and dispatch a GitHub Actions workflow in your repository and open a draft pull request. Repository content is read inside your own GitHub Actions runner; the agent's conversation transits the AI Gateway to the model you selected. Testosaurus does not keep a copy of your repository; the model's responses are held only while a run is active.
 
-- Notify you: email alerts on high-severity reports, account and billing notices (Cloudflare Email) and webhook deliveries to URLs you configure.
+- Notify you: an email for every new report in your apps (on by default, and you can switch it off or limit it to high-severity reports), account and billing notices (Cloudflare Email) and webhook deliveries to URLs you configure.
+
+- Reporter emails: when a person ticks “Email me about this report”, we send them the confirmation, the team's replies and one email when the problem is fixed, on the app owner's behalf. We never use these addresses for marketing, and they are never shown to coding agents, webhooks or AI models.
 
 - Integrations: if you connect GitHub or Linear, issue payloads are sent to those services when you raise a report.
 
@@ -1784,7 +2109,7 @@ For your account data, Testosaurus is the controller: we decide why and how it i
 
 4. Legal bases (GDPR)
 
-Contract performance for account and service operation (Art. 6(1)(b)); legal obligation for accounting records (Art. 6(1)(c)); legitimate interests for security, abuse prevention, aggregate analytics and service improvement (Art. 6(1)(f)); consent, obtained by the widget, for screenshots and session replays (Art. 6(1)(a)). End-user feedback is processed under the site operator's instructions — their lawful basis covers the submission.
+Contract performance for account and service operation (Art. 6(1)(b)); legal obligation for accounting records (Art. 6(1)(c)); legitimate interests for security, abuse prevention, aggregate analytics and service improvement (Art. 6(1)(f)); consent, obtained by the widget, for screenshots and session replays and for reporter emails (Art. 6(1)(a)); for the “never email me” list, legitimate interest (Art. 6(1)(f)). End-user feedback is processed under the site operator's instructions — their lawful basis covers the submission.
 
 5. Processors, sub-processors and recipients
 
@@ -1792,7 +2117,7 @@ Contract performance for account and service operation (Art. 6(1)(b)); legal obl
 
 - Stripe, including Link — checkout, payments, VAT, receipts and invoices, and the customer portal. Where it is the merchant of record, Link acts under its own privacy policy.
 
-- Vercel AI Gateway and the model providers you select — model requests for analysis, issue matching and coding runs are routed through the Vercel AI Gateway to the provider whose model the project owner chose from the model catalog, under that provider's API terms.
+- Vercel AI Gateway and the model providers that run AI sorting (the platform's standard model on Free and Pro; a selected model on other plans and for coding runs) — model requests for analysis, issue matching and coding runs are routed through the Vercel AI Gateway to the provider of the model, under that provider's API terms.
 
 - StartCo (Romania) — our accountant, for Stripe's statements and payout reports and for the invoices Stripe issues in our name, which include the buyer's name, address and tax identifier.
 
@@ -1805,6 +2130,8 @@ Contract performance for account and service operation (Art. 6(1)(b)); legal obl
 Data is stored in Cloudflare D1 (metadata and feedback) and R2 (screenshots and replays) with edge locations worldwide.
 
 - Reports and attachments: reports, screenshots and replays are purged automatically 90 days after they were created on Free, 365 days on Pro and 3,650 days on Enterprise (the plan in force when the purge runs). Uploads not attached to a report are deleted 48 hours after upload.
+
+- Reporter emails: a reporter's address is erased 30 days after the fixed email, when the person stops emails, after 180 days, or when the report is deleted. The “never email me” list keeps only a keyed hash of the address.
 
 - Coding runs: summaries and test results are kept with their report until it is purged or deleted. Coding-run model transcripts are blanked when a run settles.
 
@@ -1820,7 +2147,7 @@ Deleting a project removes its reports, screenshots and replays, the issues they
 
 7. Your rights
 
-You can download a project as JSON at any time from settings → data → Export. The export has the project's settings, its reports (text, context and analysis) and a manifest of its screenshots and replays, not the media files themselves, which stay viewable in the dashboard while they are stored. Receipts and invoices for purchases come from Link by email or, where Stripe invoices in our name, from Stripe. You can delete a project or your entire account yourself. On top of that, EU residents have the usual GDPR rights: access, rectification, erasure, restriction, portability, and objection — write to privacy@testosaurus.dev. End-users should contact the site operator they submitted feedback to; we support operators in fulfilling such requests through export and deletion tools. You may also lodge a complaint with your data protection authority.
+You can download a project as JSON at any time from settings → data → Export. The export has the project's settings, its reports (text, context and analysis) and a manifest of its screenshots and replays, not the media files themselves, which stay viewable in the dashboard while they are stored. Receipts and invoices for purchases come from Link by email or, where Stripe invoices in our name, from Stripe. You can delete a project or your entire account yourself. On top of that, EU residents have the usual GDPR rights: access, rectification, erasure, restriction, portability, and objection — write to privacy@testosaurus.dev. People who reported a problem can use the stop link in every email we send them, and should contact the app owner they reported to, who decides about their data; we help the owner answer through export and deletion tools. You may also lodge a complaint with your data protection authority.
 
 8. Cookies, local storage and capture
 

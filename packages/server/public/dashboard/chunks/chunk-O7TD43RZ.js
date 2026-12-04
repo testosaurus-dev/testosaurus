@@ -1,1 +1,0 @@
-import{e as t}from"./chunk-FHW7K6A3.js";function n(e){return t("/api/storage",e?{project:e}:void 0)}function o(e){return t("/api/storage/top",e?{project:e}:void 0)}function i(e){return t("/api/storage/objects/"+encodeURIComponent(e),void 0,{method:"DELETE"})}function s(e){return t(`/api/projects/${e}/submissions`,void 0,{method:"DELETE"})}export{n as a,o as b,i as c,s as d};

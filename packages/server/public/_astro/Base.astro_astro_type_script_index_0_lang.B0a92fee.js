@@ -1,0 +1,1 @@
+fetch("/api/site-feedback-key",{credentials:"omit"}).then(e=>e.status===200?e.json():null).then(e=>{e&&typeof e.apiKey=="string"&&e.apiKey&&window.Testosaurus.init({endpoint:location.origin,apiKey:e.apiKey,showWelcome:!1})}).catch(()=>{});

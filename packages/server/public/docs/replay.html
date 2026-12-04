@@ -64,12 +64,14 @@
       <div class="sidebar-group">
         <h4>Resources</h4>
         <a href="/docs/pricing">Pricing & limits</a>
+        <a href="/docs/self-hosting">Self-hosting</a>
         <a href="/docs/changelog">Changelog</a>
       </div>
       <div class="sidebar-group">
         <h4>Legal</h4>
         <a href="/docs/terms">Terms of Service</a>
         <a href="/docs/privacy-policy">Privacy Policy</a>
+        <a href="/docs/dpa">Data Processing Addendum</a>
       </div></nav><div class="sidebar-bottom"><div class="sidebar-mascot"><img src="/assets/testo/testo-docs.png" alt="" width="64" height="64" loading="lazy" /><p>A little help.<br /><strong>A clearer next step.</strong></p></div><label class="theme-choice" hidden>Reading theme<select data-theme-choice aria-label="Reading theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></aside>
     </details>
     <main class="docs-main" id="main" tabindex="-1">
@@ -87,7 +89,7 @@
   <li><strong>DOM changes</strong> — element insertions, moves, and visibility so the playback reconstructs the page.</li>
   <li><strong>Interactions</strong> — clicks, input focus, scroll position, and route changes.</li>
 </ul>
-<p>The feedback widget itself is never recorded, so the tester's message and the widget's own interface stay out of the playback.</p>
+<p>The feedback widget itself is never recorded, so the user's message and the widget's own interface stay out of the playback.</p>
 
 <h2 id="masking">Masking<a class="heading-link" href="#masking" aria-label="Link to Masking"><span aria-hidden="true">#</span></a></h2>
 <p>Input, textarea and select values and text typed in rich-text editors (any <code>contenteditable</code> region) are masked: you see that a field was filled, not what was typed. A masked select shows its first option, not the visitor's choice. Hidden inputs (<code>&lt;input type="hidden"&gt;</code>), which often carry CSRF tokens or account ids, are left out. Other visible page text is recorded; add <code>data-testosaurus-mask</code> to mask an element's text or <code>data-testosaurus-block</code> to leave it out.</p>
@@ -119,7 +121,7 @@
 <a class="toc-level-2" href="#how-the-buffer-works" data-target="how-the-buffer-works">How the buffer works</a>
 <a class="toc-level-2" href="#playback" data-target="playback">Playback</a></nav><a class="toc-start" href="/dashboard/?auth=signup">Start free</a></aside>
   </div>
-  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>Testers report. Your agent fixes.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
+  <footer class="docs-footer"><div><a class="footer-brand" href="/">testosaurus<span aria-hidden="true">.</span></a><span>The report-a-problem button that gets bugs fixed.</span></div><nav aria-label="Footer"><a href="/docs/changelog">Changelog</a><a href="https://github.com/testosaurus-dev/testosaurus">Source code</a><a href="/docs/terms">Terms</a><a href="/docs/privacy-policy">Privacy Policy</a><a href="/docs/dpa">DPA</a><a href="mailto:support@testosaurus.dev">Contact</a></nav><span>© 2026 Goose Data S.R.L. · Romania (EU)</span></footer>
   <script src="/docs/assets/docs.js" defer></script>
   <script src="/testosaurus.latest.js"></script>
   <script src="/assets/site-widget.js" defer></script>
