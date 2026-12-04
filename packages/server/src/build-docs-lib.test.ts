@@ -142,7 +142,7 @@ describe('buildDocs', () => {
   });
 
   it('opens llms.txt with the tagline and the summary of the product', () => {
-    const summary = 'Testers report. Your agent fixes. A feedback widget for web apps in alpha and beta: testers report, Testosaurus groups and ranks the reports, and your coding agent fixes them over MCP. Optional managed coding runs open draft PRs in your GitHub Actions (beta, Node.js 22).';
+    const summary = 'The report-a-problem button that gets bugs fixed. Every report is grouped and counted, and the coding agent you already use fixes it. Flat price, AI sorting included, open source, made in the EU.';
     expect(docs.llms.split('\n').slice(0, 4)).toEqual(['# Testosaurus', '', `> ${summary}`, '']);
     expect(docs.llms).not.toContain('User feedback');
     expect(docs.llmsFull).not.toContain('User feedback');

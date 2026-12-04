@@ -17,7 +17,7 @@ describe('capture masking docs', () => {
     expect(html).not.toContain('should not be interpreted as a promise');
     expect(html).toContain('<h2>Redaction</h2>');
     expect(html).toContain('[U+202E]');
-    expect(html).toContain('even when the tester declines both captures');
+    expect(html).toContain('even when the user declines both captures');
   });
 
   it('replay says what masking leaves recorded and how the page address is redacted', () => {

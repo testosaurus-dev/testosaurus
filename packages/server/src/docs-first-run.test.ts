@@ -34,7 +34,6 @@ const read = (name: string): string => readFileSync(join(docsRoot, `${name}.html
 const section = (html: string, id: string): string => new RegExp(`<h2 id="${id}">[\\s\\S]*?(?=<h2|$)`).exec(html)?.[0] ?? '';
 
 const quickstart = read('quickstart');
-const pricing = read('pricing');
 const agents = read('agents');
 const liveDemo = read('live-demo');
 const changelog = readFileSync(join(docsRoot, '..', '..', 'public', 'docs', 'changelog.html'), 'utf8');
@@ -148,9 +147,9 @@ describe('quickstart step 4', () => {
 });
 
 describe('quickstart close and plugin notes', () => {
-  it('says testers need no account', () => {
+  it('says users need no account', () => {
     const done = plain(/<h2>Done<\/h2>[\s\S]*?(?=<h2)/.exec(quickstart)?.[0] ?? '');
-    expect(done).toContain('Testers do not need an account. Share your app’s URL; they use the button in the corner.');
+    expect(done).toContain('Your users do not need an account. Share your app’s URL; they use the “Report a problem” button in the corner.');
   });
 
   it('tells plugin users how to check the connection', () => {
@@ -168,6 +167,7 @@ describe('live demo page', () => {
     expect(text).not.toContain('read-only management key');
     expect(text).not.toContain('Run Testosaurus from your agent');
     expect(text).toContain('The demo project’s inbox is private.');
+    expect(text).toContain('the “Report a problem” button on the other docs pages sends to the Testosaurus team instead');
     expect(text).toContain('start free and follow the quickstart');
     expect(text).toContain('your reports appear in your dashboard and your agent reads them over MCP');
     expect(liveDemo).toContain('href="/docs/quickstart"');
@@ -175,50 +175,30 @@ describe('live demo page', () => {
 });
 
 describe('beta invitation section', () => {
-  const sections = [['quickstart', section(quickstart, 'beta-invitation')], ['pricing', section(pricing, 'beta-invitation')]] as const;
+  const html = section(quickstart, 'beta-invitation');
+  const text = plain(html);
 
-  it.each(sections)('%s has the section', (_name, html) => {
+  it('has the section', () => {
     expect(html).toMatch(/^<h2 id="beta-invitation">Got a beta invitation\?<\/h2>/);
   });
 
-  it.each(sections)('%s puts Free first and never calls it a trial that ends', (_name, html) => {
-    const text = plain(html);
+  it('puts Free first and never calls it a trial that ends', () => {
     expect(text).toContain('Start on Free.');
     expect(text).toContain('Free is not a trial and has no end date.');
     expect(text).not.toMatch(/required/i);
   });
 
-  it('keeps the quickstart to the upgrade path and sends the full rules to pricing', () => {
-    const html = section(quickstart, 'beta-invitation');
-    const text = plain(html);
+  it('keeps the quickstart to the upgrade path and sends the rest to pricing', () => {
     expect(text).toContain('Open the invitation link while you are signed in with the address that was invited');
-    expect(text).toContain(`upgrades the same account to Pro-level access (${PLANS.pro.projectLimit} projects, ${RESOURCES_BY_ID.submissions.included.pro.toLocaleString('en-US')} reports and €${RESOURCES_BY_ID.ai.included.pro / 1_000_000} of included AI analysis a month)`);
-    expect(text).toContain('with no card and nothing charged automatically');
-    expect(text).toContain('Your project, tokens and reports stay as they are.');
+    expect(text).toContain('it upgrades the same account to Pro-level access, with no card and nothing charged automatically.');
+    expect(text).toContain('Invited to the founder beta? You keep your free Pro-level access until its end date, with no card.');
+    expect(text).toContain('Your app, tokens and reports stay as they are.');
     expect(html).toContain('href="/docs/pricing#beta-invitation"');
+    expect(text).not.toMatch(/€|credit/);
   });
 
-  it('states the facts the code proves on the pricing page', () => {
-    const text = plain(section(pricing, 'beta-invitation'));
-    const allowance = 'of AI credit a month';
-    expect(text).toContain('Open the invitation link while you are signed in with the address that was invited.');
-    expect(text).toContain('Your project, tokens and reports stay as they are.');
-    expect(text).toContain(`${PLANS.pro.projectLimit} projects, ${RESOURCES_BY_ID.seats.included.pro} seats, ${RESOURCES_BY_ID.submissions.included.pro.toLocaleString('en-US')} reports a month, €${RESOURCES_BY_ID.ai.included.pro / 1_000_000} ${allowance}, ${RESOURCES_BY_ID.retention.included.pro}-day retention and no Testosaurus badge`);
-    expect(text).toContain('a one-time €10 AI grant');
-    expect(text).toContain('No card is needed and nothing is charged automatically.');
-    expect(text).toContain('until the end of the UTC month that contains the day 60 days after you claim');
-    expect(text).toContain(`${PLANS.free.projectLimit} project, ${RESOURCES_BY_ID.submissions.included.free} reports a month, €${RESOURCES_BY_ID.ai.included.free / 1_000_000} ${allowance} and ${RESOURCES_BY_ID.retention.included.free}-day retention`);
-    expect(text).toContain(`Reports older than ${RESOURCES_BY_ID.retention.included.free} days are removed by the next daily purge`);
-    expect(text).toContain('tied to one email address');
-    expect(text).toContain('expires after 7 days unless the founder picks a different time, up to 30 days');
-    expect(text).toContain('cannot be claimed by an account with paid billing');
-    expect(text).toContain('We extend founder beta accounts to 2027-03-31.');
-    expect(text).not.toMatch(/Dec(ember)? 31|2026-12-31/);
-  });
-
-  it('is linked from the pricing page and the quickstart', () => {
+  it('is linked from the quickstart', () => {
     expect(quickstart).toContain('href="#beta-invitation"');
-    expect(pricing).toContain('href="#beta-invitation"');
   });
 });
 

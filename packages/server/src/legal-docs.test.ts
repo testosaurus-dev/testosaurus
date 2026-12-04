@@ -22,9 +22,11 @@ function plain(html: string): string {
 
 const privacyHtml = read('docs-src/article/privacy-policy.html');
 const termsHtml = read('docs-src/article/terms.html');
+const dpaHtml = read('docs-src/article/dpa.html');
 const pricingHtml = read('docs-src/article/pricing.html');
 const privacy = plain(privacyHtml);
 const terms = plain(termsHtml);
+const dpa = plain(dpaHtml);
 const pricing = plain(pricingHtml);
 const deleted = plain(read('public/deleted.html'));
 const changelog = read('public/docs/changelog.html');
@@ -51,8 +53,9 @@ describe('effective dates', () => {
     expect(privacyDate).toBeDefined();
     expect(termsDate).toBeDefined();
     expect(privacyDate).not.toBe(PREVIOUS_EFFECTIVE_DATE);
-    expect(privacyDate).toBe('2026-12-01');
-    expect(termsDate).toBe('2026-12-01');
+    expect(privacyDate).toBe('2026-12-04');
+    expect(termsDate).toBe('2026-12-04');
+    expect(EFFECTIVE.exec(dpa)?.[1]).toBe('2026-12-04');
     expect((termsDate ?? '') > '2026-10-09').toBe(true);
     expect((privacyDate ?? '') >= (termsDate ?? '')).toBe(true);
   });
@@ -157,7 +160,7 @@ describe('Privacy Policy', () => {
   it('says in the owner words that sign-up sets a one-hour cookie so that the confirmation link signs in only the browser that signed up', () => {
     const cookies = plain(/<h2>8\. Cookies, local storage and capture<\/h2>[\s\S]*?(?=<h2>9\.)/.exec(privacyHtml)?.[0] ?? '');
     expect(cookies).toContain('The dashboard uses a session cookie for sign-in. During sign-up we also set a cookie for one hour, so that the confirmation link signs in only the browser you signed up in. We use no advertising cookies');
-    expect(privacy).toMatch(/Effective 2026-12-01/);
+    expect(privacy).toMatch(/Effective 2026-12-04/);
     const entry = new RegExp('<h2 id="2026-10-17">[\\s\\S]*?(?=<h2|$)').exec(changelog)?.[0] ?? '';
     expect(plain(entry)).toContain('during sign-up we set a cookie for one hour so that the confirmation link signs in only the browser you signed up in');
     expect(changelog.match(/<h2 id="2026-10-17">/g)).toHaveLength(1);
@@ -165,12 +168,67 @@ describe('Privacy Policy', () => {
 
   it('names the pull request state reads of the connected repository and keeps the effective date', () => {
     expect(privacy).toMatch(/state of pull requests[^.]*connected repository[^.]*up to 30 days/);
-    expect(privacy).toMatch(/Effective 2026-12-01/);
+    expect(privacy).toMatch(/Effective 2026-12-04/);
   });
 
   it('keeps the training promise exactly as the owner approved it', () => {
     expect(privacy).toContain('We never use your data to train models; model requests go through Vercel AI Gateway to the provider you select, under that provider\'s API terms.');
     expect(privacy).not.toMatch(/configurable per deployment/i);
+  });
+});
+
+describe('reporter emails in the Privacy Policy', () => {
+  it('names the roles, the data, the use and the retention', () => {
+    expect(privacy).toContain('the app owner is the controller of those addresses and Goose Data S.R.L. is the processor');
+    expect(privacy).toContain('We are the controller only for the “never email me” list, which stores a keyed hash of the address');
+    expect(privacy).toContain('their email address, the time and version of that consent, and the emails sent about the report');
+    expect(privacy).toContain('We never use these addresses for marketing');
+    expect(privacy).toMatch(/never shown to coding agents, webhooks or AI models/);
+    expect(privacy).toContain('a reporter\'s address is erased 30 days after the fixed email, when the person stops emails, after 180 days, or when the report is deleted');
+    expect(privacy).toContain('People who reported a problem can use the stop link in every email we send them');
+    expect(privacy).toContain('the model provider that runs AI sorting (the platform\'s standard model on Free and Pro; a selected model on other plans and for coding runs)');
+    expect(privacyHtml).toContain('href="/docs/dpa"');
+    expect(privacy).toContain('an email for every new report in your apps');
+  });
+});
+
+describe('Data Processing Addendum', () => {
+  it('is in the manifest under Legal and linked from the footer, the terms and the privacy policy', () => {
+    const manifest = JSON.parse(read('docs-src/manifest.json')) as { groups: Array<{ name: string; pages: string[] }>; pages: Record<string, { title: string }> };
+    expect(manifest.groups.find((group) => group.name === 'Legal')?.pages).toContain('dpa');
+    expect(manifest.pages.dpa.title).toBe('Data Processing Addendum');
+    expect(read('docs-src/skeleton.html')).toContain('href="/docs/dpa"');
+    expect(termsHtml).toContain('href="/docs/dpa"');
+    expect(privacyHtml).toContain('href="/docs/dpa"');
+  });
+
+  it('covers the Article 28(3) subjects', () => {
+    for (const phrase of [
+      'Goose Data S.R.L.',
+      'documented instructions',
+      'bound to confidentiality',
+      'TLS',
+      'Encrypted backups in a private bucket that expire after 30 days',
+      'general authorisation',
+      'We email the account owner before a new sub-processor starts',
+      'close your account',
+      'without undue delay',
+      'age out within 30 days',
+      'audits',
+      'standard contractual clauses or an adequacy decision'
+    ]) expect(dpa, phrase).toContain(phrase);
+  });
+
+  it('pins the reporter email retention numbers that the server enforces', () => {
+    expect(dpa).toContain('Reporter email addresses are erased 30 days after the fixed email, when the person stops emails, after 180 days, or together with the report.');
+    expect(plain(read('docs-src/article/widget-customization.html'))).toContain('30 days after the fixed email, when the reporter stops emails, after 180 days, or together with the report');
+  });
+
+  it('claims no compliance, certification or EU hosting anywhere in the legal pages', () => {
+    for (const text of [dpa, privacy, terms]) {
+      expect(text).not.toMatch(/compliant|certified|certification of|EU-hosted|hosted in the EU/i);
+    }
+    expect(dpa).toContain('It does not claim any certification.');
   });
 });
 
@@ -195,10 +253,23 @@ describe('Terms of Service', () => {
     expect(terms).toMatch(/invite code[^.]*optional|optional[^.]*invite code/i);
   });
 
-  it('lists the metered resources and links the pricing page', () => {
-    for (const resource of ['submissions', 'AI usage', 'storage', 'seat']) expect(terms.toLowerCase(), resource).toContain(resource.toLowerCase());
+  it('states the flat price and links the pricing page', () => {
     expect(termsHtml).toContain('href="/docs/pricing"');
-    expect(terms).toContain('catalog');
+    expect(terms).toContain('Free costs nothing. Pro costs EUR 9 a month, VAT included, billed monthly. There is no usage billing, no overage and no top-ups; past an allowance, service stops or waits as described on the pricing page.');
+    expect(terms).toContain('Prepaid credit bought before this change stays on your balance, does not expire and pays for managed coding runs');
+    expect(terms).not.toMatch(/community discount|catalog token rates|plus 5%|opted in to overage|seat-month/i);
+  });
+
+  it('says what happens at a plan limit', () => {
+    expect(terms).toContain('Reports past an allowance are refused (on Free, and on Pro beyond 10,000 stored reports a month) or wait for sorting (on Pro beyond 1,000 AI-sorted reports a month, sorted from the 1st of next month).');
+    expect(terms).toContain('Nothing is charged beyond the plan price.');
+  });
+
+  it('puts the reporter email duties on the customer and ties in the DPA', () => {
+    expect(terms).toContain('do not use reporter email addresses or the replies you send to reporters for marketing or unsolicited messages, and do not submit other people\'s addresses');
+    expect(terms).toContain('you are the controller of the email addresses reporters give: you must have a lawful basis, you must tell your users how you handle their address (the privacy-policy address you give is shown next to the field in the widget) and you must handle their requests');
+    expect(termsHtml).toContain('href="/docs/dpa"');
+    expect(terms).toContain('The Data Processing Addendum forms part of these terms for the personal data in your apps\' reports.');
   });
 
   it('describes the downgrade to Free with its allowance and retention', () => {
@@ -206,7 +277,7 @@ describe('Terms of Service', () => {
   });
 
   it('says who sells, who charges and who handles the tax, scoped to the countries Stripe Managed Payments covers', () => {
-    expect(terms).toContain("All prices are in EUR. The Pro price includes VAT; for prepaid credit, VAT is added at checkout where it applies. Payments are processed by Link (Sold through Link, LLC), Stripe's checkout service. In the countries where Stripe Managed Payments covers the tax, Link is the merchant of record: it charges you, calculates and pays the VAT, and sends your receipts and invoices. In other countries, Goose Data S.R.L. is responsible for the tax, and Stripe sends the invoice in our name. Goose Data S.R.L. remains the seller of the service everywhere. We never see or store card numbers.");
+    expect(terms).toContain("All prices are in EUR. The Pro price includes VAT. Payments are processed by Link (Sold through Link, LLC), Stripe's checkout service. In the countries where Stripe Managed Payments covers the tax, Link is the merchant of record: it charges you, calculates and pays the VAT, and sends your receipts and invoices. In other countries, Goose Data S.R.L. is responsible for the tax, and Stripe sends the invoice in our name. Goose Data S.R.L. remains the seller of the service everywhere. We never see or store card numbers.");
     expect(terms).not.toContain('exclude VAT');
     expect(terms).not.toContain('which are your responsibility');
     expect(terms).not.toMatch(/seller of record/i);
@@ -228,7 +299,7 @@ describe('Terms of Service', () => {
   });
 
   it('covers offers, AI uses, deletion, export and masking', () => {
-    expect(terms).toMatch(/promotional|community discount/i);
+    expect(terms).toMatch(/promotional/i);
     expect(terms).toMatch(/offer terms/i);
     expect(terms).toMatch(/distillation, issue matching, coding runs/);
     expect(terms).toMatch(/forfeit/i);

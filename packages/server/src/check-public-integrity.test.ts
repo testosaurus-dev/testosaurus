@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { execPath } from 'node:process';
@@ -38,8 +38,8 @@ async function cleanTree(): Promise<{ publicRoot: string; marketingRoot: string;
   dirs.push(root);
   const publicRoot = join(root, 'public');
   const marketingRoot = join(root, 'marketing-src');
-  await put(publicRoot, 'assets/site-widget.js', `window.Testosaurus.init({ endpoint: location.origin, apiKey: '${demoKey}', showWelcome: false });\n`);
-  await put(publicRoot, 'index.html', '<a href="/docs/">Docs</a><a href="/docs/quickstart">Quickstart</a><script src="/assets/site-widget.js" defer></script>');
+  await put(publicRoot, 'assets/demo-widget.js', `window.Testosaurus.init({ endpoint: location.origin, apiKey: '${demoKey}', showWelcome: false });\n`);
+  await put(publicRoot, 'index.html', '<a href="/docs/">Docs</a><a href="/docs/quickstart">Quickstart</a><script src="/assets/demo-widget.js" defer></script>');
   await put(publicRoot, 'docs/index.html', '<a href="/docs/quickstart#install">Install</a><a href="/docs/agent-skill.md">Skill</a><link rel="stylesheet" href="/docs/assets/docs.css">');
   await put(publicRoot, 'docs/quickstart.html', '<a href="/docs/quickstart.html">Self</a>');
   await put(publicRoot, 'docs/agent-skill.md', 'Connect to https://testosaurus.dev/mcp. See the [quickstart](/docs/quickstart).\n');
@@ -115,12 +115,25 @@ describe('check-public-integrity', () => {
     expect(result.output).toMatch(/widget\.js/);
   });
 
-  it('fails when the site widget holds no demo key', async () => {
+  it('fails when the demo widget holds no demo key', async () => {
     const { publicRoot, args } = await cleanTree();
-    await put(publicRoot, 'assets/site-widget.js', 'window.Testosaurus.init({ endpoint: location.origin });\n');
+    await put(publicRoot, 'assets/demo-widget.js', 'window.Testosaurus.init({ endpoint: location.origin });\n');
     const result = await run(args);
     expect(result.code).not.toBe(0);
-    expect(result.output).toMatch(/site-widget\.js/);
+    expect(result.output).toMatch(/demo-widget\.js/);
+  });
+
+  it('accepts a _redirects file beside the public pages', async () => {
+    const { publicRoot, args } = await cleanTree();
+    await put(publicRoot, '_redirects', '/docs/connect /docs/connect.md 301\n');
+    const result = await run(args);
+    expect(result.output).not.toContain('FAIL');
+    expect(result.code).toBe(0);
+  });
+
+  it('keeps the connect redirect in the shipped _redirects file', async () => {
+    const shipped = await readFile(join(serverRoot, 'public', '_redirects'), 'utf8');
+    expect(shipped.split('\n')).toContain('/docs/connect /docs/connect.md 301');
   });
 
   it('ignores a dead /docs/ href without --links', async () => {

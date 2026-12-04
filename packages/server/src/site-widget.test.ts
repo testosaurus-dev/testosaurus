@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const serverRoot = fileURLToPath(new URL('..', import.meta.url));
 const marketingSrc = join(serverRoot, '..', 'marketing', 'src');
 const siteWidget = join(serverRoot, 'public', 'assets', 'site-widget.js');
+const demoWidget = join(serverRoot, 'public', 'assets', 'demo-widget.js');
 const marketingWidget = join(marketingSrc, 'scripts', 'widget.js');
 const pagesWithWidget = ['docs-src/skeleton.html', 'public/404.html', 'public/deleted.html'];
 const publicPagesWithWidget = pagesWithWidget.slice(1).map((page) => join(serverRoot, page));
@@ -39,22 +40,38 @@ async function keysIn(files: string[]): Promise<Map<string, string[]>> {
 }
 
 async function demoKey(): Promise<string> {
-  const keys = [...(await readFile(siteWidget, 'utf8')).matchAll(KEY_PATTERN)].map((match) => match[0]);
+  const keys = [...(await readFile(demoWidget, 'utf8')).matchAll(KEY_PATTERN)].map((match) => match[0]);
   expect(keys).toHaveLength(1);
   const [key = ''] = keys;
   return key;
 }
 
-describe('site demo widget', () => {
-  it('initialises the widget once with the demo key', async () => {
+describe('site widget', () => {
+  it('fetches the dogfood key at runtime and initialises the widget only on a 200', async () => {
     const source = await readFile(siteWidget, 'utf8');
+    expect(source).toContain("fetch('/api/site-feedback-key', { credentials: 'omit' })");
+    expect(source).toContain('response.status === 200');
+    expect(source.match(/Testosaurus\.init\(/g)).toHaveLength(1);
+    expect(source).toContain('endpoint: location.origin');
+    expect(source).toContain('apiKey: body.apiKey');
+    expect(source).toContain('showWelcome: false');
+    expect(source).toContain('.catch(() => {})');
+    expect(source).not.toMatch(KEY_PATTERN);
+  });
+
+  it('initialises the demo widget once with the demo key', async () => {
+    const source = await readFile(demoWidget, 'utf8');
     expect(source.match(/Testosaurus\.init\(/g)).toHaveLength(1);
     expect(source).toContain('endpoint: location.origin');
     expect(source).toContain(`apiKey: '${await demoKey()}'`);
     expect(source).toContain('showWelcome: false');
   });
 
-  it('is the only key in docs sources, the 404 and deleted pages and the marketing sources', async () => {
+  it('keeps the landing page script identical in behaviour to the site widget', async () => {
+    expect(await readFile(marketingWidget, 'utf8')).toBe(await readFile(siteWidget, 'utf8'));
+  });
+
+  it('holds the demo key only in the demo widget, never in docs sources, the 404 and deleted pages or the marketing sources', async () => {
     const files = [
       ...(await filesUnder(join(serverRoot, 'docs-src'))),
       ...publicPagesWithWidget,
@@ -62,16 +79,11 @@ describe('site demo widget', () => {
       ...(await filesUnder(marketingSrc))
     ];
     const keys = await keysIn(files);
-    expect([...keys.keys()], JSON.stringify(Object.fromEntries(keys))).toEqual([await demoKey()]);
-  });
-
-  it('uses the same key on the landing page', async () => {
-    const keys = (await readFile(marketingWidget, 'utf8')).match(KEY_PATTERN) ?? [];
-    expect(keys).toEqual([await demoKey()]);
+    expect([...keys.keys()], JSON.stringify(Object.fromEntries(keys))).toEqual([]);
   });
 
   it('never mentions the revoked key in the sources', async () => {
-    const files = [...(await filesUnder(join(serverRoot, 'docs-src'))), ...publicPagesWithWidget, siteWidget, ...(await filesUnder(marketingSrc))];
+    const files = [...(await filesUnder(join(serverRoot, 'docs-src'))), ...publicPagesWithWidget, siteWidget, demoWidget, ...(await filesUnder(marketingSrc))];
     for (const file of files) {
       expect(await readFile(file, 'utf8'), file).not.toContain(REVOKED_KEY_PREFIX);
     }
@@ -81,6 +93,24 @@ describe('site demo widget', () => {
     const article = await readFile(join(serverRoot, 'docs-src', 'article', 'live-demo.html'), 'utf8');
     expect(article).not.toMatch(/same script tag|init call as the quickstart/);
     expect(article).toContain('the same SDK the quickstart installs');
+  });
+
+  it('loads the demo widget on the live demo page and the site widget everywhere else', async () => {
+    const { buildDocs } = await import('../scripts/build-docs-lib.mjs');
+    const manifest = JSON.parse(await readFile(join(serverRoot, 'docs-src', 'manifest.json'), 'utf8'));
+    const skeleton = await readFile(join(serverRoot, 'docs-src', 'skeleton.html'), 'utf8');
+    const articles: Record<string, string> = {};
+    for (const key of Object.keys(manifest.pages)) articles[key] = key === 'changelog' ? '<h1>Changelog</h1>' : await readFile(join(serverRoot, 'docs-src', 'article', `${key}.html`), 'utf8');
+    const { pages } = buildDocs({ manifest, skeleton, articles, sdkHash: 'testhash' });
+    for (const page of pages) {
+      if (page.key === 'live-demo') {
+        expect(page.html).toContain('<script src="/assets/demo-widget.js" defer></script>');
+        expect(page.html).not.toContain('/assets/site-widget.js');
+      } else {
+        expect(page.html, page.key).toContain('<script src="/assets/site-widget.js" defer></script>');
+        expect(page.html, page.key).not.toContain('demo-widget.js');
+      }
+    }
   });
 
   it.each(pagesWithWidget)('%s loads the shared widget after the SDK with no inline init', async (page) => {
