@@ -60,7 +60,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
 .tag:hover { background: var(--tsto-hover-bg); }
 .tag.active { background: var(--tsto-accent); color: var(--tsto-accent-text); border-color: var(--tsto-accent); }
 #root.surface-light :focus-visible { outline-color: var(--tsto-panel-fg); box-shadow: 0 0 0 2px var(--tsto-accent); }
-#root.surface-light #raw:focus-visible { outline-offset: 3px; }
+#root.surface-light #raw:focus-visible, #root.surface-light #reporter-email:focus-visible { outline-offset: 3px; }
 #root.surface-light.launcher-dino #fab:focus-visible { box-shadow: none; }
 #root.surface-light.launcher-dino #fab:focus-visible #fab-hit { outline-color: var(--tsto-panel-fg); box-shadow: 0 0 0 2px var(--tsto-accent); }
 #root.surface-light .tag.active { border-color: var(--tsto-panel-fg); }
@@ -82,6 +82,11 @@ button.ghost:hover { background: var(--tsto-hover-bg); border-color: var(--tsto-
 .capture-edit { color: var(--tsto-panel-fg); font-weight: 600; }
 .consent-row { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; font-size: 12px; line-height: 20px; color: var(--tsto-muted-strong); cursor: pointer; }
 .consent-row input { accent-color: var(--tsto-accent); width: 16px; height: 16px; margin: 2px 0; flex: 0 0 auto; }
+#reporter { display: flex; flex-direction: column; gap: 4px; }
+#reporter-details { display: flex; flex-direction: column; gap: 6px; }
+#reporter-email { width: 100%; min-height: 36px; border: 1px solid var(--tsto-field-border); border-radius: 8px; padding: 6px 10px; font-size: 14px; background: var(--tsto-field-bg); color: var(--tsto-panel-fg); }
+#reporter-email:focus-visible { outline-offset: 1px; }
+#reporter-note a { color: var(--tsto-muted-strong); text-decoration: underline; }
 #actions { display: flex; justify-content: flex-end; }
 #submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; }
 #status { font-size: 12px; line-height: 1.5; color: var(--tsto-muted-strong); overflow-wrap: anywhere; }
@@ -126,6 +131,7 @@ button.ghost:hover { background: var(--tsto-hover-bg); border-color: var(--tsto-
   #panel { padding-inline: 18px; border-radius: 16px; }
   #header .icon-btn { width: 40px; height: 40px; }
   #raw { font-size: 16px; min-height: 100px; }
+  #reporter-email { font-size: 16px; min-height: 40px; }
   .tag { min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {

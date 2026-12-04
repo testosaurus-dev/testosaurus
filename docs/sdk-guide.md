@@ -34,6 +34,7 @@ Testosaurus.init({
 | `apiKey` | string | — | required — the project's public app token (`pk_…`) |
 | `position` | `'bottom-right' \| 'bottom-left'` | the project's widget setting | where the launcher sits; overrides the server-side theme position (see [Customization](#customization-widget-theme)) |
 | `showWelcome` | boolean | automatic | `false` never shows the first-visit welcome bubble |
+| `reporterEmail` | string | none | prefills the "Your email" field when reporter emails are on (see [Reporter emails](#reporter-emails)); it never ticks the box |
 
 If `apiKey` is missing or empty, `init` logs `[testosaurus] init requires an apiKey; widget not mounted` and returns without mounting the widget. Other console lines (`could not load the project config`, `bot protection is still being set up for this project`, `report rejected`, `queued report dropped`, ...) are listed with their fixes in the public Troubleshooting page.
 
@@ -126,12 +127,26 @@ Session replay is a separate, opt-in capture of recent page activity, recorded w
 
 The dashboard renders the replay with `rrweb-player` when a submission's `context.replayRef` is present.
 
+## Reporter emails
+
+An app owner can turn on reporter emails (off by default) and must give a privacy-policy URL. `GET /api/config` then returns `reporterContact: { appName, privacyUrl }`; otherwise it is `null` (a missing field counts as `null`). `GET /api/config` also returns `captures`; when it is `false` the widget hides the screenshot and replay options (no capture button, consent prompts or uploads) and the context note drops them.
+
+When `reporterContact` is set, the panel shows an unticked checkbox, **Email me about this report**, on every new report. Ticking it reveals **Your email** (prefilled from the `reporterEmail` init option, or from an address typed earlier on the same page; memory only, never `localStorage`) and a note: the app gets the address to reply about this report and to tell the reporter when it is fixed, every email has a link to stop them, and a **Privacy** link opens the app's privacy URL. A ticked box with an invalid address keeps **Send** disabled and says why.
+
+The submit payload gains an optional field, sent only when the box is ticked and the address is valid:
+
+```json
+{ "reporter": { "email": "ada@example.com", "consent": true, "consentVersion": 1 } }
+```
+
+`consentVersion` identifies the wording the reporter saw (currently `1`); the server rejects any other value, `consent: false` and extra keys. The address is never part of `raw` or `context`, and is stored only for that report. After a successful send the widget says "Sent. Check your inbox for a confirmation." and unticks the box. A report that is queued offline keeps its `reporter` field in the queue until it is delivered or dropped.
+
 ## Offline queue
 
 Reports are delivered over the network; when they can't be, they queue locally:
 
 - Each report gets a random `clientSubmissionId` when it is created and keeps it in the queue, so the server recognises a retry of a report it already received (`200` with the first id).
-- Pending payloads are stored in `localStorage['testosaurus:pending']`; the queue holds **at most 5** items and the oldest is dropped when a 6th is enqueued.
+- Pending payloads are stored in `localStorage['testosaurus:pending']` (a report with reporter emails on keeps its `reporter` field there until it is delivered or dropped); the queue holds **at most 5** items and the oldest is dropped when a 6th is enqueued.
 - A **network failure**, a timeout (30 s for a report), a `408` or a `5xx` queues the payload; it is flushed when the browser comes back online, after another report is delivered, and on the next page load.
 - A rejection that retrying cannot fix (`400`, `401`, `404`, `413`, `422`, `403 domain_mismatch`) logs `[testosaurus] report rejected` with the status, the code and a hint and is not queued; a saved report that is later refused is dropped with `[testosaurus] queued report dropped`. A `429 rate_limited` is retried, a quota refusal is dropped, and a failed bot-protection check is kept for at most three attempts.
 

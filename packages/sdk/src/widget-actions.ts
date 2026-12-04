@@ -5,10 +5,16 @@ import { getReplayConsent } from './replayConsent';
 import { isWelcomeDucked, markWelcomeDucked, markWelcomeSeen, shouldShowWelcome } from './welcome';
 import { RESULT_ERROR_ART, RESULT_SUCCESS_ART } from './result-art';
 import { isLinkOnly, LINK_ONLY_MESSAGE } from './submit-flow';
+import { REPORTER_CONSENT_VERSION, type ReporterContact } from '@testosaurus/shared';
 
 export const UNAVAILABLE_MESSAGE = "Feedback isn't available on this page yet.";
 const QUEUED_MESSAGE = "Saved. It will send when you're back online.";
 const RETRYING_MESSAGE = "Saved. We'll send it again shortly.";
+export const REPORTER_INVALID_MESSAGE = 'Enter a valid email, or untick \u201cEmail me about this report\u201d.';
+const REPORTER_SENT_MESSAGE = 'Sent. Check your inbox for a confirmation.';
+const EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+
+let typedReporterEmail = '';
 
 export interface WidgetElements {
   host: HTMLElement;
@@ -30,6 +36,9 @@ export interface WidgetElements {
   closePanel: HTMLButtonElement;
   activeConsent: HTMLElement;
   resizeHandle: HTMLElement;
+  reporterOptin: HTMLInputElement | null;
+  reporterDetails: HTMLElement | null;
+  reporterEmail: HTMLInputElement | null;
 }
 
 export interface WidgetUiState {
@@ -53,11 +62,50 @@ export function setResultState(elements: WidgetElements, state: 'success' | 'err
   elements.resultImg.alt = state === 'success' ? 'Report sent' : 'Report could not be sent';
 }
 
+function reporterContact(elements: WidgetElements): ReporterContact | null | 'invalid' {
+  if (!elements.reporterOptin?.checked) return null;
+  const email = (elements.reporterEmail?.value ?? '').trim();
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) return 'invalid';
+  return { email: email.toLowerCase(), consent: true, consentVersion: REPORTER_CONSENT_VERSION };
+}
+
+export function canSend(elements: WidgetElements, deps: WidgetDeps): boolean {
+  return deps.configured && elements.raw.value.trim().length > 0 && reporterContact(elements) !== 'invalid';
+}
+
+function syncReporterStatus(elements: WidgetElements): void {
+  if (reporterContact(elements) === 'invalid') {
+    elements.status.textContent = REPORTER_INVALID_MESSAGE;
+  } else if (elements.status.textContent === REPORTER_INVALID_MESSAGE) {
+    elements.status.textContent = '';
+  }
+}
+
+export function attachReporterBehavior(elements: WidgetElements, deps: WidgetDeps): void {
+  const { reporterOptin, reporterDetails, reporterEmail } = elements;
+  if (!reporterOptin || !reporterDetails || !reporterEmail) return;
+  reporterEmail.value = typedReporterEmail || deps.reporterEmail || '';
+  const refresh = (): void => {
+    reporterDetails.hidden = !reporterOptin.checked;
+    syncReporterStatus(elements);
+    if (deps.configured) elements.submit.disabled = !canSend(elements, deps);
+  };
+  reporterOptin.addEventListener('change', () => {
+    refresh();
+    if (reporterOptin.checked) reporterEmail.focus();
+  });
+  reporterEmail.addEventListener('input', () => {
+    typedReporterEmail = reporterEmail.value;
+    refresh();
+  });
+}
+
 function needsConsentWizard(deps: WidgetDeps): boolean {
-  return deps.mode !== 'active' && deps.theme.consentStyle === 'wizard' && (getConsentState() === 'pending' || getReplayConsent() === 'pending');
+  return deps.captures && deps.mode !== 'active' && deps.theme.consentStyle === 'wizard' && (getConsentState() === 'pending' || getReplayConsent() === 'pending');
 }
 
 function showConsentUi(elements: WidgetElements, deps: WidgetDeps): void {
+  if (!deps.captures) return;
   updateCaptureSettings(elements, deps.mode);
   if (deps.mode === 'active') return;
   if (elements.panel.hidden) return;
@@ -418,9 +466,10 @@ export function attachRawInputBehavior(elements: WidgetElements, deps: WidgetDep
       elements.status.textContent = UNAVAILABLE_MESSAGE;
       return;
     }
-    elements.submit.disabled = elements.raw.value.trim().length === 0;
+    elements.submit.disabled = !canSend(elements, deps);
     elements.status.textContent = '';
     elements.status.classList.remove('error');
+    syncReporterStatus(elements);
     elements.testoResult.classList.remove('visible');
     setResultState(elements, 'success');
   });
@@ -456,7 +505,7 @@ export function attachSubmitBehavior(elements: WidgetElements, deps: WidgetDeps,
       elements.status.classList.add('error');
       return;
     }
-    const promptsMode = deps.theme.consentStyle === 'prompts';
+    const promptsMode = deps.captures && deps.theme.consentStyle === 'prompts';
     const consentPending = promptsMode && deps.mode !== 'active' && getConsentState() === 'pending';
     const replayPending = promptsMode && deps.mode !== 'active' && getReplayConsent() === 'pending';
     if (consentPending || replayPending) {
@@ -467,9 +516,14 @@ export function attachSubmitBehavior(elements: WidgetElements, deps: WidgetDeps,
       setTimeout(() => clearNudge(elements), 700);
       return;
     }
-    if (deps.mode !== 'active' && deps.theme.consentStyle === 'checkboxes') {
+    if (deps.captures && deps.mode !== 'active' && deps.theme.consentStyle === 'checkboxes') {
       if (getConsentState() === 'pending') deps.onConsentChange(false);
       if (getReplayConsent() === 'pending') deps.onReplayConsentChange(false);
+    }
+    const reporter = reporterContact(elements);
+    if (reporter === 'invalid') {
+      syncReporterStatus(elements);
+      return;
     }
     elements.submit.disabled = true;
     elements.submit.setAttribute('aria-busy', 'true');
@@ -478,12 +532,17 @@ export function attachSubmitBehavior(elements: WidgetElements, deps: WidgetDeps,
     elements.status.textContent = 'Sending…';
     let result: SubmitResult;
     try {
-      result = await deps.onSubmit(elements.raw.value.trim(), [...selected]);
+      result = await deps.onSubmit(elements.raw.value.trim(), [...selected], reporter ?? undefined);
     } catch {
       result = { ok: false, reason: 'Could not send the report. Your message is saved here; try again.' };
     }
     if (result.ok) {
-      elements.status.textContent = result.queued ? (result.retrying ? RETRYING_MESSAGE : QUEUED_MESSAGE) : 'Thanks — report sent';
+      const sent = reporter ? REPORTER_SENT_MESSAGE : 'Thanks — report sent';
+      elements.status.textContent = result.queued ? (result.retrying ? RETRYING_MESSAGE : QUEUED_MESSAGE) : sent;
+      if (reporter && elements.reporterOptin && elements.reporterDetails) {
+        elements.reporterOptin.checked = false;
+        elements.reporterDetails.hidden = true;
+      }
       elements.raw.value = '';
       selected.clear();
       elements.shadow.querySelectorAll('.tag').forEach((b) => {
@@ -501,7 +560,7 @@ export function attachSubmitBehavior(elements: WidgetElements, deps: WidgetDeps,
     }
     elements.raw.disabled = false;
     elements.submit.removeAttribute('aria-busy');
-    elements.submit.disabled = elements.raw.value.trim().length === 0;
+    elements.submit.disabled = !canSend(elements, deps);
   });
 }
 

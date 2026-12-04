@@ -5,6 +5,8 @@ export interface InitOptions {
   apiKey: string;
   position?: 'bottom-right' | 'bottom-left';
   showWelcome?: boolean;
+  /** Prefills the "Your email" field when reporter emails are on. Never ticks the box. */
+  reporterEmail?: string;
 }
 
 export declare function init(options: InitOptions): Promise<void>;
