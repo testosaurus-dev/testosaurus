@@ -1,4 +1,4 @@
-import type { AttachmentKind, ContextSnapshot, ReportGrant, ScreenshotStatus, SubmitPayload } from '@testosaurus/shared';
+import type { AttachmentKind, ContextSnapshot, ReporterContact, ReportGrant, ScreenshotStatus, SubmitPayload } from '@testosaurus/shared';
 import { getConsentState, type ConsentState } from './consent';
 import { captureContext } from './context';
 import { getConsoleEntries } from './consoleRing';
@@ -32,9 +32,9 @@ interface Evidence {
   replay: Blob | null;
 }
 
-async function captureEvidence(mode: SdkMode): Promise<Evidence> {
+async function captureEvidence(mode: SdkMode, captures: boolean): Promise<Evidence> {
   const context: ContextSnapshot = captureContext(getConsoleEntries());
-  const capture = isCaptureAllowed(mode, getActiveConsent(), getConsentState(), getReplayConsent());
+  const capture = captures ? isCaptureAllowed(mode, getActiveConsent(), getConsentState(), getReplayConsent()) : { screenshot: false, replay: false };
   let screenshot: string | null = null;
   let replay: Blob | null = null;
   if (capture.screenshot) {
@@ -170,6 +170,8 @@ export interface SubmitFlowOptions {
   mode: SdkMode;
   turnstile: TurnstileHandle;
   transport: Transport;
+  captures?: boolean;
+  reporter?: ReporterContact;
 }
 
 async function deliverWithUploads(options: SubmitFlowOptions, evidence: Evidence, payload: SubmitPayload, clientSubmissionId: string, token: string): Promise<SubmitResult> {
@@ -193,9 +195,9 @@ async function deliverWithUploads(options: SubmitFlowOptions, evidence: Evidence
 }
 
 async function deliverReport(options: SubmitFlowOptions): Promise<SubmitResult> {
-  const evidence = await captureEvidence(options.mode);
+  const evidence = await captureEvidence(options.mode, options.captures !== false);
   const clientSubmissionId = newSubmissionId();
-  const payload: SubmitPayload = { raw: buildPayloadText(options.raw, options.selectedTags), context: evidence.context, clientSubmissionId };
+  const payload: SubmitPayload = { raw: buildPayloadText(options.raw, options.selectedTags), context: evidence.context, clientSubmissionId, ...(options.reporter ? { reporter: options.reporter } : {}) };
   if (isOffline()) return queueReport(withoutUploads(payload, evidence));
   options.turnstile.reset();
   const token = await options.turnstile.getToken();

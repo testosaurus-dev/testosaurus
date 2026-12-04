@@ -1,7 +1,8 @@
 import type { ActiveConsentState } from './activeConsent';
 import type { ConsentState } from './consent';
 import type { ReplayConsentState } from './replayConsent';
-import type { WidgetTheme } from '@testosaurus/shared';
+import type { ReporterContact, WidgetTheme } from '@testosaurus/shared';
+import type { ReporterContactConfig } from './widget-views';
 
 export type SdkMode = 'passive' | 'active';
 
@@ -13,6 +14,9 @@ export interface WidgetDeps {
   mode: SdkMode;
   showWelcome?: boolean;
   configured: boolean;
+  captures: boolean;
+  reporterContact: ReporterContactConfig | null;
+  reporterEmail?: string;
   showBranding: boolean;
   consentState: ConsentState;
   onConsentChange: (value: boolean) => void;
@@ -20,5 +24,5 @@ export interface WidgetDeps {
   onReplayConsentChange: (value: boolean) => void;
   activeConsentState: ActiveConsentState;
   onActiveConsentChange: (value: boolean) => void;
-  onSubmit: (raw: string, selectedTags: string[]) => Promise<SubmitResult>;
+  onSubmit: (raw: string, selectedTags: string[], reporter?: ReporterContact) => Promise<SubmitResult>;
 }

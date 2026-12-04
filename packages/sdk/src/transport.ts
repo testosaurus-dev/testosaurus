@@ -6,6 +6,8 @@ export type WidgetConfig = {
   turnstileCData?: string | null;
   showBranding?: boolean;
   theme?: Partial<WidgetTheme>;
+  captures?: boolean;
+  reporterContact?: { appName: string; privacyUrl: string } | null;
 };
 
 export interface Transport {

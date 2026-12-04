@@ -43,6 +43,7 @@ Fetches the project's widget configuration and mounts the widget once. Repeated 
 | `apiKey` | `string` | — | Required. The project's public `pk_…` app token. |
 | `position` | `'bottom-right' \| 'bottom-left'` | project setting | Overrides the position saved in the project's widget settings. |
 | `showWelcome` | `boolean` | automatic | `false` never shows the first-visit welcome prompt. By default it appears until the user answers or dismisses it. |
+| `reporterEmail` | `string` | none | Prefills the "Your email" field when the app has reporter emails on. It never ticks the "Email me about this report" box. |
 
 The launcher style (Testo, Bubble or Feedback pill), surface, accent, wording, tags and consent presentation come from the project's widget settings in the dashboard.
 

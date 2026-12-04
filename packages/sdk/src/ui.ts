@@ -1,8 +1,8 @@
 import type { WidgetDeps } from './sdk-types';
 export type { WidgetDeps };
 import { buildWidgetMarkup } from './widget-views';
-import { attachResizeBehavior, attachFabBehavior, attachWelcomeBehavior, attachPanelHeaderBehavior, attachConsentBehavior, attachReplayConsentBehavior, attachInlineConsentBehavior, attachCaptureSettingsBehavior, attachConsentScreenBehavior, attachActiveConsentBehavior, attachRawInputBehavior, attachTagBehavior, attachSubmitBehavior, attachClickAwayBehavior, attachKeyboardBehavior } from './widget-actions';
-import { openPanel, UNAVAILABLE_MESSAGE, type WidgetElements, type WidgetUiState } from './widget-actions';
+import { attachResizeBehavior, attachFabBehavior, attachWelcomeBehavior, attachPanelHeaderBehavior, attachConsentBehavior, attachReplayConsentBehavior, attachInlineConsentBehavior, attachCaptureSettingsBehavior, attachConsentScreenBehavior, attachActiveConsentBehavior, attachRawInputBehavior, attachTagBehavior, attachSubmitBehavior, attachReporterBehavior, attachClickAwayBehavior, attachKeyboardBehavior } from './widget-actions';
+import { canSend, openPanel, UNAVAILABLE_MESSAGE, type WidgetElements, type WidgetUiState } from './widget-actions';
 import { toTrustedHTML } from './trusted-types';
 
 const HOST_TAG = 'testosaurus-widget';
@@ -194,6 +194,9 @@ export function mountWidget(deps: WidgetDeps): HTMLElement {
   const closePanel = shadow.querySelector('#close-panel') as HTMLButtonElement;
   const activeConsent = shadow.querySelector('#active-consent') as HTMLElement;
   const resizeHandle = shadow.querySelector('#resize-handle') as HTMLElement;
+  const reporterOptin = shadow.querySelector('#reporter-optin') as HTMLInputElement | null;
+  const reporterDetails = shadow.querySelector('#reporter-details') as HTMLElement | null;
+  const reporterEmail = shadow.querySelector('#reporter-email') as HTMLInputElement | null;
 
   if (!deps.configured) {
     submit.disabled = true;
@@ -219,7 +222,10 @@ export function mountWidget(deps: WidgetDeps): HTMLElement {
     pinBtn,
     closePanel,
     activeConsent,
-    resizeHandle
+    resizeHandle,
+    reporterOptin,
+    reporterDetails,
+    reporterEmail
   };
   const state: WidgetUiState = { pinned: false, selected: new Set<string>(), returnFocusTo: null, opening: false, openAfterActiveConsent: false };
 
@@ -238,6 +244,7 @@ export function mountWidget(deps: WidgetDeps): HTMLElement {
   attachActiveConsentBehavior(elements, deps, state);
   attachRawInputBehavior(elements, deps);
   attachTagBehavior(elements, state.selected);
+  attachReporterBehavior(elements, deps);
   attachSubmitBehavior(elements, deps, state.selected);
   attachClickAwayBehavior(elements, state);
   attachKeyboardBehavior(elements, state);
@@ -263,7 +270,7 @@ export function mountWidget(deps: WidgetDeps): HTMLElement {
     markConfigured: () => {
       deps.configured = true;
       if (status.textContent === UNAVAILABLE_MESSAGE) status.textContent = '';
-      submit.disabled = raw.value.trim().length === 0;
+      submit.disabled = !canSend(elements, deps);
     },
     restore: placement.restore,
     release: placement.release

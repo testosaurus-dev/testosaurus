@@ -12,12 +12,14 @@ import { submitFlow } from './submit-flow';
 import type { SdkMode, SubmitResult } from './sdk-types';
 export { isCaptureAllowed } from './submit-flow';
 import { resolveWidgetTheme, type WidgetTheme } from '@testosaurus/shared';
+import type { ReporterContactConfig } from './widget-views';
 
 export interface InitOptions {
   endpoint?: string;
   apiKey: string;
   position?: 'bottom-right' | 'bottom-left';
   showWelcome?: boolean;
+  reporterEmail?: string;
 }
 
 interface WidgetDepsInput {
@@ -27,6 +29,9 @@ interface WidgetDepsInput {
   showWelcome?: boolean;
   configured: boolean;
   showBranding: boolean;
+  captures: boolean;
+  reporterContact: ReporterContactConfig | null;
+  reporterEmail?: string;
   activeConsent: ActiveConsentState;
   getTurnstile: () => TurnstileHandle;
   transport: Transport;
@@ -65,6 +70,9 @@ function buildWidgetDeps(input: WidgetDepsInput): WidgetDeps {
     showWelcome: input.showWelcome === false ? false : undefined,
     configured: input.configured,
     showBranding: input.showBranding,
+    captures: input.captures,
+    reporterContact: input.reporterContact,
+    reporterEmail: input.reporterEmail,
     consentState: getConsentState(),
     onConsentChange: setConsent,
     replayConsentState: getReplayConsent(),
@@ -77,8 +85,8 @@ function buildWidgetDeps(input: WidgetDepsInput): WidgetDeps {
       setActiveConsent(value);
       syncReplay(value);
     },
-    onSubmit: async (raw, selectedTags) => {
-      const result = await submitFlow({ raw, selectedTags, mode: input.mode, turnstile: input.getTurnstile(), transport: input.transport });
+    onSubmit: async (raw, selectedTags, reporter) => {
+      const result = await submitFlow({ raw, selectedTags, mode: input.mode, turnstile: input.getTurnstile(), transport: input.transport, captures: input.captures, reporter });
       if (result.ok && !result.queued) flushPending(input.transport, input.getTurnstile);
       else if (result.ok && result.retrying) scheduleFollowUp(input.transport, input.getTurnstile, 0);
       return result;
@@ -117,6 +125,8 @@ interface LoadedConfig {
   turnstileSiteKey: string | null;
   turnstileCData: string | null;
   showBranding: boolean;
+  captures: boolean;
+  reporterContact: ReporterContactConfig | null;
   theme: WidgetTheme;
   awaitingBotProtection: boolean;
 }
@@ -153,12 +163,14 @@ async function loadConfig(transport: Transport): Promise<LoadedConfig> {
       turnstileSiteKey,
       turnstileCData,
       showBranding: config.showBranding !== false,
+      captures: config.captures !== false,
+      reporterContact: config.reporterContact ?? null,
       theme: resolveWidgetTheme(config.theme ?? {}),
       awaitingBotProtection
     };
   } catch (err) {
     console.warn(`[testosaurus] could not load the project config: ${configFailureHint(err)}`, err);
-    return { mode: 'passive', turnstileSiteKey: null, turnstileCData: null, showBranding: true, theme: resolveWidgetTheme({}), awaitingBotProtection: false };
+    return { mode: 'passive', turnstileSiteKey: null, turnstileCData: null, showBranding: true, captures: true, reporterContact: null, theme: resolveWidgetTheme({}), awaitingBotProtection: false };
   }
 }
 
@@ -170,7 +182,7 @@ async function startWidget(options: InitOptions, getTurnstile: () => TurnstileHa
   const config = await loadConfig(transport);
   await whenDocumentParsed();
   const activeConsent = getActiveConsent();
-  void startReplay(config.mode === 'active' ? activeConsent === 'granted' : getReplayConsent() === 'granted');
+  void startReplay(config.captures && (config.mode === 'active' ? activeConsent === 'granted' : getReplayConsent() === 'granted'));
   const host = mountWidget(
     buildWidgetDeps({
       position: options.position ?? config.theme.position,
@@ -179,6 +191,9 @@ async function startWidget(options: InitOptions, getTurnstile: () => TurnstileHa
       showWelcome: options.showWelcome,
       configured: config.turnstileSiteKey != null,
       showBranding: config.showBranding,
+      captures: config.captures,
+      reporterContact: config.reporterContact,
+      reporterEmail: options.reporterEmail,
       activeConsent,
       getTurnstile,
       transport
