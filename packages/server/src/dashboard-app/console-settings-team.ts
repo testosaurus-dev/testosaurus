@@ -1,18 +1,18 @@
 import { card, dataTable, scopeLabel } from './console-kit';
 import { guardedForm } from './console-form';
 import type { GuardedForm } from './console-form';
-import { extraSeatLine, freeWithoutSeats, inviteEmailError, inviteFailureText, inviteToast, withInvite } from './console-agent-team-members';
+import { freeSeatsFull, showsSeatMeter, inviteEmailError, inviteFailureText, inviteToast, withInvite } from './console-agent-team-members';
 import { confirmAction, focusHeading, mutedLine, pageLoad } from './console-agent-team-parts';
-import { plural, shortDate } from './console-issue-model';
+import { shortDate } from './console-issue-model';
 import type { ConsoleScreen, ConsoleScreenContext } from './console-screen';
 import { el } from './dom';
+import { FREE_SEAT_NOTE } from './plan-copy';
 import { fetchMembers, inviteMember, leaveWorkspace, removeWorkspaceMember } from './members-api';
 import type { MembersResponse, WorkspaceMember } from './members-api';
 import { AuthError } from './http';
 import { button, buttonLink, copyButton, field, meter, pageHeader } from './ui';
 
 const INTRO = 'Invite teammates. Each member uses one seat.';
-const FREE_COPY = 'Free includes one seat. Teammates come with Pro or the beta.';
 
 interface PersonRow {
   id: string;
@@ -163,31 +163,27 @@ function ownerView(ctx: ConsoleScreenContext, root: HTMLElement): void {
   const render = (): void => {
     if (data === null) return;
     const { seats } = data;
-    const free = freeWithoutSeats(seats);
+    const full = freeSeatsFull(seats);
     const members = [membersTable(personRows(ctx, data), (member, opener) => removePerson(member, opener, false))];
     const pending = pendingList(data.items, { onRevoke: (member, opener) => removePerson(member, opener, true), onReinvite: reinvite }, (url) => ctx.toast(`Copy this invite link and send it yourself: ${url}`, 'error'));
     if (pending) members.push(pending);
     const seatNodes: Node[] = [];
-    if (!free) {
-      if (seats.included >= 0) seatNodes.push(meter({ label: 'seats', value: seats.occupied, max: seats.included, valueText: `${seats.occupied} of ${seats.included}` }));
-      else seatNodes.push(mutedLine(`${plural(seats.occupied, 'seat')} in use`));
-      const extra = extraSeatLine(seats);
-      if (extra) seatNodes.push(mutedLine(extra));
-    }
+    if (showsSeatMeter(seats)) seatNodes.push(meter({ label: 'seats', value: seats.occupied, max: seats.included, valueText: `${seats.occupied} of ${seats.included}` }));
     const inviteChildren: Node[] = [];
-    if (free) {
+    if (seats.plan === 'free') inviteChildren.push(mutedLine(FREE_SEAT_NOTE));
+    if (full) {
       const plans = buttonLink({ label: 'see plans', href: ctx.href({ page: 'settings', section: 'billing' }), variant: 'primary' });
       plans.setAttribute('data-cx-nav', '');
-      inviteChildren.push(mutedLine(FREE_COPY), el('div', { class: 'cxu-team-plans' }, [plans]));
+      inviteChildren.push(el('div', { class: 'cxu-team-plans' }, [plans]));
     } else {
       inviteForm = inviteForm ?? buildInviteForm();
       inviteChildren.push(inviteForm.root);
     }
     const nodes: Node[] = [];
-    if (!free) nodes.push(mutedLine(INTRO, 'cxu-team-intro'));
+    if (!full) nodes.push(mutedLine(INTRO, 'cxu-team-intro'));
     nodes.push(
       card({ heading: 'Members', level: 2, id: 'cxu-team-members', children: [...seatNodes, ...members] }),
-      card({ heading: free ? 'Teammates' : 'Invite a teammate', level: 2, id: 'cxu-team-invite', children: inviteChildren })
+      card({ heading: full ? 'Teammates' : 'Invite a teammate', level: 2, id: 'cxu-team-invite', children: inviteChildren })
     );
     body.replaceChildren(...nodes);
   };
