@@ -2,10 +2,10 @@ import type { PromotionalCredit } from './offers';
 import { el, formatDate, formatEuros } from './dom';
 
 export function buildPromotionalCredit(credit: PromotionalCredit): HTMLElement {
-  const card = el('section', { class: 'panel section-card offer-credit', 'aria-label': 'Promotional AI credit' }, [
-    el('div', { class: 'resource-head' }, [el('h2', { text: 'Promotional AI credit' }), el('span', { class: 'chip', text: 'Earned credit' })]),
+  const card = el('section', { class: 'panel section-card offer-credit', 'aria-label': 'Promotional credit' }, [
+    el('div', { class: 'resource-head' }, [el('h2', { text: 'Promotional credit' }), el('span', { class: 'chip', text: 'Earned credit' })]),
     el('div', { class: 'stat-big', text: formatEuros(credit.availableMicros) }),
-    el('p', { class: 'muted', text: `Available for AI analysis and coding where your plan permits. Credit does not pay for subscriptions, change quotas or convert to cash.${credit.nextExpiresAt ? ` Next expiry: ${formatDate(credit.nextExpiresAt)}.` : ''}` }),
+    el('p', { class: 'muted', text: `Available for managed coding runs where your plan permits. Credit does not pay for subscriptions, change quotas or convert to cash.${credit.nextExpiresAt ? ` Next expiry: ${formatDate(credit.nextExpiresAt)}.` : ''}` }),
     el('p', { class: 'muted', text: `${formatEuros(credit.reservedMicros)} reserved for active coding runs · ${formatEuros(credit.spentMicros)} used · ${formatEuros(credit.grantedMicros)} awarded` })
   ]);
   if (!credit.grants.length) {

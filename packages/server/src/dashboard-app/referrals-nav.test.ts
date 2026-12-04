@@ -5,13 +5,13 @@ import type { Harness } from './console-test-kit';
 
 afterEach(shutdown);
 
-const program = { termsVersion: 't', referralProgram: 'beta', admissionCap: 20, admitted: 1, placesRemaining: 19, rewardMicros: 3_000_000, friendRewardMicros: 0, rewardsPerMonth: 5, promoExpiryDays: 180, discountPercent: 30, discountMonths: 12, paidProgramEnabled: false, month: '2026-10' };
+const program = { termsVersion: 't', referralProgram: 'beta', admissionCap: 20, admitted: 1, placesRemaining: 19, rewardMicros: 3_000_000, friendRewardMicros: 0, rewardsPerMonth: 5, promoExpiryDays: 180, paidProgramEnabled: false, month: '2026-10' };
 
 async function bootReferrals(search: string, referralsEnabled: boolean): Promise<Harness> {
   const fixture = createFixture({
     access: { access: null, operator: false, emailVerified: true, referralsEnabled, workspaceRole: 'owner', ownerEmail: null },
     responses: {
-      '/api/offers': { ownerId: 'u1', personalAccess: { internal: false }, program: { ...program, referralsEnabled }, community: null, promotionalCredit: { availableMicros: 0, grants: [] }, referral: null, sharing: { eligible: true, code: null, displayName: null, rewardedThisMonth: 0, referrals: [] }, workspace: {} }
+      '/api/offers': { ownerId: 'u1', personalAccess: { internal: false }, program: { ...program, referralsEnabled }, promotionalCredit: { availableMicros: 0, grants: [] }, referral: null, sharing: { eligible: true, code: null, displayName: null, rewardedThisMonth: 0, referrals: [] }, workspace: {} }
     }
   });
   return bootConsole(search, fixture);

@@ -2,7 +2,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 const BETA = 'a'.repeat(64);
-const DISCOUNT = 'b'.repeat(64);
 const REFERRAL = 'c'.repeat(64);
 
 type AccessApi = typeof import('./access-api');
@@ -29,25 +28,21 @@ describe('invitation round trip through email verification', () => {
 
   beforeEach(() => {
     access.clearBetaInviteToken();
-    offers.clearDiscountInviteToken();
     offers.clearReferralCode();
     state.clearInviteToken();
     sessionStorage.clear();
     window.history.replaceState({}, '', '/dashboard/');
   });
 
-  it('carries the beta, workspace and discount invitations in the callback query', () => {
+  it('carries the beta and workspace invitations in the callback query', () => {
     access.setBetaInviteToken(BETA);
     state.setInviteToken('workspace-invite-1');
-    window.history.replaceState({}, '', `/dashboard/?discountInvite=${DISCOUNT}`);
-    offers.captureOfferLinks();
     const callback = new URL(access.verificationCallbackUrl());
     expect(callback.origin).toBe(window.location.origin);
     expect(callback.pathname).toBe('/dashboard/');
     expect([...callback.searchParams.entries()]).toEqual([
       ['betaInvite', BETA],
-      ['invite', 'workspace-invite-1'],
-      ['discountInvite', DISCOUNT]
+      ['invite', 'workspace-invite-1']
     ]);
   });
 
@@ -58,27 +53,25 @@ describe('invitation round trip through email verification', () => {
   });
 
   it('reads offer links from the query as well as the hash and strips them from the URL', () => {
-    window.history.replaceState({}, '', `/dashboard/?view=usage&discountInvite=${DISCOUNT}&referral=${REFERRAL}#keep=1`);
+    window.history.replaceState({}, '', `/dashboard/?view=usage&referral=${REFERRAL}#keep=1`);
     offers.captureOfferLinks();
-    expect(offers.readDiscountInviteToken()).toBe(DISCOUNT);
     expect(offers.readReferralCode()).toBe(REFERRAL);
     expect(window.location.search).toBe('?view=usage');
     expect(window.location.hash).toBe('#keep=1');
-    expect(sessionStorage.getItem('testosaurus.discountInvite')).toBe(DISCOUNT);
     expect(sessionStorage.getItem('testosaurus.referralCode')).toBe(REFERRAL);
   });
 
   it('still reads offer links from the hash', () => {
-    window.history.replaceState({}, '', `/dashboard/#discountInvite=${DISCOUNT}`);
+    window.history.replaceState({}, '', `/dashboard/#referral=${REFERRAL}`);
     offers.captureOfferLinks();
-    expect(offers.readDiscountInviteToken()).toBe(DISCOUNT);
+    expect(offers.readReferralCode()).toBe(REFERRAL);
     expect(window.location.hash).toBe('');
   });
 
   it('drops a malformed offer token from the URL without keeping it', () => {
-    window.history.replaceState({}, '', '/dashboard/?discountInvite=not-a-token');
+    window.history.replaceState({}, '', '/dashboard/?referral=not-a-token');
     offers.captureOfferLinks();
-    expect(offers.readDiscountInviteToken()).toBeNull();
+    expect(offers.readReferralCode()).toBeNull();
     expect(window.location.search).toBe('');
   });
 

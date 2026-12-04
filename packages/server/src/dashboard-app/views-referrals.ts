@@ -1,6 +1,6 @@
 import { AuthError } from './api';
 import { fetchAccountAccess, postJson } from './access-api';
-import { discountTerms, fetchOffers, referralTerms } from './offers';
+import { fetchOffers, referralTerms } from './offers';
 import type { OwnerOffers } from './offers';
 import { buildPromotionalCredit } from './views-offers';
 import { el, flashCopied, formatDate, formatEuros } from './dom';
@@ -48,7 +48,7 @@ function buildReferralClaim(offers: OwnerOffers, reload: () => void, onAuthError
   } else {
     card.append(el('p', {
       text: referral.program === 'beta'
-        ? 'Your new account can claim Pro until the end of the month in which 60 days pass and a one-time €10 AI grant, while places remain.'
+        ? 'Your new account can claim Pro until the end of the month in which 60 days pass and a one-time €10 grant for managed coding runs, while places remain.'
         : 'Claim to confirm the paid referral offer you accepted.'
     }));
     const claim = el('button', { type: 'button', class: 'btn-small primary', text: 'Claim referral offer', disabled: offers.personalAccess.internal });
@@ -85,12 +85,10 @@ export async function mountReferrals(content: HTMLElement, isCurrent: () => bool
           el('p', { text: 'Referral links cannot be created or claimed at the moment. Nothing is needed from you; this page returns when referrals reopen.' })
         ])
       );
-      if (offers.community) content.append(el('section', { class: 'panel section-card' }, [el('h2', { text: 'Your saved community discount' }), discountTerms()]));
       return;
     }
     content.replaceChildren(el('h1', { text: 'Invite friends' }), el('p', { class: 'muted', text: 'These offers and rewards belong to your personal account, regardless of the workspace selected.' }));
     if (offers.referral) content.append(buildReferralClaim(offers, reload, onAuthError));
-    if (offers.community) content.append(el('section', { class: 'panel section-card' }, [el('h2', { text: 'Your saved community discount' }), discountTerms()]));
     if (!offers.sharing.eligible) {
       content.append(el('section', { class: 'panel section-card' }, [
         el('h2', { text: 'Referral sharing is unavailable' }),
@@ -99,7 +97,7 @@ export async function mountReferrals(content: HTMLElement, isCurrent: () => bool
       return;
     }
     const sharing = el('section', { class: 'panel section-card' }, [
-      el('h2', { text: `Give friends a useful start. Earn ${formatEuros(offers.program.rewardMicros)} AI credit.` }),
+      el('h2', { text: `Give friends a useful start. Earn ${formatEuros(offers.program.rewardMicros)} credit.` }),
       referralTerms(offers.program)
     ]);
     const nameInput = el('input', { type: 'text', required: true, maxLength: 80, value: offers.sharing.displayName ?? '', placeholder: 'The name your friends recognize', 'aria-label': 'Public referral name' });

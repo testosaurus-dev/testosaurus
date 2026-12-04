@@ -6,7 +6,7 @@ import { readConnectRequest } from './connect-state';
 import { el, formatDate } from './dom';
 import { ApiError } from './http';
 import { fetchInvitePreview } from './members-api';
-import { clearReferralCode, discountTerms, inspectReferral, readDiscountInviteToken, readReferralCode, referralTerms } from './offers';
+import { clearReferralCode, inspectReferral, readReferralCode, referralTerms } from './offers';
 import type { ReferralPreview } from './offers';
 import { getInviteToken } from './state';
 import { button } from './ui';
@@ -89,14 +89,12 @@ export async function loadInvitations(signal: AbortSignal): Promise<Invitations>
     referralCode ? guarded(referralPreviewOf(referralCode), signal) : Promise.resolve(null)
   ]);
   const referralEntry: ReferralEntry | null = referralCode ? { code: referralCode, preview: referral } : null;
-  const discount = readDiscountInviteToken() !== null;
   return {
     connect: readConnectRequest(),
     beta: betaEntryOf(beta),
     workspace,
     referral: referralEntry,
-    discount,
-    invited: Boolean(betaToken || workspaceToken || referralCode) || discount
+    invited: Boolean(betaToken || workspaceToken || referralCode)
   };
 }
 
@@ -122,10 +120,9 @@ export function betaNotice(entry: BetaEntry | null): HTMLElement | null {
 
 export function offerBlock(invitations: Invitations, mode: 'sign-in' | 'sign-up', onReferralCleared: () => void = () => undefined): HTMLElement | null {
   const referral = invitations.referral;
-  if (referral === null && !invitations.discount) return null;
+  if (referral === null) return null;
   const block = el('section', { class: 'cxl-offer' });
-  if (invitations.discount) block.append(el('div', { class: 'cxl-offer-part' }, [discountTerms()]));
-  if (referral !== null) block.append(referralPart(invitations, referral, mode, block, onReferralCleared));
+  block.append(referralPart(invitations, referral, mode, block, onReferralCleared));
   return block;
 }
 

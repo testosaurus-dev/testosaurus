@@ -6,13 +6,12 @@ type OffersApi = typeof import('./offers');
 type Views = typeof import('./views-referrals');
 type Referral = import('./offers').Referral;
 
-const program = { termsVersion: 't', referralProgram: 'beta', admissionCap: 20, admitted: 1, placesRemaining: 19, rewardMicros: 3_000_000, friendRewardMicros: 0, rewardsPerMonth: 5, promoExpiryDays: 180, discountPercent: 30, discountMonths: 12, paidProgramEnabled: false, referralsEnabled: false, month: '2026-10' };
+const program = { termsVersion: 't', referralProgram: 'beta', admissionCap: 20, admitted: 1, placesRemaining: 19, rewardMicros: 3_000_000, friendRewardMicros: 0, rewardsPerMonth: 5, promoExpiryDays: 180, paidProgramEnabled: false, referralsEnabled: false, month: '2026-10' };
 
 const offers = {
   ownerId: 'u1',
   personalAccess: { internal: true },
   program,
-  community: null,
   promotionalCredit: { availableMicros: 0, grants: [] },
   referral: null as Referral | null,
   sharing: { eligible: false, code: null, displayName: null, rewardedThisMonth: 0, referrals: [] },
@@ -39,7 +38,6 @@ describe('referral screens', () => {
 
   beforeEach(() => {
     access.clearBetaInviteToken();
-    offersApi.clearDiscountInviteToken();
     sessionStorage.clear();
     window.history.replaceState({}, '', '/dashboard/');
     globalThis.fetch = (async (input: RequestInfo | URL) => {

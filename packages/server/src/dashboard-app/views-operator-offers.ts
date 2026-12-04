@@ -1,13 +1,8 @@
 import { AuthError } from './api';
 import { operatorPost, withOperatorStepUp } from './console-operator-step-up';
-import { el, flashCopied, formatDate, formatEuros } from './dom';
+import { el, formatEuros } from './dom';
 import { fetchOperatorOffers } from './offers';
-import type { DiscountInvite, OperatorOffers } from './offers';
-
-interface CreatedDiscountInvite {
-  invite: DiscountInvite;
-  claimUrl: string;
-}
+import type { OperatorOffers } from './offers';
 
 type ReferralDecision = 'approve' | 'deny';
 
@@ -18,35 +13,6 @@ function field(label: string, control: HTMLElement): HTMLLabelElement {
 function showError(err: unknown, target: HTMLElement, onAuthError: () => void): void {
   if (err instanceof AuthError) onAuthError();
   else target.textContent = err instanceof Error ? err.message : 'Could not save this change.';
-}
-
-function discountLinks(offers: OperatorOffers, refresh: () => Promise<void>, onAuthError: () => void): HTMLElement {
-  const section = el('section', { class: 'panel section-card' }, [el('h2', { text: 'Discount links' })]);
-  if (!offers.discountInvites.length) section.append(el('p', { class: 'muted', text: 'No discount links yet. Create one for a member and share it personally.' }));
-  for (const invite of offers.discountInvites) {
-    const available = !invite.claimedAt && !invite.revokedAt && Date.parse(invite.expiresAt) > Date.now();
-    const state = invite.claimedAt ? `Claimed ${formatDate(invite.claimedAt)}` : invite.revokedAt ? 'Revoked' : available ? `Available until ${formatDate(invite.expiresAt)}` : 'Expired';
-    const row = el('div', { class: 'beta-directory-row' }, [el('div', {}, [el('b', { text: invite.email }), el('p', { class: 'muted', text: state })])]);
-    if (available) {
-      const revoke = el('button', { type: 'button', class: 'btn-small', text: 'Revoke discount link', 'aria-label': `Revoke discount link for ${invite.email}` });
-      const status = el('span', { role: 'status', class: 'status-line' });
-      revoke.addEventListener('click', async () => {
-        if (revoke.disabled) return;
-        revoke.disabled = true;
-        try {
-          await operatorPost(`/api/operator/offers/discount-invites/${encodeURIComponent(invite.id)}/revoke`, {});
-          await refresh();
-        } catch (err) {
-          showError(err, status, onAuthError);
-        } finally {
-          revoke.disabled = false;
-        }
-      });
-      row.append(revoke, status);
-    }
-    section.append(row);
-  }
-  return section;
 }
 
 function referralReview(offers: OperatorOffers, refresh: () => Promise<void>, onAuthError: () => void): HTMLElement {
@@ -126,7 +92,7 @@ function offerActivity(offers: OperatorOffers): HTMLElement {
 }
 
 export async function mountOperatorOffers(container: HTMLElement, isCurrent: () => boolean, onAuthError: () => void): Promise<void> {
-  container.replaceChildren(el('p', { class: 'muted', text: 'Loading discount links and referrals…' }));
+  container.replaceChildren(el('p', { class: 'muted', text: 'Loading referrals…' }));
   let offers: OperatorOffers;
   try {
     offers = await withOperatorStepUp(() => fetchOperatorOffers());
@@ -145,65 +111,14 @@ export async function mountOperatorOffers(container: HTMLElement, isCurrent: () 
     return;
   }
   if (!isCurrent()) return;
-  let createdInviteId: string | null = null;
-  const result = el('div', { class: 'beta-invite-result', role: 'status' });
   const listings = el('div', { class: 'offers-listings' });
-  const renderListings = (): void => listings.replaceChildren(offerActivity(offers), discountLinks(offers, refresh, onAuthError), referralReview(offers, refresh, onAuthError));
+  const renderListings = (): void => listings.replaceChildren(offerActivity(offers), referralReview(offers, refresh, onAuthError));
   const refresh = async (): Promise<void> => {
     const latest = await withOperatorStepUp(() => fetchOperatorOffers());
     if (!isCurrent()) return;
     offers = latest;
     renderListings();
-    const created = offers.discountInvites.find((invite) => invite.id === createdInviteId);
-    if (created && (created.revokedAt || created.claimedAt || Date.parse(created.expiresAt) <= Date.now())) {
-      const outcome = created.revokedAt ? 'revoked' : created.claimedAt ? 'claimed' : 'expired';
-      result.replaceChildren(el('p', { text: `The discount link for ${created.email} has been ${outcome}.` }));
-      createdInviteId = null;
-    }
   };
-  const email = el('input', { type: 'email', required: true, maxLength: 254, autocomplete: 'off', placeholder: 'member@example.com', 'aria-label': 'Discount recipient email' });
-  const expiresInDays = el('input', { type: 'number', min: '1', max: '30', step: '1', required: true, value: '7', 'aria-label': 'Discount link expiry in days' });
-  const create = el('button', { type: 'submit', class: 'btn-small primary', text: 'Create discount link' });
-  const inviteForm = el('form', { class: 'offer-form discount-invite-form' }, [field('Recipient email', email), field('Link expires in days', expiresInDays), create]);
-  inviteForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (create.disabled || !inviteForm.reportValidity()) return;
-    createdInviteId = null;
-    create.disabled = true;
-    result.replaceChildren(el('p', { text: 'Creating secure link…' }));
-    try {
-      const created = await operatorPost<CreatedDiscountInvite>('/api/operator/offers/discount-invites', { email: email.value.trim(), expiresInDays: Number(expiresInDays.value) });
-      if (!isCurrent()) return;
-      createdInviteId = created.invite.id;
-      const link = el('input', { type: 'text', readOnly: true, value: created.claimUrl, 'aria-label': 'Secure discount link' });
-      const copy = el('button', { type: 'button', class: 'btn-small', text: 'Copy discount link' });
-      const copyStatus = el('span', { role: 'status' });
-      copy.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(created.claimUrl);
-          flashCopied(copyStatus);
-        } catch {
-          link.select();
-          copyStatus.textContent = 'Select and copy the link above.';
-        }
-      });
-      result.replaceChildren(
-        el('p', { text: `Ready for ${created.invite.email}. Expires ${formatDate(created.invite.expiresAt)}. Copy it now; this secure link is only shown once. No email was sent.` }),
-        link,
-        el('div', { class: 'form-row' }, [copy, copyStatus])
-      );
-      email.value = '';
-      try {
-        await refresh();
-      } catch {
-        result.append(el('p', { text: 'Link created. Copy it before refreshing this page to update the list.' }));
-      }
-    } catch (err) {
-      showError(err, result, onAuthError);
-    } finally {
-      create.disabled = false;
-    }
-  });
   const admissionCap = el('input', { type: 'number', min: '0', max: '10000', step: '1', required: true, value: String(offers.program.admissionCap), 'aria-label': 'Total beta places' });
   const capReason = el('input', { type: 'text', maxLength: 500, required: true, placeholder: 'Reason for the limit', 'aria-label': 'Reason for place limit' });
   const saveCap = el('button', { type: 'submit', class: 'btn-small', text: 'Save place limit' });
@@ -240,15 +155,8 @@ export async function mountOperatorOffers(container: HTMLElement, isCurrent: () 
   });
   container.replaceChildren(
     el('section', { class: 'panel section-card' }, [
-      el('h2', { text: 'Invite with a community discount' }),
-      el('p', { class: 'offer-highlight', text: '30% off the first year of your first Pro subscription.' }),
-      el('p', { class: 'muted', text: 'Create a single-use link tied to a verified recipient email. Eligible new beta members also receive Pro until the end of the month in which 60 days pass and one €10 AI grant. Existing beta members save the discount without another grant or an access reset. No email is sent; share the link personally.' }),
-      inviteForm,
-      result
-    ]),
-    el('section', { class: 'panel section-card' }, [
       el('h2', { text: 'Beta place limit' }),
-      el('p', { class: 'muted', text: 'The total cap covers new discount and referral admissions. Existing beta accounts and public Free signup are unaffected. Setting zero pauses new admissions.' }),
+      el('p', { class: 'muted', text: 'The total cap covers new referral admissions. Existing beta accounts and public Free signup are unaffected. Setting zero pauses new admissions.' }),
       capForm,
       capStatus
     ]),

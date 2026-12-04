@@ -1,7 +1,7 @@
 import { getSession } from './auth-api';
 import { fetchAccountAccess, readBetaInviteToken } from './access-api';
 import type { AccountAccessResponse } from './access-api';
-import { captureOfferLinks, readDiscountInviteToken } from './offers';
+import { captureOfferLinks } from './offers';
 import { captureConnectRequest, readConnectRequest } from './connect-state';
 import { clearGuidanceDrafts } from './views-guidance';
 import { setGhOAuthResult, setInviteToken, setLinOAuthResult, setNavigationGuard, shadow } from './state';
@@ -197,7 +197,7 @@ async function mountApp(session: FrontDoorSession, epoch: number): Promise<void>
     });
     return;
   }
-  if (readDiscountInviteToken() || readBetaInviteToken()) {
+  if (readBetaInviteToken()) {
     endFrontDoor();
     endShell();
     await mountFront(epoch, async (life) => {
