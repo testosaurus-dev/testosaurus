@@ -263,18 +263,17 @@ test('11. the AI analysis page has the same width as general, the advanced tag s
     await gotoAppSettings(page, visitor, 'general');
     const general = await boxOf(page.locator('.cx-page').first());
     await page.goto(consoleUrl({ view: 'settings', section: 'ai', project: visitor.projectId }));
-    await expect(page.locator('#cxa-ai-default')).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
+    await expect(page.locator('#cxa-ai-locked')).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
     const ai = await boxOf(page.locator('.cx-page').first());
     expect(ai.right).toBe(general.right);
     expect(ai.width).toBeLessThanOrEqual(760);
-    await expect(page.locator('#cxa-ai-default-current')).toHaveText(/^currently [^/]+$/);
     expect(await page.locator('.cxa-ai').innerText()).not.toMatch(/\b[a-z0-9-]+\/[a-z0-9.-]+\b/);
-    await expect(page.locator('#cxa-ai-categories summary')).toContainText('custom categories');
+    await expect(page.locator('#cxa-ai-categories')).toHaveCount(0);
     await expect(page.locator('#cxa-ai-fixes summary')).toContainText('testosaurus-run fixes');
 
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await noHorizontalOverflow(page)).toBe(true);
-    for (const id of ['#cxa-ai-categories', '#cxa-ai-fixes']) {
+    for (const id of ['#cxa-ai-fixes']) {
       const label = await boxOf(page.locator(`${id} .cxk-disclosure-label`));
       const tag = await boxOf(page.locator(`${id} summary .tag`));
       expect(Math.abs(tag.top - label.top), `${id} tag on the label's line`).toBeLessThan(label.height);

@@ -67,7 +67,7 @@ Open the file and change these values. Several defaults belong to the hosted ser
 | `[vars] DASHBOARD_FEEDBACK_PROJECT_ID` | Delete the line. It names a project of the hosted service. When unset, the dashboard's "Report a problem" button stays off. |
 | `[vars] TURNSTILE_ACCOUNT_ID` | Delete the line, or set your own account id. It is read only by the legacy widget cleanup, which also needs `TURNSTILE_API_TOKEN`. |
 | `[vars] BILLING_MODE` | Keep `beta`. See [Billing](#billing). |
-| `[vars] BILLING_LIVE_AVAILABLE_AT`, `STRIPE_PRODUCT_PRO`, `STRIPE_PRICE_PRO` | Delete these lines. They point at the hosted service's Stripe objects and do nothing while `BILLING_MODE` is `beta`. |
+| `[vars] STRIPE_PRODUCT_PRO`, `STRIPE_PRICE_PRO` | Delete these lines. They point at the hosted service's Stripe objects and do nothing while `BILLING_MODE` is `beta`. |
 
 You can also tune limits, plan allowances, the AI daily cap and more through `[vars]`. Every key is in the tables of [docs/deployment.md](deployment.md#environment-variables-secrets-and-bindings).
 

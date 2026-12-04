@@ -16,20 +16,16 @@ test('ai analysis: the add-a-role inputs are labelled and the sections line up w
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoAppSettings(page, visitor, 'ai');
-      await expect(page.getByRole('heading', { name: 'AI models by task' })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
-      await page.locator('#cxa-ai-categories summary').click();
+      await expect(page.getByRole('heading', { name: 'AI sorting' })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
       await page.locator('#cxa-ai-fixes summary').click();
-      const category = page.locator('#cxa-ai-new-category-role');
       const fix = page.locator('#cxa-ai-new-fix-role');
-      await expect(category).toHaveAttribute('aria-label', 'Name of the category role to add');
-      await expect(category).toHaveAttribute('placeholder', /\S/);
       await expect(fix).toHaveAttribute('aria-label', 'Name of the fix setup to add');
       await expect(fix).toHaveAttribute('placeholder', /\S/);
       const heading = await boxOf(page.getByRole('heading', { name: 'Analysis', exact: true }));
-      const intro = await boxOf(page.locator('#cxa-ai-categories .cxa-ai-note').first());
-      const summary = await boxOf(page.locator('#cxa-ai-categories summary'));
-      expect(Math.abs(intro.left - heading.left), `categories content vs card heading at ${width}`).toBeLessThanOrEqual(1);
-      expect(Math.abs(summary.left - heading.left), `categories summary vs card heading at ${width}`).toBeLessThanOrEqual(1);
+      const intro = await boxOf(page.locator('#cxa-ai-fixes-intro'));
+      const summary = await boxOf(page.locator('#cxa-ai-fixes summary'));
+      expect(Math.abs(intro.left - heading.left), `fixes content vs card heading at ${width}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(summary.left - heading.left), `fixes summary vs card heading at ${width}`).toBeLessThanOrEqual(1);
       expect(await noHorizontalOverflow(page), `overflow at ${width}`).toBe(true);
     }
   } finally {

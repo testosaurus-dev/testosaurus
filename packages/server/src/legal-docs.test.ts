@@ -294,7 +294,7 @@ describe('Terms of Service', () => {
     expect(terms).toContain('To ask for a refund, email support@testosaurus.dev or, where Link is the merchant of record, contact Link.');
     expect(terms).toContain('Where Link is the merchant of record, it handles refund requests within 60 days of a payment and does not refund a change of mind; Link or Stripe may also refund a payment on its own.');
     expect(terms).toContain('Consumers in the EU keep their statutory withdrawal rights.');
-    expect(terms).toContain('If a payment is refunded or reversed, by us, by Link or through a dispute, the credit it bought is removed from your balance, including credit already used, so the balance can go below zero until your next top-up covers it.');
+    expect(terms).toContain('If a payment is refunded or reversed, by us, by Link or through a dispute, the credit it bought is removed from your balance, including credit already used, so the balance can go below zero, and usage that draws on it stops until it is above zero again.');
     expect(terms).not.toContain('refunds of unused credit are at our discretion');
   });
 

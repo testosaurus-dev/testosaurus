@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('the landing page renders and the embedded widget mounts', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { name: 'Testers report. Your agent fixes.', level: 1, exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The report-a-problem button that gets bugs fixed.', level: 1, exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Start free' }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Small install. Big context.', exact: true })).toBeVisible();
   const pricing = page.getByRole('region', { name: 'Start small. Scale when you’re ready.', exact: true });

@@ -13,7 +13,7 @@ async function openBeta(page: Page): Promise<void> {
   await page.goto(consoleUrl({ view: 'beta' }));
   await expect(page.locator('.cx-screen.cxy-operator')).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
   await expect(page.getByRole('heading', { name: 'Beta access', level: 1, exact: true })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
-  await expect(page.getByRole('heading', { name: 'Discount links', exact: true })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
+  await expect(page.getByRole('heading', { name: 'Referral review', exact: true })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
 }
 
 async function expectStackedLabels(page: Page, scope: string): Promise<number> {
@@ -75,7 +75,7 @@ test('2. the offers block and the account actions keep their names and fit at 39
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByLabel('Beta invite email', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create invitation' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Create discount link' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create discount link' })).toHaveCount(0);
     expect(await noHorizontalOverflow(page)).toBe(true);
     const create = await boxOf(page.getByRole('button', { name: 'Create invitation' }));
     expect(create.right).toBeLessThanOrEqual(390);
@@ -99,7 +99,7 @@ test('3. a fresh operator session asks for the authenticator code before showing
     await enterCodeInDialog(page);
     await expect(page.getByRole('heading', { name: 'Beta access', level: 1, exact: true })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
     await expect(page.getByRole('heading', { name: 'Invitations', exact: true })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
-    await expect(page.getByRole('heading', { name: 'Discount links', exact: true })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
+    await expect(page.getByRole('heading', { name: 'Referral review', exact: true })).toBeVisible({ timeout: CHROME_TIMEOUT_MS });
   } finally {
     await operator.context.close();
   }

@@ -135,6 +135,13 @@ describe('Managed Payments in the changelog', () => {
   it('carries one entry for the beta fixes of this release', () => {
     expect(entries).toContain(BETA_FIXES_ENTRY);
   });
+
+  it('leads with the flat price from the constants and says it replaces the earlier billing entries', () => {
+    const flatEntry = entries[0] ?? '';
+    expect(flatEntry).toContain('Pro is now €9 a month, VAT included.');
+    expect(flatEntry).toContain('this replaces the €29 price and the extra-usage rules described below');
+    expect(flatEntry).toContain(`Free sorts ${RESOURCES_BY_ID.ai_reports.included.free} reports a month and Pro sorts ${RESOURCES_BY_ID.ai_reports.included.pro.toLocaleString('en-US')}.`);
+  });
 });
 
 describe('changelog corrections', () => {
