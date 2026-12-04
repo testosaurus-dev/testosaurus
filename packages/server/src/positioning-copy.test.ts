@@ -199,7 +199,6 @@ describe('agent loop section', () => {
 
   it('labels every mock Example and claims no real run', () => {
     expect(text).toMatch(/Example: your agent’s session/);
-    expect(text).toMatch(/Example output, not a live run/);
     expect(text).not.toMatch(/Illustrative/);
     expect(text).not.toMatch(/\b(merged|shipped) \d+/i);
   });

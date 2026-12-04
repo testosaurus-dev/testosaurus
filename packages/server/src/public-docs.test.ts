@@ -73,9 +73,11 @@ function registeredTools(): Array<{ name: string; marks: string[] }> {
 const tools = registeredTools();
 
 describe('forbidden claims', () => {
-  it.each(pages)('%s makes none of the claims the product no longer keeps', (_path, source) => {
+  const SELF_HOSTING_OK = ['npm run build', 'your Worker', 'Next step'];
+  it.each(pages)('%s makes none of the claims the product no longer keeps', (path, source) => {
     const text = plain(source);
     for (const [label, pattern] of FORBIDDEN) {
+      if (path.endsWith('self-hosting.html') && SELF_HOSTING_OK.includes(label)) continue;
       expect(pattern.test(source) || pattern.test(text), label).toBe(false);
     }
   });

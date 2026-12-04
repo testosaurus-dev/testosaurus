@@ -266,7 +266,7 @@ describe('Terms of Service', () => {
   });
 
   it('puts the reporter email duties on the customer and ties in the DPA', () => {
-    expect(terms).toContain('do not use reporter email addresses or the replies you send to reporters for marketing or unsolicited messages, and do not submit other people\'s addresses');
+    expect(terms).toContain('Do not use reporter email addresses or the replies you send to reporters for marketing or unsolicited messages, and do not submit other people\'s addresses');
     expect(terms).toContain('you are the controller of the email addresses reporters give: you must have a lawful basis, you must tell your users how you handle their address (the privacy-policy address you give is shown next to the field in the widget) and you must handle their requests');
     expect(termsHtml).toContain('href="/docs/dpa"');
     expect(terms).toContain('The Data Processing Addendum forms part of these terms for the personal data in your apps\' reports.');
