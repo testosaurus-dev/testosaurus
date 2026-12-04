@@ -1,11 +1,9 @@
 import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types';
 import { resolveAccountAccess } from '../account-access';
-import type { AccountAccess } from '../account-access';
 import { AccountAccessError, betaAccessEnd } from './account-access';
 
 const OFFER_TERMS_VERSION = '2026-09-beta-v1';
 const PAID_TERMS_VERSION = '2026-09-paid-v1';
-const COMMUNITY_TERMS_VERSION = '2026-09-community-v1';
 export const OFFER_DAY_MS = 86_400_000;
 
 export type ReferralProgram = 'beta' | 'paid';
@@ -53,11 +51,6 @@ export interface DiscountInvite {
   claimedAt: string | null;
 }
 
-export interface DiscountInvitationClaim {
-  access: AccountAccess;
-  community: CommunityEligibility | null;
-}
-
 export interface BetaAdmissionInput {
   ownerId: string;
   source: 'discount' | 'referral';
@@ -98,10 +91,6 @@ interface OfferAuditRow {
 
 export const randomOfferToken = (): string => [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
-async function hashOfferToken(token: string): Promise<string> {
-  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
 export async function verifiedOfferOwner(db: D1Database, ownerId: string): Promise<OfferOwner> {
   const row = await db.prepare('SELECT id,email,emailVerified,plan FROM user WHERE id = ?').bind(ownerId).first<OfferOwner>();
   if (!row || row.emailVerified !== 1) throw new AccountAccessError('Verify your email address before accepting an offer', 403);
@@ -117,23 +106,6 @@ export async function readOfferProgram(db: D1Database, now = new Date()): Promis
 }
 
 const publicDiscountInvite = (row: DiscountInvitationRow): DiscountInvite => ({ id: row.id, email: row.email, termsVersion: row.terms_version, createdAt: row.created_at, expiresAt: row.expires_at, revokedAt: row.revoked_at, claimedBy: row.claimed_by, claimedAt: row.claimed_at });
-
-export async function createDiscountInvitation(db: D1Database, operatorId: string, email: string, expiresInDays = 7, now = new Date()): Promise<{ invite: DiscountInvite; token: string }> {
-  const normalized = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || normalized.length > 254 || !Number.isInteger(expiresInDays) || expiresInDays < 1 || expiresInDays > 30) throw new AccountAccessError('Use a valid email and invitation expiry between 1 and 30 days');
-  const token = randomOfferToken();
-  const row: DiscountInvitationRow = { id: crypto.randomUUID(), email: normalized, terms_version: COMMUNITY_TERMS_VERSION, created_at: now.toISOString(), expires_at: new Date(now.getTime() + expiresInDays * OFFER_DAY_MS).toISOString(), revoked_at: null, claimed_by: null, claimed_at: null, created_by: operatorId };
-  await db.batch([
-    db.prepare('INSERT INTO discount_invitations(id,token_hash,email,terms_version,created_at,expires_at,created_by) VALUES (?,?,?,?,?,?,?)').bind(row.id, await hashOfferToken(token), row.email, row.terms_version, row.created_at, row.expires_at, operatorId),
-    db.prepare('INSERT INTO offer_audit(id,operator_id,action,reason,payload_json,idempotency_key,created_at) VALUES (?,?,?,?,?,?,?)').bind(crypto.randomUUID(), operatorId, 'discount.create', 'Created named discount invitation', JSON.stringify({ invitationId: row.id, email: row.email }), `discount.create:${row.id}`, row.created_at)
-  ]);
-  return { invite: publicDiscountInvite(row), token };
-}
-
-export async function inspectDiscountInvitation(db: D1Database, token: string, now = new Date()): Promise<{ available: boolean; expiresAt: string | null; program: OfferProgram }> {
-  const row = /^[a-f0-9]{64}$/.test(token) ? await db.prepare('SELECT * FROM discount_invitations WHERE token_hash = ?').bind(await hashOfferToken(token)).first<DiscountInvitationRow>() : null;
-  return { available: !!row && !row.revoked_at && !row.claimed_by && row.expires_at > now.toISOString(), expiresAt: row?.expires_at ?? null, program: await readOfferProgram(db, now) };
-}
 
 export async function getCommunityEligibility(db: D1Database, ownerId: string): Promise<CommunityEligibility | null> {
   return db.prepare('SELECT terms_version AS termsVersion,percent_off AS percentOff,duration_months AS durationMonths,claimed_at AS claimedAt,beta_ends_at AS betaEndsAt FROM community_discount_eligibility WHERE owner_id = ?').bind(ownerId).first<CommunityEligibility>();
@@ -153,37 +125,6 @@ export function betaAdmissionStatements(db: D1Database, input: BetaAdmissionInpu
 }
 
 export const offerAdmissionAvailableSql = `(EXISTS(SELECT 1 FROM account_access WHERE owner_id = ?) OR EXISTS(SELECT 1 FROM user WHERE id = ? AND plan != 'free') OR (SELECT COUNT(*) FROM offer_admissions) < (SELECT admission_cap FROM offer_settings WHERE id = 1))`;
-
-export async function claimDiscountInvitation(db: D1Database, ownerId: string, token: string, now = new Date()): Promise<DiscountInvitationClaim> {
-  const user = await verifiedOfferOwner(db, ownerId);
-  const invite = /^[a-f0-9]{64}$/.test(token) ? await db.prepare('SELECT * FROM discount_invitations WHERE token_hash = ?').bind(await hashOfferToken(token)).first<DiscountInvitationRow>() : null;
-  if (!invite || invite.email !== user.email.trim().toLowerCase()) throw new AccountAccessError('This discount invitation is unavailable for your account', 403);
-  if (invite.claimed_by === ownerId) return { access: await resolveAccountAccess(db, ownerId, now), community: await getCommunityEligibility(db, ownerId) };
-  if (invite.claimed_by || invite.revoked_at || invite.expires_at <= now.toISOString()) throw new AccountAccessError('This discount invitation is unavailable', 409);
-  const operationId = crypto.randomUUID();
-  const fence = 'EXISTS(SELECT 1 FROM discount_invitations WHERE id = ? AND claim_id = ?)';
-  const values = [invite.id, operationId];
-  const results = await db.batch([
-    db.prepare(`UPDATE discount_invitations SET claimed_by = ?,claimed_at = ?,claim_id = ? WHERE id = ? AND claimed_by IS NULL AND revoked_at IS NULL AND expires_at > ? AND EXISTS(SELECT 1 FROM user WHERE id = ? AND emailVerified = 1 AND lower(trim(email)) = discount_invitations.email) AND NOT EXISTS(SELECT 1 FROM account_access WHERE owner_id = ? AND kind = 'internal') AND ${offerAdmissionAvailableSql}`).bind(ownerId, now.toISOString(), operationId, invite.id, now.toISOString(), ownerId, ownerId, ownerId, ownerId),
-    ...betaAdmissionStatements(db, { ownerId, source: 'discount', reference: invite.id, operationId, operatorId: invite.created_by, fence, values }, now),
-    db.prepare(`INSERT OR IGNORE INTO community_discount_eligibility(owner_id,invitation_id,terms_version,percent_off,duration_months,claimed_at,beta_ends_at) SELECT ?,?,?,30,12,?,(SELECT expires_at FROM account_access WHERE owner_id = ?) WHERE ${fence}`).bind(ownerId, invite.id, invite.terms_version, now.toISOString(), ownerId, ...values),
-    db.prepare(`INSERT INTO offer_audit(id,operator_id,owner_id,action,reason,payload_json,idempotency_key,created_at) SELECT ?,?,?,'discount.claim','Verified discount invitation claimed',?,?,? WHERE ${fence}`).bind(operationId, ownerId, ownerId, JSON.stringify({ invitationId: invite.id }), `discount.claim:${invite.id}`, now.toISOString(), ...values)
-  ]);
-  if (results[0].meta.changes === 0) {
-    const claimed = await db.prepare('SELECT claimed_by FROM discount_invitations WHERE id = ?').bind(invite.id).first<string>('claimed_by');
-    if (claimed !== ownerId) throw new AccountAccessError('No beta places remain or this invitation is unavailable', 409);
-  }
-  return { access: await resolveAccountAccess(db, ownerId, now), community: await getCommunityEligibility(db, ownerId) };
-}
-
-export async function revokeDiscountInvitation(db: D1Database, operatorId: string, invitationId: string, now = new Date()): Promise<void> {
-  const id = crypto.randomUUID();
-  const result = await db.batch([
-    db.prepare('UPDATE discount_invitations SET revoked_at = ? WHERE id = ? AND claimed_by IS NULL AND revoked_at IS NULL').bind(now.toISOString(), invitationId),
-    db.prepare("INSERT INTO offer_audit(id,operator_id,action,reason,payload_json,idempotency_key,created_at) SELECT ?,?,'discount.revoke','Discount invitation revoked',?,?,? WHERE changes() = 1").bind(id, operatorId, JSON.stringify({ invitationId }), `discount.revoke:${invitationId}`, now.toISOString())
-  ]);
-  if (!result[0].meta.changes && !(await db.prepare('SELECT id FROM discount_invitations WHERE id = ? AND revoked_at IS NOT NULL').bind(invitationId).first())) throw new AccountAccessError('Invitation is claimed or unavailable', 409);
-}
 
 export function offerMutationKey(operatorId: string, key: string, reason: string): string {
   if (!/^[a-zA-Z0-9_-]{6,100}$/.test(key) || !reason.trim() || reason.length > 500) throw new AccountAccessError('A valid idempotency key and reason are required');

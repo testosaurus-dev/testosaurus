@@ -51,7 +51,6 @@ export const consoleStyles = `
 
 .cx-main { flex: 1 1 auto; min-width: 0; }
 .cx-main:focus-visible { outline-offset: -2px; }
-.cx-balance { min-width: 0; }
 .cx-frame { min-width: 0; }
 .cx-screen { box-sizing: border-box; min-width: 0; max-width: 1600px; margin: 0 auto; padding: var(--sp-6) var(--gutter) var(--sp-8); }
 .cx-screen > .panel { margin-bottom: 20px; }
@@ -185,7 +184,7 @@ export const consoleStyles = `
 @media (pointer: coarse) and (max-width: 1099px) {
   .cx-topbar .cx-search-trigger.is-icon { width: var(--h-touch); }
 }
-.cx-shell[data-takeover] .cx-topbar, .cx-shell[data-takeover] .cx-tabbar, .cx-shell[data-takeover] .cx-status-slot, .cx-shell[data-takeover] > .status-bar, .cx-shell[data-takeover] .cx-status-button, .cx-shell[data-takeover] .cx-balance { display: none; }
+.cx-shell[data-takeover] .cx-topbar, .cx-shell[data-takeover] .cx-tabbar, .cx-shell[data-takeover] .cx-status-slot, .cx-shell[data-takeover] > .status-bar, .cx-shell[data-takeover] .cx-status-button { display: none; }
 .cx-shell[data-takeover] .cx-main { min-height: 100dvh; padding-bottom: 0; }
 .cx-takeover { min-height: 100dvh; }
 .cx-takeover > .cx-screen { max-width: none; min-height: 100dvh; margin: 0; padding: 0; }

@@ -1517,7 +1517,7 @@ describe('checkout without the community discount', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json', cookie },
       body: JSON.stringify({ plan: 'pro', attemptId: crypto.randomUUID() })
-    }, sessionEnv(db, { STRIPE_COMMUNITY_COUPON_ID: 'coupon_community', BILLING_LIVE_AVAILABLE_AT: new Date(Date.now() - dayMs).toISOString() }));
+    }, sessionEnv(db));
     expect(res.status).toBe(200);
     expect(calls.filter((call) => call.path.startsWith('/v1/prices/'))).toHaveLength(1);
     expect(calls.some((call) => call.path.startsWith('/v1/coupons/'))).toBe(false);

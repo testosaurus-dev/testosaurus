@@ -993,9 +993,9 @@ describe('revealWhenRendered', () => {
   });
 
   it('focuses a single heading given as text and a node given as a selector', () => {
-    const target = heading('Discount links', 'h2');
+    const target = heading('Referral review', 'h2');
     view.append(target);
-    palette.revealWhenRendered({ heading: 'Discount links' });
+    palette.revealWhenRendered({ heading: 'Referral review' });
     expect(shadow.activeElement).toBe(target);
     const field = document.createElement('input');
     field.id = 'invite-email';
@@ -1016,9 +1016,9 @@ describe('revealWhenRendered', () => {
 
   it('waits for a later render', async () => {
     vi.useRealTimers();
-    palette.revealWhenRendered({ heading: 'Discount links' });
+    palette.revealWhenRendered({ heading: 'Referral review' });
     expect(shadow.activeElement).toBeNull();
-    const late = heading('Discount links');
+    const late = heading('Referral review');
     view.append(late);
     await rendered();
     expect(shadow.activeElement).toBe(late);
@@ -1029,8 +1029,8 @@ describe('revealWhenRendered', () => {
     const modal = document.createElement('div');
     modal.setAttribute('aria-modal', 'true');
     shadow.append(modal);
-    view.append(heading('Discount links'));
-    palette.revealWhenRendered({ heading: 'Discount links' });
+    view.append(heading('Referral review'));
+    palette.revealWhenRendered({ heading: 'Referral review' });
     expect(shadow.activeElement).not.toBe(view.querySelector('h3'));
     modal.remove();
     palette.revealWhenRendered({ heading: 'Other heading' });
@@ -1047,9 +1047,9 @@ describe('revealWhenRendered', () => {
     vi.useRealTimers();
     const elsewhere = document.createElement('button');
     shadow.append(elsewhere);
-    palette.revealWhenRendered({ heading: 'Discount links' });
+    palette.revealWhenRendered({ heading: 'Referral review' });
     elsewhere.focus();
-    const late = heading('Discount links');
+    const late = heading('Referral review');
     view.append(late);
     await rendered();
     expect(shadow.activeElement).toBe(elsewhere);
@@ -1057,10 +1057,10 @@ describe('revealWhenRendered', () => {
   });
 
   it('stops after its timeout', async () => {
-    palette.revealWhenRendered({ heading: 'Discount links' });
+    palette.revealWhenRendered({ heading: 'Referral review' });
     await vi.advanceTimersByTimeAsync(10_001);
     vi.useRealTimers();
-    const late = heading('Discount links');
+    const late = heading('Referral review');
     view.append(late);
     await rendered();
     expect(shadow.activeElement).not.toBe(late);

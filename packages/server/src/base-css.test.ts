@@ -23,10 +23,6 @@ describe('base.css design tokens', () => {
     const selfRef = css.match(/--([a-zA-Z-]+):\s*var\(--\1\s*\)/);
     expect(selfRef, `self-referential custom property found: ${selfRef?.[0] ?? ''}`).toBeNull();
   });
-
-  it('provides a hook for the balance strip icon', () => {
-    expect(shellStyles).toMatch(/\.balance-strip\s+\.balance-strip-icon\s*\{[^}]*flex:\s*0 0 auto/);
-  });
 });
 
 interface CssRule {

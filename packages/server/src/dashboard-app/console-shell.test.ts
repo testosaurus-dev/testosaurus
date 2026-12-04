@@ -728,17 +728,12 @@ describe('console shell: account menu', () => {
     expect(window.location.search).not.toContain('signed-out');
   });
 
-  it('21. labels the account popover and keeps the balance slot hidden until it has a strip', async () => {
-    let harness = await bootConsole('?ui=console');
+  it('21. labels the account popover and shows no balance strip', async () => {
+    const harness = await bootConsole('?ui=console');
     const popover = byId(harness, 'account-menu');
     expect(popover.getAttribute('role')).toBe('group');
     expect(popover.getAttribute('aria-label')).toBe('Account');
-    expect(harness.root.querySelector<HTMLElement>('.cx-balance')!.hidden).toBe(true);
-    const low = { period: '2026-10', plan: 'pro', allowance: 100, submissions: 0, overageSubmissions: 0, storage: { usedBytes: 0, quotaBytes: 1, objectCount: 0 }, balanceMicros: 1_000_000, resources: [{ id: 'submissions', policy: 'overage', overageAvailable: true, overageAllowed: true }], projects: [], history: [] };
-    harness = await bootConsole('?ui=console', createFixture({ usage: low }));
-    const balance = harness.root.querySelector<HTMLElement>('.cx-balance')!;
-    expect(balance.hidden).toBe(false);
-    expect(balance.querySelector('.balance-strip')).not.toBeNull();
+    expect(harness.root.querySelector('.cx-balance')).toBeNull();
   });
 });
 

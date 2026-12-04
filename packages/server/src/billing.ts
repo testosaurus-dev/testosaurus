@@ -5,7 +5,6 @@ import { mailboxAddress } from './email-send';
 
 const API_BASE = 'https://api.stripe.com';
 const SIGNATURE_TOLERANCE_SECONDS = 5 * 60;
-export const TESTOSAURUS_USAGE_TAX_CODE = 'txcd_10103001';
 
 export class StripeRequestError extends Error {
   constructor(

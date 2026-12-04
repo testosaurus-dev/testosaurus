@@ -129,9 +129,9 @@ describe('isSameOriginBrowserRequest', () => {
 });
 
 describe('safeEmailCallback', () => {
-  it('keeps only the validated beta and discount invitations', () => {
+  it('keeps only the validated beta invitation and drops a retired discount invitation', () => {
     expect(safeEmailCallback(ORIGIN, `${ORIGIN}/dashboard/?connect=X&agent=claude-code&betaInvite=${BETA}`)).toBe(`${ORIGIN}/dashboard/?betaInvite=${BETA}`);
-    expect(safeEmailCallback(ORIGIN, `/dashboard/?discountInvite=${DISCOUNT}&betaInvite=${BETA}`)).toBe(`${ORIGIN}/dashboard/?betaInvite=${BETA}&discountInvite=${DISCOUNT}`);
+    expect(safeEmailCallback(ORIGIN, `/dashboard/?discountInvite=${DISCOUNT}&betaInvite=${BETA}`)).toBe(`${ORIGIN}/dashboard/?betaInvite=${BETA}`);
   });
 
   it('answers the bare landing when nothing is worth keeping', () => {
@@ -160,7 +160,7 @@ describe('safeEmailCallback', () => {
     ['a beta invitation that is not 64 hex', 'betaInvite=abc'],
     ['an upper-case beta invitation', `betaInvite=${'A'.repeat(64)}`],
     ['a long beta invitation', `betaInvite=${'a'.repeat(65)}`],
-    ['a discount invitation that is not 64 hex', 'discountInvite=zz']
+    ['a discount invitation', `discountInvite=${DISCOUNT}`]
   ])('drops %s', (_name, parameter) => {
     expect(safeEmailCallback(ORIGIN, `/dashboard/?${parameter}`)).toBe(`${ORIGIN}/dashboard/`);
   });
@@ -217,7 +217,7 @@ describe('safeEmailCallback', () => {
     const KEEP = { keepConnect: true };
 
     it('keeps a valid connect code and agent next to the invitations', () => {
-      expect(safeEmailCallback(ORIGIN, `/dashboard/?agent=claude-code&connect=BCDFGHJK&discountInvite=${DISCOUNT}&betaInvite=${BETA}`, KEEP)).toBe(`${ORIGIN}/dashboard/?betaInvite=${BETA}&discountInvite=${DISCOUNT}&connect=BCDFGHJK&agent=claude-code`);
+      expect(safeEmailCallback(ORIGIN, `/dashboard/?agent=claude-code&connect=BCDFGHJK&discountInvite=${DISCOUNT}&betaInvite=${BETA}`, KEEP)).toBe(`${ORIGIN}/dashboard/?betaInvite=${BETA}&connect=BCDFGHJK&agent=claude-code`);
     });
 
     it.each(['claude-code', 'codex', 'cursor', 'other'])('keeps the agent %s', (agent) => {

@@ -35,10 +35,6 @@ option { background: var(--raised); color: var(--text); }
   .resource-head { gap: 6px; }
 }
 .muted-accent { color: var(--primary); font-size: 13px; margin: 4px 0 8px; }
-.balance-strip { display: flex; align-items: center; gap: 12px; padding: 8px 20px; font-size: 13px; color: var(--text); background: var(--raised); border-bottom: 1px solid var(--line); }
-.balance-strip .balance-strip-icon { flex: 0 0 auto; font-size: 13px; line-height: 1; }
-.balance-strip .balance-strip-text { flex: 1; }
-.balance-strip.empty { background: var(--danger-soft); }
 .btn-small.accent { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); font-weight: 600; }
 .btn-small.accent:disabled { opacity: .5; }
 .invite-card { max-width: 520px; margin: 48px auto; padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: flex; flex-direction: column; gap: 12px; }
@@ -50,16 +46,12 @@ option { background: var(--raised); color: var(--text); }
 .billing-block { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .billing-block:last-of-type { border-bottom: none; padding-bottom: 4px; }
 .billing-block h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-faint); }
-.balance-strip { padding: 9px 32px; font-size: 12px; }
-.balance-strip-text { min-width: 0; overflow-wrap: anywhere; }
 .btn-small { border-radius: 7px; font-size: 12px; font-weight: 550; padding: 7px 12px; }
 .btn-small.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 .btn-small.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .btn-small:disabled { opacity: .55; }
 .invite-card { background: var(--surface); }
 @media (max-width: 640px) {
-  .balance-strip { padding-inline: 16px; flex-wrap: wrap; gap: 6px; }
-  .balance-strip .btn-small { padding: 5px 8px; }
   .btn-small { min-height: 36px; padding: 8px 12px; }
   .invite-card { margin: 16px 0; padding: 20px; }
 }

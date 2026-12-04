@@ -10,7 +10,6 @@ const OFFER_TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 const WORKSPACE_INVITE_PATTERN = /^[a-f0-9]{32}$/;
 const KEPT_INVITE_PARAMETERS: ReadonlyArray<readonly [string, RegExp]> = [
   ['betaInvite', OFFER_TOKEN_PATTERN],
-  ['discountInvite', OFFER_TOKEN_PATTERN],
   ['invite', WORKSPACE_INVITE_PATTERN]
 ];
 const CONNECT_CODE_PATTERN = /^[BCDFGHJKLMNPQRSTVWXZ]{4}-?[BCDFGHJKLMNPQRSTVWXZ]{4}$/i;

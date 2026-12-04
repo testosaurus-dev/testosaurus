@@ -62,10 +62,8 @@ export interface Env {
   TURNSTILE_ACCOUNT_ID?: string;
   BILLING_MODE?: string;
   CONNECT_FLOW?: string;
-  BILLING_LIVE_AVAILABLE_AT?: string;
   STRIPE_PRODUCT_PRO?: string;
   STRIPE_PRICE_PRO?: string;
-  STRIPE_COMMUNITY_COUPON_ID?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
 }

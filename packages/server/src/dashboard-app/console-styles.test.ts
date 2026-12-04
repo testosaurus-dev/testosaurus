@@ -225,7 +225,7 @@ describe('console styles', () => {
   });
 
   it('hides the top bar, tab bar, status bar and status button of a takeover shell at every width', () => {
-    const hidden = '.cx-shell[data-takeover] .cx-topbar, .cx-shell[data-takeover] .cx-tabbar, .cx-shell[data-takeover] .cx-status-slot, .cx-shell[data-takeover] > .status-bar, .cx-shell[data-takeover] .cx-status-button, .cx-shell[data-takeover] .cx-balance';
+    const hidden = '.cx-shell[data-takeover] .cx-topbar, .cx-shell[data-takeover] .cx-tabbar, .cx-shell[data-takeover] .cx-status-slot, .cx-shell[data-takeover] > .status-bar, .cx-shell[data-takeover] .cx-status-button';
     declares(hidden, 'display', 'none');
     const phoneOnly = rules.filter((candidate) => candidate.selector.includes('[data-takeover]') && candidate.media !== null);
     expect(phoneOnly).toEqual([]);

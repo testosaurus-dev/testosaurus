@@ -1,6 +1,5 @@
 import { AuthError, createProject, fetchProjects, signOut } from './api';
 import type { AccountAccessResponse } from './access-api';
-import { mountBalanceStrip } from './balance-strip';
 import { isApplePlatform, isCompactTopbar, isNarrow, listen, watchMedia } from './console-dom';
 import { SIGNED_OUT_PARAM, takeQueuedConsoleToast } from './console-front';
 import { createAccountMenu, createAppSwitcher } from './console-menus';
@@ -237,9 +236,8 @@ export async function mountConsoleApp(host: ConsoleHost): Promise<void> {
     disposers.push(() => statusButton.destroy());
     const searchTrigger = buildConsoleSearchTrigger();
     const topbar = buildTopbar({ email: host.session.email, search: searchTrigger, statusButton: statusButton.element });
-    const balance = el('div', { class: 'cx-balance', hidden: true });
     let frame: HTMLElement = el('div', { class: 'cx-frame' });
-    const main = el('main', { id: 'view', class: 'cx-main' }, [balance, frame]);
+    const main = el('main', { id: 'view', class: 'cx-main' }, [frame]);
     main.setAttribute('tabindex', '-1');
     const statusSlot = el('div', { class: 'cx-status-slot' });
     const shell = el('div', { class: 'cx-shell' }, [topbar.skip, topbar.header, main, statusSlot, topbar.tabbar]);
@@ -930,7 +928,7 @@ export async function mountConsoleApp(host: ConsoleHost): Promise<void> {
       },
       onShortcuts: () => keymap.openSheet(topbar.accountTrigger),
       onBeta: () => go({ page: 'beta' }),
-      onOffers: () => go({ page: 'beta' }, { reveal: { heading: 'Discount links' } }),
+      onOffers: () => go({ page: 'beta' }, { reveal: { heading: 'Referral review' } }),
       onReferrals: () => go({ page: 'referrals' }),
       onLogout: logOut,
       reportProblem: { available: reportProblem.available, open: () => void reportProblem.open() }
@@ -1005,7 +1003,6 @@ export async function mountConsoleApp(host: ConsoleHost): Promise<void> {
     shadow.append(shell);
     mountConsoleToasts(shadow);
     announcer();
-    void mountBalanceStrip(balance);
 
     topbar.skip.addEventListener('click', (event) => {
       event.preventDefault();

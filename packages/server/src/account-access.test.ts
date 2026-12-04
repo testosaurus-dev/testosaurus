@@ -20,7 +20,7 @@ import {
   setInternalAccess
 } from './db/account-access';
 import { createReferralLink, claimReferral, inspectReferralLink, recordReferralSignup } from './db/referrals';
-import { claimDiscountInvitation, createDiscountInvitation, readOfferProgram } from './db/offers';
+import { readOfferProgram } from './db/offers';
 import type { Env } from './types';
 import { stepUpThroughRoute, TEST_OPERATOR_TOTP_SECRET } from './operator-test-kit';
 
@@ -364,18 +364,6 @@ describe('operator access changes', () => {
     await claimBetaInvitation(db, ownerId, token, NOW);
     const granted = await grantSponsoredCredit(db, { ...mutation('grant-key-1'), ownerId, amountMicros: 2_000_000 }, NOW);
     expect(granted.sponsoredBalanceMicros).toBe(12_000_000);
-  });
-});
-
-describe('offer admissions end at a month end', () => {
-  it('rounds a discount invitation admission up to the end of the UTC month, like a beta claim', async () => {
-    const db = await createTestD1();
-    const ownerId = await seedUser(db, 'discount@x.test', 'password123', 'Discount');
-    const { token } = await createDiscountInvitation(db, 'operator-1', 'discount@x.test', 7, NOW);
-    const claim = await claimDiscountInvitation(db, ownerId, token, NOW);
-    expect(claim.access).toMatchObject({ kind: 'beta', active: true, expiresAt: '2026-12-31T23:59:59.999Z', sponsoredBalanceMicros: 10_000_000 });
-    expect(claim.community?.betaEndsAt).toBe('2026-12-31T23:59:59.999Z');
-    expect(await accessRow(db, ownerId)).toMatchObject({ expires_at: '2026-12-31T23:59:59.999Z' });
   });
 });
 
