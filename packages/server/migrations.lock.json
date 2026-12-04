@@ -30,5 +30,6 @@
   "0077_fix_bridge_backfill.sql": "d41d36131bfb0232d798b232f4283c082f7efb50fae722c619ab744fed7872f9",
   "0078_operator_step_up.sql": "ea794f7061384ad2614a04351fbfd5fbadecf00b027558a0bf1ae9dcdb4311b1",
   "0079_upload_tickets.sql": "317e2a8cbe527d55758dee2b6c19f937487c40dc1372f822245560e6b11e3ad3",
-  "0080_subscription_status.sql": "6a29a17bacf911f8f7bf96a723e0e07538b244425442bbfdf06639884c2a8e63"
+  "0080_subscription_status.sql": "6a29a17bacf911f8f7bf96a723e0e07538b244425442bbfdf06639884c2a8e63",
+  "0081_reporter_contacts.sql": "bbea2b44e8c3ca3c6dc86a863b40a54d4ed6b1b8a87e9f4b92a99fc5f6bb0e67"
 }
