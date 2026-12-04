@@ -92,6 +92,16 @@ describe('agent access page frame and copy', () => {
     expect(visibleText(test)).not.toMatch(/Workspace settings|Beta access|Delete account|management key|bootstrap/i);
   });
 
+  it('shows the Claude Code plugin install lines under the connect line with their own copy button', async () => {
+    const test = await mount();
+    const block = test.ctx.screen.querySelector<HTMLElement>('[aria-label="Claude Code plugin install lines"]')!;
+    expect(block.textContent).toBe('/plugin marketplace add testosaurus-dev/testosaurus-plugin\n/plugin install testosaurus@testosaurus');
+    expect(visibleText(test)).toContain('Using Claude Code? Install the plugin for /testosaurus:fix and the other commands:');
+    expect(buttonNamed(test.ctx.screen, 'copy')).toBeTruthy();
+    const line = test.ctx.screen.querySelector<HTMLElement>('[aria-label="agent connect line"]')!;
+    expect(line.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('copies the line from the button and from the c key, and offers the status hint', async () => {
     const test = await mount();
     buttonNamed(test.ctx.screen, 'copy line').click();

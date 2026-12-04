@@ -11,7 +11,7 @@ import { pollWhileVisible } from './console-setup-poll';
 import { el } from './dom';
 import { AuthError } from './http';
 import { fetchProjects } from './projects-api';
-import { connectOneLiner } from './settings-connect-agent';
+import { connectOneLiner, pluginInstallBlock } from './settings-connect-agent';
 import { fetchIssues } from './submissions-api';
 import { button, copyButton, notice } from './ui';
 
@@ -52,7 +52,8 @@ function connectLine(host: SetupHost): { node: HTMLElement; copy: () => Promise<
   pre.setAttribute('tabindex', '0');
   pre.setAttribute('role', 'group');
   pre.setAttribute('aria-label', 'agent connect line');
-  return { node: el('div', { class: 'ui-code cxp-code' }, [pre, copier.root]), copy: copier.copy };
+  const code = el('div', { class: 'ui-code cxp-code' }, [pre, copier.root]);
+  return { node: el('div', { class: 'cxp-connect' }, [code, pluginInstallBlock('cxp-hint')]), copy: copier.copy };
 }
 
 function stalledNotice(): HTMLElement {
