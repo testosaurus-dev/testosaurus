@@ -108,12 +108,13 @@ test('metered usage stops at the included limit and survives a v1 storage clear'
   await consoleReady(page);
   await expect(page.locator('h1')).toHaveText(/billing & usage/);
   await expect(page.locator('.cxu-bill-status')).toHaveText(/^Free plan · /);
-  await expect(meterNamed(page, 'reports').locator('.ui-meter-value')).toHaveText(new RegExp(`^${fresh.allowance} of ${fresh.allowance} · `));
-  await expect(meterNamed(page, 'AI analysis').locator('.ui-meter-value')).toContainText('of €1.00');
-  await expect(page.locator('.cxu-bill-credit-line')).toHaveText('€5.00 credit');
+  await expect(meterNamed(page, 'Reports this month').locator('.ui-meter-value')).toHaveText(new RegExp(`^${fresh.allowance} of ${fresh.allowance} · `));
+  await expect(meterNamed(page, 'AI-sorted this month').locator('.ui-meter-value')).toContainText('of 100');
+  await expect(meterNamed(page, 'AI analysis')).toHaveCount(0);
+  await expect(page.locator('.cxu-bill-credit-line')).toHaveText('Prepaid credit: EUR 5.00. It pays for managed coding runs.');
   await expect(page.locator('.cxu-bill .ui-btn-primary')).toHaveCount(1);
-  await expect(page.locator('.cxu-bill .ui-btn-primary')).toContainText('upgrade to pro');
-  await expect(page.getByText(/Overage/)).toHaveCount(0);
+  await expect(page.locator('.cxu-bill .ui-btn-primary')).toContainText('Upgrade to Pro: EUR 9 a month, VAT included');
+  await expect(page.getByText(/overage|top.?up/i)).toHaveCount(0);
   await page.locator('#cxu-bill-apps summary').click();
   await expect(page.getByRole('table', { name: 'reports by app' }).getByRole('cell', { name: projectName })).toBeVisible();
 

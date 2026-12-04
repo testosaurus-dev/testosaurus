@@ -5,7 +5,7 @@ export const consoleBillingStyles = `
 .cxu-bill-return { margin: 0 0 var(--sp-4); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--raised); color: var(--text); font: 13px / 1.5 var(--font-mono); overflow-wrap: anywhere; }
 .cxu-bill .cxu-bill-h2 { margin: 0 0 var(--sp-3); color: var(--text); font: 640 16px / 1.3 var(--font-sans); letter-spacing: -.01em; }
 
-.cxu-bill-usage, .cxu-bill-plan, .cxu-bill-credit, .cxu-bill-beta { margin: 0 0 var(--sp-6); }
+.cxu-bill-usage, .cxu-bill-plan, .cxu-bill-beta { margin: 0 0 var(--sp-6); }
 .cxu-bill-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--sp-3); margin: 0 0 var(--sp-3); }
 .cxu-bill-meters > .ui-meter, .cxu-bill-meters > .cxu-bill-unlimited { box-sizing: border-box; min-width: 0; padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
 .cxu-bill .ui-meter .ui-meter-head { flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
@@ -17,32 +17,18 @@ export const consoleBillingStyles = `
 .cxu-bill-unlimited-label { color: var(--text); font: 12px / 1.4 var(--font-mono); }
 .cxu-bill-usage .cxk-disclosure { margin-top: var(--sp-2); }
 
-.cxu-bill-limits { margin: 0 0 var(--sp-6); color: var(--text-muted); font: 12px / 1.6 var(--font-mono); overflow-wrap: anywhere; }
 .cxu-bill-purchases-off, .cxu-bill-owner-note { margin: 0 0 var(--sp-6); color: var(--text-muted); font: 14px / 1.5 var(--font-sans); }
 
 .cxu-bill-plan-text { margin: 0 0 var(--sp-3); color: var(--text); font: 14px / 1.5 var(--font-sans); }
 .cxu-bill-plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
-.cxu-bill .cxu-bill-compare, .cxu-bill .cxu-bill-storage-note a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
-.cxu-bill .cxu-bill-compare { display: inline-flex; align-items: center; min-height: var(--h-control); font: 13px / 1.4 var(--font-mono); }
-.cxu-bill-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-1); margin: 0 0 var(--sp-2); color: var(--text); font: 14px / 1.5 var(--font-sans); }
+.cxu-bill .cxu-bill-storage-note a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
+.cxu-bill .cxu-bill-manage { display: inline-flex; align-items: center; min-height: var(--h-control); }
+.cxu-bill-credit-line { margin: 0 0 var(--sp-6); color: var(--text-muted); font: 14px / 1.5 var(--font-sans); overflow-wrap: anywhere; }
 .cxu-bill-plan .cxk-status { margin-top: var(--sp-2); }
 
-.cxu-bill-credit { box-sizing: border-box; padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
-.cxu-bill-credit-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-.cxu-bill-credit-line { min-width: 0; margin: 0; color: var(--text-muted); font: 14px / 1.5 var(--font-sans); overflow-wrap: anywhere; }
-.cxu-bill-credit-amount { color: var(--text); font: 700 20px / 1.2 var(--font-mono); }
-.cxu-bill-credit .cxk-toggle { margin-top: var(--sp-3); }
-.cxu-bill-credit .cxk-status { margin-top: var(--sp-2); }
-.cxu-bill-offers { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
-.cxu-bill-offers p { margin: 0 0 var(--sp-1); color: var(--text); font: 14px / 1.5 var(--font-sans); }
-.cxu-bill-offers .cxu-bill-offer-head { color: var(--text-muted); font: 12px / 1.4 var(--font-mono); }
-.cxu-bill-offers .cxu-bill-offer-fine { color: var(--text-muted); font-size: 13px; }
 
-.cxu-bill-presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; }
-.cxu-bill-modal-text { margin: 0; color: var(--text-muted); font: 14px / 1.5 var(--font-sans); }
 
 .cxu-bill-beta-facts { margin: 0 0 var(--sp-2); color: var(--text); font: 14px / 1.5 var(--font-sans); }
-.cxu-bill-beta-grant { margin: 0 0 var(--sp-2); color: var(--text-muted); font: 14px / 1.5 var(--font-sans); overflow-wrap: anywhere; }
 .cxu-bill-beta-note { margin: 0; color: var(--text-muted); font: 14px / 1.5 var(--font-sans); }
 
 .cxu-bill-body > .cxk-disclosure { padding: var(--sp-1) 0; border-top: 1px solid var(--line); }
@@ -92,7 +78,6 @@ export const consoleBillingStyles = `
 .cxu-bill-details .funding-field { display: grid; gap: var(--sp-1); margin: 0 0 var(--sp-3); }
 .cxu-bill-details .form-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-2); }
 .cxu-bill-details .accounting-history article { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
-.cxu-bill-portal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-4); }
 .cxu-bill-promo { margin: var(--sp-4) 0; }
 .cxu-bill-promo .panel { box-sizing: border-box; margin: 0; padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
 .cxu-bill-promo h2 { margin: 0; color: var(--text); font: 600 14px / 1.4 var(--font-sans); letter-spacing: 0; }
@@ -104,14 +89,13 @@ export const consoleBillingStyles = `
 @media (max-width: 640px) {
   .cxu-bill-meters { grid-template-columns: minmax(0, 1fr); }
   .cxu-bill-meters > .ui-meter .ui-meter-head { flex-direction: row; align-items: baseline; justify-content: space-between; }
-  .cxu-bill-credit-head { align-items: flex-start; }
   .cxu-bill-details input, .cxu-bill-details select, .cxu-bill-details textarea, .cxu-bill-details .accounting-profile-fields input, .cxu-bill-details .accounting-profile-fields select, .cxu-bill select.cxu-bill-select { font-size: 16px; }
   .cxu-bill-details .form-row .btn-small { flex: 1 1 100%; }
   .cxu-bill-alert-row { align-items: flex-start; flex-direction: column; }
 }
 
 @media (pointer: coarse) {
-  .cxu-bill .cxu-bill-compare, .cxu-bill-details .btn-small, .cxu-bill select.cxu-bill-select { min-height: var(--h-touch); }
+  .cxu-bill .cxu-bill-manage, .cxu-bill-details .btn-small, .cxu-bill select.cxu-bill-select { min-height: var(--h-touch); }
   .cxu-bill-details input:not([type="checkbox"]), .cxu-bill-details select { min-height: var(--h-touch); }
 }
 `;

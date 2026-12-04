@@ -1,9 +1,9 @@
 import { fetchModels } from './api';
 import { fetchBillingState, fetchUsage } from './billing-api';
 import type { BillingState } from './billing-api';
-import { alertsFold, creditSection, detailsFold, planSection, purchasesOffLine } from './console-billing-actions';
+import { alertsFold, creditLine, detailsFold, manageRow, planSection, purchasesOffLine } from './console-billing-actions';
 import type { ActionEnv } from './console-billing-actions';
-import { appsTable, betaCard, limitMeters, limitsLine, modelTable, planKind, purchasesAllowed, statusText, usageMeters } from './console-billing-parts';
+import { appsTable, betaCard, limitMeters, modelTable, planKind, purchasesAllowed, statusText, usageMeters } from './console-billing-parts';
 import { box } from './console-billing-parts';
 import type { AppCount, BillingModel } from './console-billing-parts';
 import { consoleFailureText } from './console-form';
@@ -106,7 +106,7 @@ function mountBilling(ctx: ConsoleScreenContext): ConsoleScreenHandle {
     };
     const env: ActionEnv = { ctx, model, repaint: () => repaint() };
     let usageEl = buildUsage();
-    let planEl = owner && kind !== 'beta' && purchasesAllowed(model) ? planSection(env, apps()) : null;
+    let planEl = owner ? planSection(env) : null;
 
     function buildUsage(): HTMLElement {
       const section = el('section', { class: 'cxu-bill-usage' }, [
@@ -124,44 +124,41 @@ function mountBilling(ctx: ConsoleScreenContext): ConsoleScreenHandle {
       const nextUsage = buildUsage();
       usageEl.replaceWith(nextUsage);
       usageEl = nextUsage;
-      const nextLimits = limitsLine(model, apps());
-      if (limitsEl && nextLimits) limitsEl.replaceWith(nextLimits);
-      else if (limitsEl) limitsEl.remove();
-      else if (nextLimits) usageEl.after(nextLimits);
-      limitsEl = nextLimits;
       if (betaEl) {
         const nextBeta = betaCard(model, apps());
         betaEl.replaceWith(nextBeta);
         betaEl = nextBeta;
       }
       if (planEl) {
-        const nextPlan = planSection(env, apps());
+        const nextPlan = planSection(env);
         if (nextPlan) planEl.replaceWith(nextPlan);
-        else planEl.remove();
-        planEl = nextPlan;
+        planEl = nextPlan ?? planEl;
       }
     }
 
-    const sections: HTMLElement[] = [el('p', { class: 'cxu-bill-status', text: statusText(model.usage, model.state?.hasCustomer === true) }), usageEl];
-    let limitsEl = limitsLine(model, apps());
-    if (limitsEl) sections.push(limitsEl);
+    const sections: HTMLElement[] = [el('p', { class: 'cxu-bill-status', text: statusText(model.usage, model.state?.hasCustomer === true) })];
     let betaEl: HTMLElement | null = null;
     if (!owner) {
+      sections.push(usageEl);
       sections.push(el('p', { class: 'cxu-bill-owner-note', text: MEMBER_NOTE }));
     } else if (kind === 'beta') {
-      if (model.state?.hasCustomer === true) sections.push(purchasesOffLine(model));
+      if (model.state?.hasCustomer === true) sections.push(purchasesOffLine(model), manageRow(env));
+      sections.push(usageEl);
       betaEl = betaCard(model, apps());
       sections.push(betaEl);
+      const credit = creditLine(model);
+      if (credit) sections.push(credit);
       sections.push(detailsFold(env));
     } else {
       if (planEl) sections.push(planEl);
-      else if (!purchasesAllowed(model)) sections.push(purchasesOffLine(model));
-      const credit = creditSection(env);
+      if (!purchasesAllowed(model) && kind !== 'internal') sections.push(purchasesOffLine(model));
+      sections.push(usageEl);
+      const credit = creditLine(model);
       if (credit) sections.push(credit);
       sections.push(detailsFold(env));
     }
     if (owner) {
-      sections.push(disclosure({ summary: 'AI analysis by model', id: 'cxu-bill-models', children: [modelTable(model.usage, (id) => (model.models ? modelLabel(id, model.models) : null))] }));
+      sections.push(disclosure({ summary: 'AI analysis by model', id: 'cxu-bill-models', children: [modelTable(model.usage, (id) => (model.models ? modelLabel(id, model.models) : null), kind === 'internal')] }));
       const alerts = alertsFold(env);
       if (alerts) sections.push(alerts);
       sections.push(box('p', { class: 'cxu-bill-storage-note' }, ["Storage per app lives in each app's ", el('a', { href: ctx.href({ page: 'settings', section: 'data' }), 'data-cx-nav': '', text: 'data settings' }), '.']));
